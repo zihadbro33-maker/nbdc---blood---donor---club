@@ -26,6 +26,7 @@ import { BLOOD_GROUPS, type BloodGroup } from '../types/nbdc';
 import {
   AUTHORIZED_OWNER_EMAIL,
   collectClientDeviceInfoAsync,
+  getLocalTodayDateKey,
   isValidBdMobile,
   MANDATORY_CONSENT_TEXT,
   mobileToAuthEmail,
@@ -538,7 +539,7 @@ export const AuthPage: React.FC = () => {
               <input
                 type="date"
                 required
-                max={new Date().toISOString().split('T')[0]}
+                max={getLocalTodayDateKey()}
                 value={lastDonationDate}
                 onChange={(e) => setLastDonationDate(e.target.value)}
                 className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-red-600 focus:outline-none"

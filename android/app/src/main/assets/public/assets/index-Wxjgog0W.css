@@ -778,6 +778,10 @@
     max-height: 420px;
   }
 
+  .min-h-14 {
+    min-height: calc(var(--spacing) * 14);
+  }
+
   .min-h-\[40px\] {
     min-height: 40px;
   }
@@ -960,6 +964,10 @@
 
   .cursor-pointer {
     cursor: pointer;
+  }
+
+  .scroll-mt-24 {
+    scroll-margin-top: calc(var(--spacing) * 24);
   }
 
   .list-inside {
@@ -1609,10 +1617,6 @@
 
   .py-3 {
     padding-block: calc(var(--spacing) * 3);
-  }
-
-  .py-3\.5 {
-    padding-block: calc(var(--spacing) * 3.5);
   }
 
   .py-4 {
@@ -2405,6 +2409,14 @@
 
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.header-safe {
+  padding-top: max(env(safe-area-inset-top, 0px), .875rem);
 }
 
 @media print {

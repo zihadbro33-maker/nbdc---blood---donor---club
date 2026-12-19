@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   EmailAuthProvider,
   GoogleAuthProvider,
@@ -22,7 +22,6 @@ import {
   ExternalLink,
   History,
   KeyRound,
-  Lock,
   LogOut,
   Phone,
   Search,
@@ -84,8 +83,10 @@ import {
   FB_PAGE_URL,
   formatBloodRequestShareText,
   formatTelHref,
+  getLocalTodayDateKey,
   getOrCreateAdminDeviceId,
   getThreeMonthEligibility,
+  isValidBdMobile,
   NBDC_LOGO_PATH,
 } from '../utils/nbdcHelpers';
 import { AdminContentManagers } from '../components/admin/AdminContentManagers';
@@ -217,8 +218,11 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
     }
   }, [adminUser?.devices, adminUser?.lastDeviceInfo]);
 
+  const hasHydratedUpdateConfigRef = useRef(false);
+
   useEffect(() => {
-    if (appUpdateConfig) {
+    if (appUpdateConfig && !hasHydratedUpdateConfigRef.current) {
+      hasHydratedUpdateConfigRef.current = true;
       setUpdVersionCode(String(appUpdateConfig.latestVersionCode));
       setUpdVersionName(appUpdateConfig.latestVersionName);
       setUpdApkUrl(appUpdateConfig.apkUrl);
@@ -432,7 +436,7 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
   // Gate 1: Not signed in as verified admin
   if (!isAuthorizedAdmin || !adminUser) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 pt-safe pb-safe">
         <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 space-y-6">
           <div className="text-center">
             <img
@@ -554,7 +558,7 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
   // Gate 2: Email OTP Verification when SMTP is configured
   if (smtpConfigured && !adminOtpToken) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 pt-safe pb-safe">
         <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 space-y-5">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-50 text-red-700">
@@ -615,7 +619,7 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
   const fulfilledRequestsCount = bloodRequests.filter((r) => r.status === 'FULFILLED').length;
   const rejectedRequestsCount = bloodRequests.filter((r) => r.status === 'REJECTED').length;
 
-  const todayKey = new Date().toISOString().slice(0, 10);
+  const todayKey = getLocalTodayDateKey();
   const monthPrefix = todayKey.slice(0, 7);
   const totalVisitors = visitorStats.reduce((s, v) => s + (v.count || 0), 0);
   const dailyVisitors =
@@ -759,6 +763,10 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
 
   const handleManualCreateDonor = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isValidBdMobile(mMobile)) {
+      showToast('ত্রুটি', 'সঠিক ১১ ডিজিটের মোবাইল নম্বর লিখুন (যেমন: 017XXXXXXXX)।');
+      return;
+    }
     try {
       await adminCreateDonor({
         fullName: mName,
@@ -883,7 +891,7 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
     };
 
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 pt-safe pb-safe">
         <div className="w-full max-w-md rounded-2xl border border-amber-200 bg-white p-7 space-y-5 text-center shadow-sm">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-700 border border-red-200">
             <ShieldCheck className="h-7 w-7" />
@@ -989,7 +997,7 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
   return (
     <div className="min-h-screen bg-slate-50">
       {/* Admin Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white px-4 sm:px-6 py-3.5">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white px-4 sm:px-6 header-safe pb-3.5">
         <div className="mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <img
@@ -1130,12 +1138,16 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
                     <button
                       type="button"
                       onClick={async () => {
-                        await markAdminNotificationRead(alert.id);
-                        setAdminAlerts((prev) =>
-                          prev.map((a) =>
-                            a.id === alert.id ? { ...a, read: true } : a
-                          )
-                        );
+                        try {
+                          await markAdminNotificationRead(alert.id);
+                          setAdminAlerts((prev) =>
+                            prev.map((a) =>
+                              a.id === alert.id ? { ...a, read: true } : a
+                            )
+                          );
+                        } catch (err) {
+                          showToast('ত্রুটি', err instanceof Error ? err.message : 'আপডেট করা যায়নি');
+                        }
                       }}
                       className="rounded-lg bg-slate-100 px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-200 cursor-pointer"
                     >
@@ -1148,17 +1160,9 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
           </div>
         )}
 
-        {/* Editable Admin Display Name + Security Note */}
+        {/* Overview Analytics */}
         {tab === 'overview' && (
           <div className="space-y-6">
-            {smtpConfigured === false && (
-              <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs sm:text-sm text-amber-950 flex items-start gap-2.5">
-                <Lock className="h-5 w-5 text-amber-700 shrink-0 mt-0.5" />
-                <span>
-                  ইমেইল OTP-এর জন্য সার্ভারে <code>SMTP_HOST</code>, <code>SMTP_USER</code> ও <code>SMTP_PASS</code> এখনো সেট করা হয়নি। সেট করলে অ্যাডমিন লগইনে রিয়েল ইমেইল OTP বাধ্যতামূলকভাবে কার্যকর হবে।
-                </span>
-              </div>
-            )}
 
             {/* Overview KPI Cards */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -1307,12 +1311,16 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
                     type="button"
                     onClick={async () => {
                       if (!displayNameDraft.trim()) return;
-                      await updateAdminDisplayName(adminUser.uid, displayNameDraft);
-                      setAdminUser({
-                        ...adminUser,
-                        displayName: displayNameDraft.trim(),
-                      });
-                      showToast('আপডেট হয়েছে', 'অ্যাডমিন নাম সংরক্ষিত হয়েছে।');
+                      try {
+                        await updateAdminDisplayName(adminUser.uid, displayNameDraft);
+                        setAdminUser({
+                          ...adminUser,
+                          displayName: displayNameDraft.trim(),
+                        });
+                        showToast('আপডেট হয়েছে', 'অ্যাডমিন নাম সংরক্ষিত হয়েছে।');
+                      } catch (err) {
+                        showToast('ত্রুটি', err instanceof Error ? err.message : 'নাম সংরক্ষণ হয়নি');
+                      }
                     }}
                     className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer"
                   >
@@ -1403,6 +1411,7 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
                     </label>
                     <input
                       type="tel"
+                      inputMode="tel"
                       required
                       value={mMobile}
                       onChange={(e) => setMMobile(e.target.value)}
@@ -1535,13 +1544,18 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
                         <button
                           type="button"
                           onClick={async () => {
-                            await adminModerateDonationUpdate({
-                              request: u,
-                              decision: 'APPROVED',
-                              adminUid: adminUser.uid,
-                              adminName: adminUser.displayName,
-                            });
-                            await loadAllAdminData();
+                            try {
+                              await adminModerateDonationUpdate({
+                                request: u,
+                                decision: 'APPROVED',
+                                adminUid: adminUser.uid,
+                                adminName: adminUser.displayName,
+                              });
+                              await loadAllAdminData();
+                              showToast('অনুমোদিত', 'রক্তদানের ইতিহাস আপডেট করা হয়েছে।');
+                            } catch (err) {
+                              showToast('ত্রুটি', err instanceof Error ? err.message : 'অনুমোদন ব্যর্থ হয়েছে।');
+                            }
                           }}
                           className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white cursor-pointer"
                         >
@@ -1550,13 +1564,18 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
                         <button
                           type="button"
                           onClick={async () => {
-                            await adminModerateDonationUpdate({
-                              request: u,
-                              decision: 'REJECTED',
-                              adminUid: adminUser.uid,
-                              adminName: adminUser.displayName,
-                            });
-                            await loadAllAdminData();
+                            try {
+                              await adminModerateDonationUpdate({
+                                request: u,
+                                decision: 'REJECTED',
+                                adminUid: adminUser.uid,
+                                adminName: adminUser.displayName,
+                              });
+                              await loadAllAdminData();
+                              showToast('বাতিল', 'রক্তদানের আপডেট অনুরোধ বাতিল করা হয়েছে।');
+                            } catch (err) {
+                              showToast('ত্রুটি', err instanceof Error ? err.message : 'বাতিল করা যায়নি।');
+                            }
                           }}
                           className="rounded-lg bg-red-700 px-3 py-1.5 text-xs font-semibold text-white cursor-pointer"
                         >
@@ -1656,13 +1675,18 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
                         <button
                           type="button"
                           onClick={async () => {
-                            await adminUpdateDonorStatus({
-                              donor: d,
-                              status: 'APPROVED',
-                              adminUid: adminUser.uid,
-                              adminName: adminUser.displayName,
-                            });
-                            await loadAllAdminData();
+                            try {
+                              await adminUpdateDonorStatus({
+                                donor: d,
+                                status: 'APPROVED',
+                                adminUid: adminUser.uid,
+                                adminName: adminUser.displayName,
+                              });
+                              await loadAllAdminData();
+                              showToast('অনুমোদিত', `${d.fullName}-এর অ্যাকাউন্ট অনুমোদিত হয়েছে।`);
+                            } catch (err) {
+                              showToast('ত্রুটি', err instanceof Error ? err.message : 'আপডেট ব্যর্থ হয়েছে।');
+                            }
                           }}
                           className="inline-flex items-center gap-1 rounded-xl bg-emerald-700 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer"
                         >
@@ -1679,13 +1703,18 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
                         <button
                           type="button"
                           onClick={async () => {
-                            await adminUpdateDonorStatus({
-                              donor: d,
-                              status: 'REJECTED',
-                              adminUid: adminUser.uid,
-                              adminName: adminUser.displayName,
-                            });
-                            await loadAllAdminData();
+                            try {
+                              await adminUpdateDonorStatus({
+                                donor: d,
+                                status: 'REJECTED',
+                                adminUid: adminUser.uid,
+                                adminName: adminUser.displayName,
+                              });
+                              await loadAllAdminData();
+                              showToast('প্রত্যাখ্যাত', `${d.fullName}-এর আবেদন প্রত্যাখ্যান করা হয়েছে।`);
+                            } catch (err) {
+                              showToast('ত্রুটি', err instanceof Error ? err.message : 'আপডেট ব্যর্থ হয়েছে।');
+                            }
                           }}
                           className="rounded-xl bg-red-700 px-3 py-2 text-xs font-semibold text-white hover:bg-red-800 cursor-pointer"
                         >
@@ -1697,13 +1726,18 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
                         <button
                           type="button"
                           onClick={async () => {
-                            await adminUpdateDonorStatus({
-                              donor: d,
-                              status: 'SUSPENDED',
-                              adminUid: adminUser.uid,
-                              adminName: adminUser.displayName,
-                            });
-                            await loadAllAdminData();
+                            try {
+                              await adminUpdateDonorStatus({
+                                donor: d,
+                                status: 'SUSPENDED',
+                                adminUid: adminUser.uid,
+                                adminName: adminUser.displayName,
+                              });
+                              await loadAllAdminData();
+                              showToast('স্থগিত', `${d.fullName}-এর অ্যাকাউন্ট স্থগিত করা হয়েছে।`);
+                            } catch (err) {
+                              showToast('ত্রুটি', err instanceof Error ? err.message : 'আপডেট ব্যর্থ হয়েছে।');
+                            }
                           }}
                           className="rounded-xl border border-red-300 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 cursor-pointer"
                         >
@@ -1847,9 +1881,13 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
-                      navigator.clipboard?.writeText(formatBloodRequestShareText(req));
-                      showToast('কপি হয়েছে', 'ফেসবুকে শেয়ারের বার্তা কপি করা হয়েছে।');
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(formatBloodRequestShareText(req));
+                        showToast('কপি হয়েছে', 'ফেসবুকে শেয়ারের বার্তা কপি করা হয়েছে।');
+                      } catch {
+                        showToast('ত্রুটি', 'বার্তা কপি করা যায়নি, আবার চেষ্টা করুন।');
+                      }
                     }}
                     className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 cursor-pointer"
                   >

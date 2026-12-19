@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { MapPin, Phone, PhoneCall, ShieldCheck } from 'lucide-react';
 import { useNBDC } from '../context/NBDCContext';
 import type { EmergencyCategory } from '../types/nbdc';
-import { EMERGENCY_CATEGORY_LABELS } from '../utils/nbdcHelpers';
+import { EMERGENCY_CATEGORY_LABELS, formatTelHref } from '../utils/nbdcHelpers';
 
 const CATEGORIES: EmergencyCategory[] = [
   'HOSPITALS',
@@ -102,7 +102,7 @@ export const EmergencyPage: React.FC = () => {
               </div>
 
               <a
-                href={`tel:${item.contactNumber}`}
+                href={formatTelHref(item.contactNumber)}
                 className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800"
               >
                 <Phone className="h-4 w-4" />

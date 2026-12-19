@@ -23,16 +23,17 @@ import {
   triggerBroadcastPushNotification,
   uploadImageToStorage,
 } from '../../services/firebaseService';
-import type {
-  ActivityCategory,
-  ActivityItem,
-  CommitteeCategory,
-  CommitteeMember,
-  EmergencyCategory,
-  EmergencyContact,
-  FaqItem,
-  FaqTopic,
-  NotificationEntry,
+import {
+  BLOOD_GROUPS,
+  type ActivityCategory,
+  type ActivityItem,
+  type CommitteeCategory,
+  type CommitteeMember,
+  type EmergencyCategory,
+  type EmergencyContact,
+  type FaqItem,
+  type FaqTopic,
+  type NotificationEntry,
 } from '../../types/nbdc';
 import {
   ACTIVITY_CATEGORY_LABELS,
@@ -66,12 +67,20 @@ export const AdminContentManagers: React.FC<{
 
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState('');
+  const [confirmDeleteKey, setConfirmDeleteKey] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement | null>(null);
 
   // File input refs so selecting the same image again always fires onChange
   const sliderInputRef = useRef<HTMLInputElement | null>(null);
   const memberInputRef = useRef<HTMLInputElement | null>(null);
   const activityInputRef = useRef<HTMLInputElement | null>(null);
   const notifInputRef = useRef<HTMLInputElement | null>(null);
+
+  const scrollToForm = () => {
+    window.setTimeout(() => {
+      formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 30);
+  };
 
   // Slider form
   const [sliderTitle, setSliderTitle] = useState('');
@@ -127,6 +136,7 @@ export const AdminContentManagers: React.FC<{
 
   useEffect(() => {
     setFormError('');
+    setConfirmDeleteKey(null);
   }, [tab]);
 
   useEffect(() => {
@@ -356,7 +366,11 @@ export const AdminContentManagers: React.FC<{
 
   const handleSaveEmergency = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!emName.trim() || !emNumber.trim() || !emAddress.trim()) return;
+    setFormError('');
+    if (!emName.trim() || !emNumber.trim() || !emAddress.trim()) {
+      setFormError('প্রতিষ্ঠানের নাম, নম্বর ও ঠিকানা অবশ্যই পূরণ করুন।');
+      return;
+    }
     setBusy(true);
     try {
       const payload = {
@@ -385,7 +399,9 @@ export const AdminContentManagers: React.FC<{
       }
       resetEmergencyForm();
     } catch (err) {
-      showToast('ত্রুটি', err instanceof Error ? err.message : 'সংরক্ষণ ব্যর্থ');
+      const msg = err instanceof Error ? err.message : 'সংরক্ষণ ব্যর্থ হয়েছে।';
+      setFormError(msg);
+      showToast('ত্রুটি', msg);
     } finally {
       setBusy(false);
     }
@@ -401,7 +417,11 @@ export const AdminContentManagers: React.FC<{
 
   const handleSaveFaq = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!faqQuestion.trim() || !faqAnswer.trim()) return;
+    setFormError('');
+    if (!faqQuestion.trim() || !faqAnswer.trim()) {
+      setFormError('প্রশ্ন ও উত্তর অবশ্যই পূরণ করুন।');
+      return;
+    }
     setBusy(true);
     try {
       const payload = {
@@ -428,7 +448,9 @@ export const AdminContentManagers: React.FC<{
       }
       resetFaqForm();
     } catch (err) {
-      showToast('ত্রুটি', err instanceof Error ? err.message : 'সংরক্ষণ ব্যর্থ');
+      const msg = err instanceof Error ? err.message : 'সংরক্ষণ ব্যর্থ হয়েছে।';
+      setFormError(msg);
+      showToast('ত্রুটি', msg);
     } finally {
       setBusy(false);
     }
@@ -436,7 +458,11 @@ export const AdminContentManagers: React.FC<{
 
   const handleAddAnnouncement = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!annTitle.trim() || !annMessage.trim()) return;
+    setFormError('');
+    if (!annTitle.trim() || !annMessage.trim()) {
+      setFormError('ঘোষণার শিরোনাম ও বিবরণ লিখুন।');
+      return;
+    }
     setBusy(true);
     try {
       await adminAddDoc(
@@ -454,7 +480,9 @@ export const AdminContentManagers: React.FC<{
       setAnnMessage('');
       showToast('সফল', 'পাবলিক ঘোষণা প্রকাশিত হয়েছে।');
     } catch (err) {
-      showToast('ত্রুটি', err instanceof Error ? err.message : 'ব্যর্থ');
+      const msg = err instanceof Error ? err.message : 'ঘোষণা প্রকাশ করা যায়নি।';
+      setFormError(msg);
+      showToast('ত্রুটি', msg);
     } finally {
       setBusy(false);
     }
@@ -597,14 +625,18 @@ export const AdminContentManagers: React.FC<{
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
-                    onClick={() =>
-                      adminUpdateDoc(
-                        'sliders',
-                        s.id,
-                        { active: !s.active },
-                        logMeta('SLIDER_TOGGLE', `${s.title} -> ${!s.active}`)
-                      )
-                    }
+                    onClick={async () => {
+                      try {
+                        await adminUpdateDoc(
+                          'sliders',
+                          s.id,
+                          { active: !s.active },
+                          logMeta('SLIDER_TOGGLE', `${s.title} -> ${!s.active}`)
+                        );
+                      } catch (err) {
+                        showToast('ত্রুটি', err instanceof Error ? err.message : 'আপডেট করা যায়নি।');
+                      }
+                    }}
                     className="rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-700 cursor-pointer"
                   >
                     {s.active ? 'সক্রিয়' : 'বন্ধ'}
@@ -612,16 +644,31 @@ export const AdminContentManagers: React.FC<{
                   <button
                     type="button"
                     onClick={async () => {
-                      await deleteStorageFile(s.storagePath);
-                      await adminDeleteDoc(
-                        'sliders',
-                        s.id,
-                        logMeta('SLIDER_DELETE', s.title)
-                      );
+                      const key = `slider:${s.id}`;
+                      if (confirmDeleteKey !== key) {
+                        setConfirmDeleteKey(key);
+                        return;
+                      }
+                      try {
+                        await deleteStorageFile(s.storagePath);
+                        await adminDeleteDoc(
+                          'sliders',
+                          s.id,
+                          logMeta('SLIDER_DELETE', s.title)
+                        );
+                        setConfirmDeleteKey(null);
+                        showToast('মুছে ফেলা হয়েছে', 'স্লাইডার ছবি মুছে ফেলা হয়েছে।');
+                      } catch (err) {
+                        showToast('ত্রুটি', err instanceof Error ? err.message : 'মুছে ফেলা যায়নি।');
+                      }
                     }}
-                    className="rounded-lg p-2 text-red-700 hover:bg-red-50 cursor-pointer"
+                    className={`rounded-lg px-2 py-1.5 text-xs font-semibold cursor-pointer ${
+                      confirmDeleteKey === `slider:${s.id}`
+                        ? 'bg-red-700 text-white'
+                        : 'text-red-700 hover:bg-red-50'
+                    }`}
                   >
-                    <Trash2 className="h-4 w-4" />
+                    {confirmDeleteKey === `slider:${s.id}` ? 'নিশ্চিত?' : <Trash2 className="h-4 w-4" />}
                   </button>
                 </div>
               </div>
@@ -633,16 +680,22 @@ export const AdminContentManagers: React.FC<{
   }
 
   if (tab === 'committee') {
+    const trimmedMemberBlood = memberBlood.trim();
+    const isCustomLegacyBlood =
+      trimmedMemberBlood !== '' &&
+      !(BLOOD_GROUPS as readonly string[]).includes(trimmedMemberBlood);
+
     return (
       <div className="space-y-6">
         <form
+          ref={formRef}
           onSubmit={handleSaveCommittee}
-          className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4"
+          className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4 scroll-mt-24"
         >
-          <div className="flex items-center justify-between">
-            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <Users className="h-5 w-5 text-red-700" />
-              <span>
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2 min-w-0">
+              <Users className="h-5 w-5 text-red-700 shrink-0" />
+              <span className="truncate">
                 {editingMember
                   ? `কমিটি সদস্য সম্পাদনা — ${editingMember.name}`
                   : 'কমিটি সদস্য যুক্ত করুন'}
@@ -652,7 +705,7 @@ export const AdminContentManagers: React.FC<{
               <button
                 type="button"
                 onClick={resetCommitteeForm}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-900 shrink-0 cursor-pointer"
               >
                 <X className="h-4 w-4" />
                 <span>বাতিল</span>
@@ -666,73 +719,112 @@ export const AdminContentManagers: React.FC<{
             </div>
           )}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <input
-              type="text"
-              required
-              value={memberName}
-              onChange={(e) => setMemberName(e.target.value)}
-              placeholder="সদস্যের নাম"
-              className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-            />
-            <input
-              type="text"
-              required
-              value={memberPosition}
-              onChange={(e) => setMemberPosition(e.target.value)}
-              placeholder="পদবি (যেমন: সভাপতি)"
-              className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-            />
-            <select
-              value={memberCat}
-              onChange={(e) => setMemberCat(e.target.value as CommitteeCategory)}
-              className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"
-            >
-              {(Object.keys(COMMITTEE_CATEGORY_LABELS) as CommitteeCategory[]).map(
-                (cat) => (
-                  <option key={cat} value={cat}>
-                    {COMMITTEE_CATEGORY_LABELS[cat]}
-                  </option>
-                )
-              )}
-            </select>
-            <input
-              type="text"
-              value={memberBlood}
-              onChange={(e) => setMemberBlood(e.target.value)}
-              placeholder="রক্তের গ্রুপ (ঐচ্ছিক)"
-              className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-            />
-            <input
-              type="text"
-              value={memberContact}
-              onChange={(e) => setMemberContact(e.target.value)}
-              placeholder="যোগাযোগ নম্বর (ঐচ্ছিক)"
-              className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-            />
-            <div className="flex items-center gap-2">
-              <label className="relative flex-1 inline-flex items-center gap-2 rounded-xl border border-dashed border-slate-300 px-3.5 py-2 text-xs text-slate-700 cursor-pointer hover:bg-slate-50">
-                <Upload className="h-4 w-4 text-red-700 shrink-0" />
-                <span className="truncate">
-                  {memberFile ? memberFile.name : 'প্রোফাইল ছবি (ঐচ্ছিক)'}
-                </span>
-                <input
-                  ref={memberInputRef}
-                  type="file"
-                  accept="image/*"
-                  className="sr-only"
-                  onChange={(e) => {
-                    setFormError('');
-                    setMemberFile(e.target.files?.[0] || null);
-                  }}
-                />
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                সদস্যের নাম *
               </label>
-              {(memberPreview || editingMember?.photoUrl) && (
-                <img
-                  src={memberPreview || editingMember?.photoUrl}
-                  alt="Member Preview"
-                  className="h-10 w-10 rounded-full border border-slate-200 object-cover shrink-0"
-                />
-              )}
+              <input
+                type="text"
+                required
+                value={memberName}
+                onChange={(e) => setMemberName(e.target.value)}
+                placeholder="সদস্যের পূর্ণ নাম"
+                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-red-600 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                পদবি *
+              </label>
+              <input
+                type="text"
+                required
+                value={memberPosition}
+                onChange={(e) => setMemberPosition(e.target.value)}
+                placeholder="যেমন: সভাপতি"
+                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-red-600 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                কমিটি ক্যাটাগরি *
+              </label>
+              <select
+                value={memberCat}
+                onChange={(e) => setMemberCat(e.target.value as CommitteeCategory)}
+                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-red-600 focus:outline-none"
+              >
+                {(Object.keys(COMMITTEE_CATEGORY_LABELS) as CommitteeCategory[]).map(
+                  (cat) => (
+                    <option key={cat} value={cat}>
+                      {COMMITTEE_CATEGORY_LABELS[cat]}
+                    </option>
+                  )
+                )}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                রক্তের গ্রুপ (ঐচ্ছিক)
+              </label>
+              <select
+                value={memberBlood}
+                onChange={(e) => setMemberBlood(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-red-600 focus:outline-none"
+              >
+                <option value="">নির্বাচন করুন (ঐচ্ছিক)</option>
+                {isCustomLegacyBlood && (
+                  <option value={memberBlood}>{memberBlood} (আগের তথ্য)</option>
+                )}
+                {BLOOD_GROUPS.map((bg) => (
+                  <option key={bg} value={bg}>
+                    {bg}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                যোগাযোগ নম্বর (ঐচ্ছিক)
+              </label>
+              <input
+                type="tel"
+                inputMode="tel"
+                value={memberContact}
+                onChange={(e) => setMemberContact(e.target.value)}
+                placeholder="01XXXXXXXXX"
+                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm tabular-nums focus:border-red-600 focus:outline-none"
+              />
+            </div>
+            <div className="flex flex-col justify-end">
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                প্রোফাইল ছবি (ঐচ্ছিক)
+              </label>
+              <div className="flex items-center gap-2">
+                <label className="relative flex-1 inline-flex items-center gap-2 rounded-xl border border-dashed border-slate-300 px-3.5 py-2.5 text-xs text-slate-700 cursor-pointer hover:bg-slate-50 min-w-0">
+                  <Upload className="h-4 w-4 text-red-700 shrink-0" />
+                  <span className="truncate">
+                    {memberFile ? memberFile.name : 'ছবি নির্বাচন করুন'}
+                  </span>
+                  <input
+                    ref={memberInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="sr-only"
+                    onChange={(e) => {
+                      setFormError('');
+                      setMemberFile(e.target.files?.[0] || null);
+                    }}
+                  />
+                </label>
+                {(memberPreview || editingMember?.photoUrl) && (
+                  <img
+                    src={memberPreview || editingMember?.photoUrl}
+                    alt="Member Preview"
+                    className="h-10 w-10 rounded-full border border-slate-200 object-cover shrink-0"
+                  />
+                )}
+              </div>
             </div>
           </div>
           <button
@@ -762,7 +854,10 @@ export const AdminContentManagers: React.FC<{
                   {COMMITTEE_CATEGORY_LABELS[normalizeCommitteeCategory(m.category)]}
                 </p>
                 <p className="text-sm font-bold text-slate-900 truncate">{m.name}</p>
-                <p className="text-xs text-red-700 truncate">{m.position}</p>
+                <p className="text-xs text-red-700 truncate">
+                  {m.position}
+                  {m.bloodGroup ? ` · ${m.bloodGroup}` : ''}
+                </p>
                 {m.contact && (
                   <a
                     href={formatTelHref(m.contact)}
@@ -776,12 +871,16 @@ export const AdminContentManagers: React.FC<{
                 <button
                   type="button"
                   onClick={() => {
+                    setFormError('');
+                    setMemberFile(null);
+                    if (memberInputRef.current) memberInputRef.current.value = '';
                     setEditingMember(m);
                     setMemberName(m.name);
                     setMemberPosition(m.position);
                     setMemberCat(normalizeCommitteeCategory(m.category));
                     setMemberBlood(m.bloodGroup || '');
                     setMemberContact(m.contact || '');
+                    scrollToForm();
                   }}
                   className="rounded-lg p-2 text-slate-700 hover:bg-slate-100 cursor-pointer"
                   title="সম্পাদনা"
@@ -790,16 +889,32 @@ export const AdminContentManagers: React.FC<{
                 </button>
                 <button
                   type="button"
-                  onClick={() =>
-                    adminDeleteDoc(
-                      'committee_members',
-                      m.id,
-                      logMeta('COMMITTEE_DELETE', m.name)
-                    )
-                  }
-                  className="rounded-lg p-2 text-red-700 hover:bg-red-50 cursor-pointer"
+                  onClick={async () => {
+                    const key = `member:${m.id}`;
+                    if (confirmDeleteKey !== key) {
+                      setConfirmDeleteKey(key);
+                      return;
+                    }
+                    try {
+                      await adminDeleteDoc(
+                        'committee_members',
+                        m.id,
+                        logMeta('COMMITTEE_DELETE', m.name)
+                      );
+                      if (editingMember?.id === m.id) resetCommitteeForm();
+                      setConfirmDeleteKey(null);
+                      showToast('মুছে ফেলা হয়েছে', 'কমিটি সদস্য তালিকা থেকে সরানো হয়েছে।');
+                    } catch (err) {
+                      showToast('ত্রুটি', err instanceof Error ? err.message : 'মুছে ফেলা যায়নি।');
+                    }
+                  }}
+                  className={`rounded-lg px-2 py-1.5 text-xs font-semibold cursor-pointer ${
+                    confirmDeleteKey === `member:${m.id}`
+                      ? 'bg-red-700 text-white'
+                      : 'text-red-700 hover:bg-red-50'
+                  }`}
                 >
-                  <Trash2 className="h-4 w-4" />
+                  {confirmDeleteKey === `member:${m.id}` ? 'নিশ্চিত?' : <Trash2 className="h-4 w-4" />}
                 </button>
               </div>
             </div>
@@ -813,8 +928,9 @@ export const AdminContentManagers: React.FC<{
     return (
       <div className="space-y-6">
         <form
+          ref={formRef}
           onSubmit={handleSaveActivity}
-          className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4"
+          className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4 scroll-mt-24"
         >
           <div className="flex items-center justify-between">
             <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
@@ -923,19 +1039,23 @@ export const AdminContentManagers: React.FC<{
             >
               <div>
                 <p className="text-xs text-slate-500">
-                  {ACTIVITY_CATEGORY_LABELS[a.category]} · {a.date} · {a.images?.length || 0} ছবি
+                  {ACTIVITY_CATEGORY_LABELS[a.category] || a.category} · {a.date} · {a.images?.length || 0} ছবি
                 </p>
                 <p className="text-sm font-bold text-slate-900">{a.title}</p>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 shrink-0">
                 <button
                   type="button"
                   onClick={() => {
+                    setFormError('');
+                    setActFiles(null);
+                    if (activityInputRef.current) activityInputRef.current.value = '';
                     setEditingActivity(a);
                     setActTitle(a.title);
                     setActCat(a.category);
                     setActDate(a.date);
                     setActDesc(a.description);
+                    scrollToForm();
                   }}
                   className="rounded-lg p-2 text-slate-700 hover:bg-slate-100 cursor-pointer"
                   title="সম্পাদনা"
@@ -944,16 +1064,32 @@ export const AdminContentManagers: React.FC<{
                 </button>
                 <button
                   type="button"
-                  onClick={() =>
-                    adminDeleteDoc(
-                      'activities',
-                      a.id,
-                      logMeta('ACTIVITY_DELETE', a.title)
-                    )
-                  }
-                  className="rounded-lg p-2 text-red-700 hover:bg-red-50 cursor-pointer"
+                  onClick={async () => {
+                    const key = `activity:${a.id}`;
+                    if (confirmDeleteKey !== key) {
+                      setConfirmDeleteKey(key);
+                      return;
+                    }
+                    try {
+                      await adminDeleteDoc(
+                        'activities',
+                        a.id,
+                        logMeta('ACTIVITY_DELETE', a.title)
+                      );
+                      if (editingActivity?.id === a.id) resetActivityForm();
+                      setConfirmDeleteKey(null);
+                      showToast('মুছে ফেলা হয়েছে', 'কার্যক্রমটি মুছে ফেলা হয়েছে।');
+                    } catch (err) {
+                      showToast('ত্রুটি', err instanceof Error ? err.message : 'মুছে ফেলা যায়নি।');
+                    }
+                  }}
+                  className={`rounded-lg px-2 py-1.5 text-xs font-semibold cursor-pointer ${
+                    confirmDeleteKey === `activity:${a.id}`
+                      ? 'bg-red-700 text-white'
+                      : 'text-red-700 hover:bg-red-50'
+                  }`}
                 >
-                  <Trash2 className="h-4 w-4" />
+                  {confirmDeleteKey === `activity:${a.id}` ? 'নিশ্চিত?' : <Trash2 className="h-4 w-4" />}
                 </button>
               </div>
             </div>
@@ -967,8 +1103,9 @@ export const AdminContentManagers: React.FC<{
     return (
       <div className="space-y-6">
         <form
+          ref={formRef}
           onSubmit={handleSaveEmergency}
-          className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4"
+          className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4 scroll-mt-24"
         >
           <div className="flex items-center justify-between">
             <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
@@ -990,6 +1127,12 @@ export const AdminContentManagers: React.FC<{
               </button>
             )}
           </div>
+          {formError && (
+            <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-900">
+              <AlertCircle className="h-4 w-4 text-red-700 shrink-0 mt-0.5" />
+              <span>{formError}</span>
+            </div>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <select
               value={emCat}
@@ -1013,7 +1156,8 @@ export const AdminContentManagers: React.FC<{
               className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
             />
             <input
-              type="text"
+              type="tel"
+              inputMode="tel"
               required
               value={emNumber}
               onChange={(e) => setEmNumber(e.target.value)}
@@ -1053,21 +1197,23 @@ export const AdminContentManagers: React.FC<{
             >
               <div>
                 <p className="text-xs text-slate-500">
-                  {EMERGENCY_CATEGORY_LABELS[c.category]} · {c.address}
+                  {EMERGENCY_CATEGORY_LABELS[c.category] || c.category} · {c.address}
                 </p>
                 <p className="text-sm font-bold text-slate-900">
                   {c.organizationName} — {c.contactNumber}
                 </p>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 shrink-0">
                 <button
                   type="button"
                   onClick={() => {
+                    setFormError('');
                     setEditingEmergency(c);
                     setEmCat(c.category);
                     setEmName(c.organizationName);
                     setEmNumber(c.contactNumber);
                     setEmAddress(c.address);
+                    scrollToForm();
                   }}
                   className="rounded-lg p-2 text-slate-700 hover:bg-slate-100 cursor-pointer"
                 >
@@ -1075,16 +1221,32 @@ export const AdminContentManagers: React.FC<{
                 </button>
                 <button
                   type="button"
-                  onClick={() =>
-                    adminDeleteDoc(
-                      'emergency_contacts',
-                      c.id,
-                      logMeta('EMERGENCY_DELETE', c.organizationName)
-                    )
-                  }
-                  className="rounded-lg p-2 text-red-700 hover:bg-red-50 cursor-pointer"
+                  onClick={async () => {
+                    const key = `emergency:${c.id}`;
+                    if (confirmDeleteKey !== key) {
+                      setConfirmDeleteKey(key);
+                      return;
+                    }
+                    try {
+                      await adminDeleteDoc(
+                        'emergency_contacts',
+                        c.id,
+                        logMeta('EMERGENCY_DELETE', c.organizationName)
+                      );
+                      if (editingEmergency?.id === c.id) resetEmergencyForm();
+                      setConfirmDeleteKey(null);
+                      showToast('মুছে ফেলা হয়েছে', 'জরুরি নম্বর মুছে ফেলা হয়েছে।');
+                    } catch (err) {
+                      showToast('ত্রুটি', err instanceof Error ? err.message : 'মুছে ফেলা যায়নি।');
+                    }
+                  }}
+                  className={`rounded-lg px-2 py-1.5 text-xs font-semibold cursor-pointer ${
+                    confirmDeleteKey === `emergency:${c.id}`
+                      ? 'bg-red-700 text-white'
+                      : 'text-red-700 hover:bg-red-50'
+                  }`}
                 >
-                  <Trash2 className="h-4 w-4" />
+                  {confirmDeleteKey === `emergency:${c.id}` ? 'নিশ্চিত?' : <Trash2 className="h-4 w-4" />}
                 </button>
               </div>
             </div>
@@ -1098,8 +1260,9 @@ export const AdminContentManagers: React.FC<{
     return (
       <div className="space-y-6">
         <form
+          ref={formRef}
           onSubmit={handleSaveFaq}
-          className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4"
+          className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4 scroll-mt-24"
         >
           <div className="flex items-center justify-between">
             <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
@@ -1121,6 +1284,12 @@ export const AdminContentManagers: React.FC<{
               </button>
             )}
           </div>
+          {formError && (
+            <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-900">
+              <AlertCircle className="h-4 w-4 text-red-700 shrink-0 mt-0.5" />
+              <span>{formError}</span>
+            </div>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <select
               value={faqTopic}
@@ -1174,18 +1343,20 @@ export const AdminContentManagers: React.FC<{
               className="rounded-2xl border border-slate-200 bg-white p-4 flex items-center justify-between gap-3"
             >
               <div>
-                <p className="text-xs text-slate-500">{FAQ_TOPIC_LABELS[f.topic]}</p>
+                <p className="text-xs text-slate-500">{FAQ_TOPIC_LABELS[f.topic] || f.topic}</p>
                 <p className="text-sm font-bold text-slate-900">{f.question}</p>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 shrink-0">
                 <button
                   type="button"
                   onClick={() => {
+                    setFormError('');
                     setEditingFaq(f);
                     setFaqTopic(f.topic);
                     setFaqQuestion(f.question);
                     setFaqAnswer(f.answer);
                     setFaqNote(f.reviewedNote || '');
+                    scrollToForm();
                   }}
                   className="rounded-lg p-2 text-slate-700 hover:bg-slate-100 cursor-pointer"
                 >
@@ -1193,12 +1364,28 @@ export const AdminContentManagers: React.FC<{
                 </button>
                 <button
                   type="button"
-                  onClick={() =>
-                    adminDeleteDoc('faqs', f.id, logMeta('FAQ_DELETE', f.question))
-                  }
-                  className="rounded-lg p-2 text-red-700 hover:bg-red-50 cursor-pointer"
+                  onClick={async () => {
+                    const key = `faq:${f.id}`;
+                    if (confirmDeleteKey !== key) {
+                      setConfirmDeleteKey(key);
+                      return;
+                    }
+                    try {
+                      await adminDeleteDoc('faqs', f.id, logMeta('FAQ_DELETE', f.question));
+                      if (editingFaq?.id === f.id) resetFaqForm();
+                      setConfirmDeleteKey(null);
+                      showToast('মুছে ফেলা হয়েছে', 'প্রশ্নোত্তরটি মুছে ফেলা হয়েছে।');
+                    } catch (err) {
+                      showToast('ত্রুটি', err instanceof Error ? err.message : 'মুছে ফেলা যায়নি।');
+                    }
+                  }}
+                  className={`rounded-lg px-2 py-1.5 text-xs font-semibold cursor-pointer ${
+                    confirmDeleteKey === `faq:${f.id}`
+                      ? 'bg-red-700 text-white'
+                      : 'text-red-700 hover:bg-red-50'
+                  }`}
                 >
-                  <Trash2 className="h-4 w-4" />
+                  {confirmDeleteKey === `faq:${f.id}` ? 'নিশ্চিত?' : <Trash2 className="h-4 w-4" />}
                 </button>
               </div>
             </div>
@@ -1250,16 +1437,31 @@ export const AdminContentManagers: React.FC<{
                 <span className="font-semibold text-slate-800">{a.title}</span>
                 <button
                   type="button"
-                  onClick={() =>
-                    adminDeleteDoc(
-                      'announcements',
-                      a.id,
-                      logMeta('ANNOUNCEMENT_DELETE', a.title)
-                    )
-                  }
-                  className="text-xs text-red-700 hover:underline cursor-pointer"
+                  onClick={async () => {
+                    const key = `ann:${a.id}`;
+                    if (confirmDeleteKey !== key) {
+                      setConfirmDeleteKey(key);
+                      return;
+                    }
+                    try {
+                      await adminDeleteDoc(
+                        'announcements',
+                        a.id,
+                        logMeta('ANNOUNCEMENT_DELETE', a.title)
+                      );
+                      setConfirmDeleteKey(null);
+                      showToast('মুছে ফেলা হয়েছে', 'ঘোষণাটি মুছে ফেলা হয়েছে।');
+                    } catch (err) {
+                      showToast('ত্রুটি', err instanceof Error ? err.message : 'মুছে ফেলা যায়নি।');
+                    }
+                  }}
+                  className={`rounded-lg px-2 py-1 text-xs font-semibold cursor-pointer ${
+                    confirmDeleteKey === `ann:${a.id}`
+                      ? 'bg-red-700 text-white'
+                      : 'text-red-700 hover:underline'
+                  }`}
                 >
-                  মুছুন
+                  {confirmDeleteKey === `ann:${a.id}` ? 'নিশ্চিত?' : 'মুছুন'}
                 </button>
               </div>
             ))}

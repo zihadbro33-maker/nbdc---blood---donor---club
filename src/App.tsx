@@ -352,7 +352,7 @@ const NBDCAppShell: React.FC = () => {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col justify-between py-6 px-4 sm:px-6">
+      <div className="min-h-screen bg-slate-50 flex flex-col justify-between py-6 pt-safe pb-safe px-4 sm:px-6">
         <div className="mx-auto w-full max-w-2xl space-y-5">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
@@ -590,7 +590,7 @@ const NBDCAppShell: React.FC = () => {
       </aside>
 
       {/* Mobile Compact Top Header */}
-      <header className="lg:hidden sticky top-0 z-30 h-14 border-b border-slate-200 bg-white/95 backdrop-blur-md px-4 flex items-center justify-between gap-3">
+      <header className="lg:hidden sticky top-0 z-30 min-h-14 pt-safe border-b border-slate-200 bg-white/95 backdrop-blur-md px-4 flex items-center justify-between gap-3">
         <button
           type="button"
           onClick={() => navigateTo('home')}

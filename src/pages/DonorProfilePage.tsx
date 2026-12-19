@@ -19,7 +19,12 @@ import {
   updateOwnDonorBasicProfile,
 } from '../services/firebaseService';
 import type { DonationUpdateRequest } from '../types/nbdc';
-import { formatTelHref, getThreeMonthEligibility, NBDC_LOGO_PATH } from '../utils/nbdcHelpers';
+import {
+  formatTelHref,
+  getLocalTodayDateKey,
+  getThreeMonthEligibility,
+  NBDC_LOGO_PATH,
+} from '../utils/nbdcHelpers';
 import { AuthPage } from './AuthPage';
 
 export const DonorProfilePage: React.FC = () => {
@@ -483,7 +488,7 @@ export const DonorProfilePage: React.FC = () => {
             <input
               type="date"
               required
-              max={new Date().toISOString().split('T')[0]}
+              max={getLocalTodayDateKey()}
               value={donationDate}
               onChange={(e) => setDonationDate(e.target.value)}
               className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"

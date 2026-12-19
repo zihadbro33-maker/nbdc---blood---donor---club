@@ -4,6 +4,7 @@ import { useNBDC } from '../context/NBDCContext';
 import type { CommitteeCategory } from '../types/nbdc';
 import {
   COMMITTEE_CATEGORY_LABELS,
+  formatTelHref,
   normalizeCommitteeCategory,
 } from '../utils/nbdcHelpers';
 
@@ -100,7 +101,7 @@ export const CommitteePage: React.FC = () => {
                   {member.bloodGroup && <span>রক্তের গ্রুপ: {member.bloodGroup}</span>}
                   {member.contact && (
                     <a
-                      href={`tel:${member.contact}`}
+                      href={formatTelHref(member.contact)}
                       className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline tabular-nums"
                     >
                       <Phone className="h-3.5 w-3.5" />

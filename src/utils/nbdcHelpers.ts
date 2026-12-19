@@ -34,8 +34,24 @@ export function safeExternalHttpUrl(raw?: string): string {
   return DEFAULT_APK_DOWNLOAD_URL;
 }
 
+const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+
+export function toEnglishDigits(raw: string): string {
+  return raw.replace(/[০-৯]/g, (ch) => {
+    const idx = BN_DIGITS.indexOf(ch);
+    return idx >= 0 ? String(idx) : ch;
+  });
+}
+
+export function getLocalTodayDateKey(date: Date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 export function normalizeBdMobile(raw: string): string {
-  const digits = raw.replace(/\D/g, '');
+  const digits = toEnglishDigits(raw).replace(/\D/g, '');
   if (digits.startsWith('880') && digits.length === 13) {
     return '0' + digits.slice(3);
   }
@@ -86,7 +102,10 @@ export function getThreeMonthEligibility(lastDonationDate?: string): {
       labelBn: 'পূর্ববর্তী তারিখ নির্ধারিত নেই (চিকিৎসকের যাচাই সাপেক্ষে)',
     };
   }
-  const parsed = new Date(lastDonationDate);
+  const dateParts = lastDonationDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const parsed = dateParts
+    ? new Date(Number(dateParts[1]), Number(dateParts[2]) - 1, Number(dateParts[3]))
+    : new Date(lastDonationDate);
   if (Number.isNaN(parsed.getTime())) {
     return {
       threeMonthsPassed: false,
@@ -95,7 +114,9 @@ export function getThreeMonthEligibility(lastDonationDate?: string): {
       labelBn: 'অবৈধ তারিখ',
     };
   }
-  const diffMs = Date.now() - parsed.getTime();
+  const now = new Date();
+  const todayLocal = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diffMs = todayLocal.getTime() - parsed.getTime();
   const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
   const passed = days >= 90;
   return {
@@ -103,8 +124,8 @@ export function getThreeMonthEligibility(lastDonationDate?: string): {
     daysSinceLast: Math.max(0, days),
     remainingDays: passed ? 0 : Math.max(1, 90 - days),
     labelBn: passed
-      ? `৩ মাস (৯০+ দিন) অতিক্রান্ত (${days} দিন আগে) — রক্তদানে প্রস্তুত`
-      : `৩ মাস পূর্ণ হতে ${Math.max(1, 90 - days)} দিন বাকি (${days} দিন অতিক্রান্ত)`,
+      ? `৩ মাস (৯০+ দিন) অতিক্রান্ত (${Math.max(0, days)} দিন আগে) — রক্তদানে প্রস্তুত`
+      : `৩ মাস পূর্ণ হতে ${Math.max(1, 90 - days)} দিন বাকি (${Math.max(0, days)} দিন অতিক্রান্ত)`,
   };
 }
 
@@ -112,7 +133,7 @@ export const BLOOD_REQUEST_APPROVED_MESSAGE =
   'আপনার রক্ত চাহিদার পোস্ট টি আমাদের এডমিন দ্বারা এপ্রুভ করা হয়েছে।\nবিঃদ্রঃ রক্ত ম্যানেজের ক্ষেত্রে আমরা শতভাগ নিশ্চয়তা দিতে পারি না। আমরা চেস্টা করছি আপনারও চেস্টা করুন। ধন্যবাদ।';
 
 export function formatTelHref(phone: string): string {
-  return `tel:${phone.replace(/[^\d+]/g, '')}`;
+  return `tel:${toEnglishDigits(phone).replace(/[^\d+]/g, '')}`;
 }
 
 export function getOrCreateAdminDeviceId(): string {

@@ -30,6 +30,14 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.header-safe {
+  padding-top: max(env(safe-area-inset-top, 0px), 0.875rem);
+}
+
 @media print {
   .no-print {
     display: none !important;
