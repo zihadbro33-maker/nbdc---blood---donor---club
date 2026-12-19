@@ -23593,7 +23593,7 @@ var ForceUpdateModal = ({ config, onDismissOptional, onOpenAdmin }) => {
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 						className: "mt-1.5 inline-flex items-center gap-2 rounded-full bg-red-50 px-3 py-1 text-xs font-bold text-red-800 border border-red-200",
 						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["বর্তমান: v", "1.1"] }),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["বর্তমান: v", "1.2"] }),
 							/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "→" }),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["নতুন: v", config.latestVersionName] })
 						]
@@ -59016,10 +59016,10 @@ function subscribeAppUpdateConfig(onData) {
 			return;
 		}
 		const data = snap.data();
-		const latestVersionCode = Number(data.latestVersionCode ?? 2);
+		const latestVersionCode = Number(data.latestVersionCode ?? 3);
 		onData({
-			latestVersionCode: Number.isFinite(latestVersionCode) ? latestVersionCode : 2,
-			latestVersionName: String(data.latestVersionName || "1.1"),
+			latestVersionCode: Number.isFinite(latestVersionCode) ? latestVersionCode : 3,
+			latestVersionName: String(data.latestVersionName || "1.2"),
 			apkUrl: safeExternalHttpUrl(data.apkUrl || "https://github.com/zihadbro33-maker/nbdc---blood---donor---club/releases/download/nbdc-latest/NBDC-Blood-Donor-Club.apk"),
 			forceUpdate: Boolean(data.forceUpdate),
 			title: String(data.title || "অ্যাপ আপডেট করুন"),
@@ -59034,8 +59034,8 @@ function subscribeAppUpdateConfig(onData) {
 async function saveAppUpdateConfig(config, logMeta) {
 	const now = (/* @__PURE__ */ new Date()).toISOString();
 	const payload = {
-		latestVersionCode: Math.max(1, Math.round(Number(config.latestVersionCode) || 2)),
-		latestVersionName: (config.latestVersionName || "1.1").trim(),
+		latestVersionCode: Math.max(1, Math.round(Number(config.latestVersionCode) || 3)),
+		latestVersionName: (config.latestVersionName || "1.2").trim(),
 		apkUrl: safeExternalHttpUrl(config.apkUrl),
 		forceUpdate: Boolean(config.forceUpdate),
 		title: (config.title || "অ্যাপ আপডেট করুন").trim(),
@@ -61009,7 +61009,7 @@ var AdminPortal = ({ onExitAdmin }) => {
 	const [deviceNameDraft, setDeviceNameDraft] = import_react.useState("");
 	const [savingDeviceId, setSavingDeviceId] = import_react.useState(null);
 	const [dataLoading, setDataLoading] = import_react.useState(false);
-	const [updVersionCode, setUpdVersionCode] = import_react.useState(String(3));
+	const [updVersionCode, setUpdVersionCode] = import_react.useState(String(4));
 	const [updVersionName, setUpdVersionName] = import_react.useState("1.2");
 	const [updApkUrl, setUpdApkUrl] = import_react.useState(DEFAULT_APK_DOWNLOAD_URL);
 	const [updForce, setUpdForce] = import_react.useState(true);
@@ -61749,7 +61749,9 @@ var AdminPortal = ({ onExitAdmin }) => {
 							children: [
 								adminUser.displayName,
 								" · ",
-								adminUser.role
+								adminUser.role,
+								" · v",
+								"1.2"
 							]
 						})] })]
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -62903,8 +62905,8 @@ var AdminPortal = ({ onExitAdmin }) => {
 										]
 									})] })]
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: `rounded-full px-3 py-1 text-xs font-bold border ${appUpdateConfig && appUpdateConfig.latestVersionCode > 2 ? "border-red-200 bg-red-50 text-red-700" : "border-emerald-200 bg-emerald-50 text-emerald-700"}`,
-									children: appUpdateConfig && appUpdateConfig.latestVersionCode > 2 ? `আপডেট চালু (v${appUpdateConfig.latestVersionName})` : `বর্তমান v1.1 (Code 2)`
+									className: `rounded-full px-3 py-1 text-xs font-bold border ${appUpdateConfig && appUpdateConfig.latestVersionCode > 3 ? "border-red-200 bg-red-50 text-red-700" : "border-emerald-200 bg-emerald-50 text-emerald-700"}`,
+									children: appUpdateConfig && appUpdateConfig.latestVersionCode > 3 ? `আপডেট চালু (v${appUpdateConfig.latestVersionName})` : `বর্তমান v1.2 (Code 3)`
 								})]
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
 								onSubmit: async (e) => {
@@ -62927,7 +62929,7 @@ var AdminPortal = ({ onExitAdmin }) => {
 											adminId: adminUser.uid,
 											adminName: adminUser.displayName
 										});
-										showToast("সংরক্ষিত হয়েছে", parsedCode > 2 ? `সকল ইউজারের জন্য v${updVersionName} আপডেট নোটিশ চালু হয়েছে।` : "আপডেট নোটিশ বন্ধ রাখা হয়েছে।");
+										showToast("সংরক্ষিত হয়েছে", parsedCode > 3 ? `সকল ইউজারের জন্য v${updVersionName} আপডেট নোটিশ চালু হয়েছে।` : "আপডেট নোটিশ বন্ধ রাখা হয়েছে।");
 									} catch (err) {
 										showToast("ত্রুটি", err instanceof Error ? err.message : "আপডেট তথ্য সেভ করা যায়নি।");
 									} finally {
@@ -62945,7 +62947,7 @@ var AdminPortal = ({ onExitAdmin }) => {
 													className: "block text-xs font-semibold text-slate-700",
 													children: [
 														"নতুন ভার্সন কোড (বর্তমান: ",
-														2,
+														3,
 														")"
 													]
 												}),
@@ -62961,7 +62963,7 @@ var AdminPortal = ({ onExitAdmin }) => {
 													className: "text-[11px] text-slate-500",
 													children: [
 														"বর্তমানের (",
-														2,
+														3,
 														") চেয়ে বড় সংখ্যা দিলেই ইউজারদের স্ক্রিন লক হয়ে আপডেট চাইবে।"
 													]
 												})
@@ -63047,15 +63049,15 @@ var AdminPortal = ({ onExitAdmin }) => {
 											disabled: updSaving,
 											className: "inline-flex items-center gap-2 rounded-xl bg-red-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer",
 											children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleArrowUp, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: updSaving ? "সেভ হচ্ছে..." : "আপডেট প্রকাশ করুন" })]
-										}), appUpdateConfig && appUpdateConfig.latestVersionCode > 2 && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										}), appUpdateConfig && appUpdateConfig.latestVersionCode > 3 && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 											type: "button",
 											disabled: updSaving,
 											onClick: async () => {
 												setUpdSaving(true);
 												try {
 													await saveAppUpdateConfig({
-														latestVersionCode: 2,
-														latestVersionName: "1.1",
+														latestVersionCode: 3,
+														latestVersionName: "1.2",
 														apkUrl: updApkUrl.trim() || "https://github.com/zihadbro33-maker/nbdc---blood---donor---club/releases/download/nbdc-latest/NBDC-Blood-Donor-Club.apk",
 														forceUpdate: false,
 														title: "অ্যাপ আপডেট করুন",
@@ -67866,7 +67868,7 @@ var NBDCAppShell = () => {
 	const [verifyMsg, setVerifyMsg] = import_react.useState("");
 	const [gmailLinkState, setGmailLinkState] = import_react.useState(null);
 	const [dismissedUpdateCode, setDismissedUpdateCode] = import_react.useState(null);
-	const hasNewerAppVersion = Boolean(appUpdateConfig && appUpdateConfig.latestVersionCode > 2);
+	const hasNewerAppVersion = Boolean(appUpdateConfig && appUpdateConfig.latestVersionCode > 3);
 	const isUpdateModalVisible = Boolean(!adminMode && hasNewerAppVersion && appUpdateConfig && (appUpdateConfig.forceUpdate || dismissedUpdateCode !== appUpdateConfig.latestVersionCode));
 	const isForceUpdateBlocked = Boolean(isUpdateModalVisible && appUpdateConfig?.forceUpdate);
 	const forceUpdateRef = import_react.useRef(isForceUpdateBlocked);
@@ -68462,4 +68464,13 @@ function App() {
 	return /* @__PURE__ */ import_jsx_runtime.jsx(ErrorBoundary, { children: /* @__PURE__ */ import_jsx_runtime.jsx(NBDCProvider, { children: /* @__PURE__ */ import_jsx_runtime.jsx(NBDCAppShell, {}) }) });
 }
 // src/main.tsx
+var isNativeCapacitor = Boolean(window.Capacitor?.isNativePlatform?.());
+if ("serviceWorker" in navigator && isNativeCapacitor) {
+	navigator.serviceWorker.getRegistrations().then((registrations) => {
+		for (const reg of registrations) if (!(reg.active?.scriptURL || reg.installing?.scriptURL || reg.waiting?.scriptURL || "").includes("firebase-messaging-sw.js")) reg.unregister().catch(() => {});
+	}).catch(() => {});
+	if ("caches" in window) caches.keys().then((keys) => {
+		for (const key of keys) if (key.includes("workbox") || key.includes("precache")) caches.delete(key).catch(() => {});
+	}).catch(() => {});
+}
 import_client.createRoot(document.getElementById("root")).render(/* @__PURE__ */ import_jsx_runtime.jsx(App, {}));

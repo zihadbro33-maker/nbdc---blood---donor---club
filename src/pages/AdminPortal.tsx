@@ -1010,7 +1010,7 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
                 NBDC অ্যাডমিন ড্যাশবোর্ড
               </h1>
               <p className="text-xs text-slate-500">
-                {adminUser.displayName} · {adminUser.role}
+                {adminUser.displayName} · {adminUser.role} · v{APP_VERSION_NAME}
               </p>
             </div>
           </div>
