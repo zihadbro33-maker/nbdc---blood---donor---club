@@ -17077,6 +17077,9 @@ async function sendEmailVerification$1(auth, request) {
 async function sendPasswordResetEmail$1(auth, request) {
 	return sendOobCode(auth, request);
 }
+async function sendSignInLinkToEmail$1(auth, request) {
+	return sendOobCode(auth, request);
+}
 /**
 * @license
 * Copyright 2020 Google LLC
@@ -18703,6 +18706,117 @@ function signInWithEmailAndPassword(auth, email, password) {
 * See the License for the specific language governing permissions and
 * limitations under the License.
 */
+/**
+* Sends a sign-in email link to the user with the specified email.
+*
+* @remarks
+* The sign-in operation has to always be completed in the app unlike other out of band email
+* actions (password reset and email verifications). This is because, at the end of the flow,
+* the user is expected to be signed in and their Auth state persisted within the app.
+*
+* To complete sign in with the email link, call {@link signInWithEmailLink} with the email
+* address and the email link supplied in the email sent to the user.
+*
+* @example
+* ```javascript
+* const actionCodeSettings = {
+*   url: 'https://www.example.com/?email=user@example.com',
+*   iOS: {
+*      bundleId: 'com.example.ios'
+*   },
+*   android: {
+*     packageName: 'com.example.android',
+*     installApp: true,
+*     minimumVersion: '12'
+*   },
+*   handleCodeInApp: true
+* };
+* await sendSignInLinkToEmail(auth, 'user@example.com', actionCodeSettings);
+* // Obtain emailLink from the user.
+* if(isSignInWithEmailLink(auth, emailLink)) {
+*   await signInWithEmailLink(auth, 'user@example.com', emailLink);
+* }
+* ```
+*
+* @param authInternal - The {@link Auth} instance.
+* @param email - The user's email address.
+* @param actionCodeSettings - The {@link ActionCodeSettings}.
+*
+* @public
+*/
+async function sendSignInLinkToEmail(auth, email, actionCodeSettings) {
+	const authInternal = _castAuth(auth);
+	const request = {
+		requestType: "EMAIL_SIGNIN",
+		email,
+		clientType: "CLIENT_TYPE_WEB"
+	};
+	function setActionCodeSettings(request, actionCodeSettings) {
+		_assert(actionCodeSettings.handleCodeInApp, authInternal, "argument-error");
+		if (actionCodeSettings) _setActionCodeSettingsOnRequest(authInternal, request, actionCodeSettings);
+	}
+	setActionCodeSettings(request, actionCodeSettings);
+	await handleRecaptchaFlow(authInternal, request, "getOobCode", sendSignInLinkToEmail$1, "EMAIL_PASSWORD_PROVIDER");
+}
+/**
+* Checks if an incoming link is a sign-in with email link suitable for {@link signInWithEmailLink}.
+*
+* @param auth - The {@link Auth} instance.
+* @param emailLink - The link sent to the user's email address.
+*
+* @public
+*/
+function isSignInWithEmailLink(auth, emailLink) {
+	return ActionCodeURL.parseLink(emailLink)?.operation === "EMAIL_SIGNIN";
+}
+/**
+* Asynchronously signs in using an email and sign-in email link.
+*
+* @remarks
+* If no link is passed, the link is inferred from the current URL.
+*
+* Fails with an error if the email address is invalid or OTP in email link expires.
+*
+* This method is not supported by {@link Auth} instances created with a
+* {@link @firebase/app#FirebaseServerApp}.
+*
+* Note: Confirm the link is a sign-in email link before calling this method firebase.auth.Auth.isSignInWithEmailLink.
+*
+* @example
+* ```javascript
+* const actionCodeSettings = {
+*   url: 'https://www.example.com/?email=user@example.com',
+*   iOS: {
+*      bundleId: 'com.example.ios'
+*   },
+*   android: {
+*     packageName: 'com.example.android',
+*     installApp: true,
+*     minimumVersion: '12'
+*   },
+*   handleCodeInApp: true
+* };
+* await sendSignInLinkToEmail(auth, 'user@example.com', actionCodeSettings);
+* // Obtain emailLink from the user.
+* if(isSignInWithEmailLink(auth, emailLink)) {
+*   await signInWithEmailLink(auth, 'user@example.com', emailLink);
+* }
+* ```
+*
+*
+* @param auth - The {@link Auth} instance.
+* @param email - The user's email address.
+* @param emailLink - The link sent to the user's email address.
+*
+* @public
+*/
+async function signInWithEmailLink(auth, email, emailLink) {
+	if (_isFirebaseServerApp(auth.app)) return Promise.reject(_serverAppCurrentUserOperationNotSupportedError(auth));
+	const authModular = getModularInstance(auth);
+	const credential = EmailAuthProvider.credentialWithLink(email, emailLink || _getCurrentUrl());
+	_assert(credential._tenantId === (authModular.tenantId || null), authModular, "tenant-id-mismatch");
+	return signInWithCredential(authModular, credential);
+}
 /**
 * @license
 * Copyright 2020 Google LLC
@@ -23226,6 +23340,7 @@ var DEV_WHATSAPP_URL = "https://wa.me/8801718287691";
 var DEV_FACEBOOK_URL = "https://www.facebook.com/share/1GqwHX7yzT/";
 var APP_UPDATE_DOC_ID = "app_update_config";
 var DEFAULT_APK_DOWNLOAD_URL = "https://github.com/zihadbro33-maker/nbdc---blood---donor---club/releases/download/nbdc-latest/NBDC-Blood-Donor-Club.apk";
+var ADMIN_APPROVAL_WEB_ORIGIN = "https://ais-pre-4kvjo7vn7igxyojpeo2wdp-695481229896.asia-northeast1.run.app";
 function safeExternalHttpUrl(raw) {
 	if (!raw) return DEFAULT_APK_DOWNLOAD_URL;
 	const trimmed = raw.trim();
@@ -60693,6 +60808,9 @@ var AdminPortal = ({ onExitAdmin }) => {
 	const [otpRequested, setOtpRequested] = import_react.useState(false);
 	const [otpInput, setOtpInput] = import_react.useState("");
 	const [otpError, setOtpError] = import_react.useState("");
+	const [gmailApprovalSending, setGmailApprovalSending] = import_react.useState(false);
+	const [gmailApprovalSent, setGmailApprovalSent] = import_react.useState(false);
+	const [gmailApprovalError, setGmailApprovalError] = import_react.useState("");
 	const [donors, setDonors] = import_react.useState([]);
 	const [donationUpdates, setDonationUpdates] = import_react.useState([]);
 	const [bloodRequests, setBloodRequests] = import_react.useState([]);
@@ -61264,74 +61382,120 @@ var AdminPortal = ({ onExitAdmin }) => {
 	const pendingDevicesCount = devicesList.filter((d) => d.approved === false).length;
 	const currentDeviceRecord = devicesList.find((d) => d.deviceId === currentDeviceId);
 	const hasOtherApprovedDevice = devicesList.some((d) => d.deviceId !== currentDeviceId && d.approved !== false);
-	if (Boolean(currentDeviceRecord && currentDeviceRecord.approved === false && hasOtherApprovedDevice)) return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-		className: "min-h-screen bg-slate-50 flex items-center justify-center p-4",
-		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-			className: "w-full max-w-md rounded-2xl border border-amber-200 bg-white p-7 space-y-5 text-center shadow-sm",
-			children: [
-				/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: "mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-700 border border-amber-200",
-					children: /* @__PURE__ */ import_jsx_runtime.jsx(Smartphone, { className: "h-7 w-7" })
-				}),
-				/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-					className: "text-lg font-bold text-slate-900",
-					children: "নতুন ডিভাইস অনুমোদন প্রয়োজন"
-				}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-					className: "mt-1.5 text-xs text-slate-600 leading-relaxed",
-					children: [
-						"নিরাপত্তার স্বার্থে আপনার মূল অ্যাডমিন ফোনের ",
-						/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "“বর্তমান ডিভাইস”" }),
-						" ট্যাব থেকে এই নতুন ডিভাইসটি ",
-						/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "অনুমোদন (Approve)" }),
-						" না করা পর্যন্ত অ্যাডমিন প্যানেল খোলা যাবে না।"
-					]
-				})] }),
-				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-left text-xs space-y-1",
-					children: [
-						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "font-bold text-slate-900",
-							children: currentDeviceRecord?.model || "নতুন ডিভাইস"
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-							className: "text-slate-600",
-							children: [
-								currentDeviceRecord?.os,
-								" · ",
-								currentDeviceRecord?.browser
-							]
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "text-[11px] text-amber-700 font-semibold pt-1",
-							children: "মূল ফোন থেকে অনুমোদন দিলেই এই স্ক্রিনটি নিজে থেকেই খুলে যাবে।"
-						})
-					]
-				}),
-				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex flex-col gap-2.5",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-						type: "button",
-						onClick: loadAllAdminData,
-						className: "w-full min-h-[42px] rounded-xl bg-red-700 px-4 py-2 text-xs font-bold text-white hover:bg-red-800 cursor-pointer",
-						children: "স্ট্যাটাস রিফ্রেশ করুন"
-					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex items-center justify-between pt-1 text-xs",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							type: "button",
-							onClick: onExitAdmin,
-							className: "font-semibold text-slate-600 hover:text-slate-900 cursor-pointer",
-							children: "← পাবলিক অ্যাপে ফিরুন"
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							type: "button",
-							onClick: logout,
-							className: "font-semibold text-red-700 hover:underline cursor-pointer",
-							children: "লগআউট করুন"
-						})]
-					})]
-				})
-			]
-		})
-	});
+	if (Boolean(currentDeviceRecord && currentDeviceRecord.approved === false && hasOtherApprovedDevice)) {
+		const handleSendGmailApprovalLink = async () => {
+			setGmailApprovalSending(true);
+			setGmailApprovalError("");
+			try {
+				await sendSignInLinkToEmail(auth, AUTHORIZED_OWNER_EMAIL, {
+					url: `${typeof window !== "undefined" && window.location.origin.startsWith("https://") && !window.location.origin.includes("localhost") ? window.location.origin : ADMIN_APPROVAL_WEB_ORIGIN}/?approveDevice=${encodeURIComponent(currentDeviceId)}`,
+					handleCodeInApp: true
+				});
+				setGmailApprovalSent(true);
+				showToast("অনুমোদন লিংক পাঠানো হয়েছে", `${AUTHORIZED_OWNER_EMAIL} ইনবক্সে গিয়ে লিংকে ক্লিক করুন।`);
+			} catch (err) {
+				const code = err?.code || "";
+				if (code === "auth/operation-not-allowed") setGmailApprovalError("Firebase Console → Authentication → Sign-in method → Email/Password → \"Email link (passwordless sign-in)\" অপশনটি চালু (Enable) করুন।");
+				else if (code === "auth/unauthorized-continue-uri") setGmailApprovalError("Firebase Console → Authentication → Settings → Authorized domains-এ এই অ্যাপের ডোমেইনটি যুক্ত করুন।");
+				else setGmailApprovalError(err instanceof Error ? err.message : "জিমেইলে অনুমোদন লিংক পাঠানো যায়নি।");
+			} finally {
+				setGmailApprovalSending(false);
+			}
+		};
+		return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+			className: "min-h-screen bg-slate-50 flex items-center justify-center p-4",
+			children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "w-full max-w-md rounded-2xl border border-amber-200 bg-white p-7 space-y-5 text-center shadow-sm",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-700 border border-red-200",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(ShieldCheck, { className: "h-7 w-7" })
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+						className: "text-lg font-bold text-slate-900",
+						children: "জিমেইল অনুমোদন প্রয়োজন"
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+						className: "mt-1.5 text-xs text-slate-600 leading-relaxed",
+						children: [
+							"নিরাপত্তার স্বার্থে এই নতুন ডিভাইসটি অনুমোদন করতে",
+							" ",
+							/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+								className: "text-slate-900 break-all",
+								children: AUTHORIZED_OWNER_EMAIL
+							}),
+							" ",
+							"ইমেইলে একটি অনুমোদন লিংক পাঠানো হবে।"
+						]
+					})] }),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-left text-xs space-y-1",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "font-bold text-slate-900",
+								children: currentDeviceRecord?.model || "নতুন ডিভাইস"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+								className: "text-slate-600",
+								children: [
+									currentDeviceRecord?.os,
+									" · ",
+									currentDeviceRecord?.browser
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-[11px] text-amber-700 font-semibold pt-1",
+								children: "জিমেইলের লিংকে ক্লিক করলেই এই স্ক্রিনটি নিজে থেকেই খুলে যাবে।"
+							})
+						]
+					}),
+					gmailApprovalError && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "rounded-xl border border-red-200 bg-red-50 p-3 text-left text-xs text-red-800 leading-relaxed",
+						children: gmailApprovalError
+					}),
+					gmailApprovalSent && !gmailApprovalError && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-900 leading-relaxed",
+						children: [
+							"অনুমোদন লিংক পাঠানো হয়েছে! ",
+							/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "nesarabadblooddonorclub2017@gmail.com" }),
+							" ইনবক্স (বা Spam ফোল্ডার) চেক করে লিংকে ক্লিক করুন।"
+						]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex flex-col gap-2.5",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								disabled: gmailApprovalSending,
+								onClick: handleSendGmailApprovalLink,
+								className: "w-full min-h-[44px] rounded-xl bg-red-700 px-4 py-2.5 text-xs font-bold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer",
+								children: gmailApprovalSending ? "জিমেইলে পাঠানো হচ্ছে..." : gmailApprovalSent ? "লিংক আবার পাঠান" : "জিমেইলে অনুমোদন লিংক পাঠান"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: loadAllAdminData,
+								className: "w-full min-h-[40px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer",
+								children: "স্ট্যাটাস রিফ্রেশ করুন"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center justify-between pt-1 text-xs",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: onExitAdmin,
+									className: "font-semibold text-slate-600 hover:text-slate-900 cursor-pointer",
+									children: "← পাবলিক অ্যাপে ফিরুন"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: logout,
+									className: "font-semibold text-red-700 hover:underline cursor-pointer",
+									children: "লগআউট করুন"
+								})]
+							})
+						]
+					})
+				]
+			})
+		});
+	}
 	const tabs = [
 		{
 			id: "overview",
@@ -62411,7 +62575,7 @@ var AdminPortal = ({ onExitAdmin }) => {
 															children: displayLabel
 														}), isPending ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 															className: "rounded-md border border-amber-300 bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900",
-															children: "নতুন ডিভাইস — অনুমোদন বাকি"
+															children: "জিমেইল অনুমোদন বাকি"
 														}) : /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 															className: "rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-800",
 															children: isCurrent ? "এই ডিভাইস · অনুমোদিত" : "অনুমোদিত"
@@ -62441,54 +62605,33 @@ var AdminPortal = ({ onExitAdmin }) => {
 											})]
 										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "flex flex-wrap items-center gap-2",
-											children: [
-												isPending && dev.deviceId && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-													type: "button",
-													onClick: async () => {
-														try {
-															const updated = await approveAdminDevice(adminUser.uid, dev.deviceId);
-															setDevicesList(updated);
-															setAdminUser({
-																...adminUser,
-																devices: updated
-															});
-															showToast("অনুমোদিত হয়েছে", "নতুন ডিভাইসটিতে অ্যাডমিন প্যানেল এখন খুলে গেছে।");
-														} catch (err) {
-															showToast("ত্রুটি", err instanceof Error ? err.message : "অনুমোদন ব্যর্থ হয়েছে");
-														}
-													},
-													className: "inline-flex items-center gap-1 rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-800 cursor-pointer",
-													children: [/* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "অনুমোদন দিন" })]
-												}),
-												!isEditing && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-													type: "button",
-													onClick: () => {
-														setEditingDeviceId(devKey);
-														setDeviceNameDraft(dev.customName || dev.model || "");
-													},
-													className: "inline-flex items-center gap-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer",
-													children: [/* @__PURE__ */ import_jsx_runtime.jsx(PenLine, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "নাম পরিবর্তন করুন" })]
-												}),
-												!isCurrent && dev.deviceId && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-													type: "button",
-													onClick: async () => {
-														try {
-															const updated = await removeAdminDevice(adminUser.uid, dev.deviceId);
-															setDevicesList(updated);
-															setAdminUser({
-																...adminUser,
-																devices: updated
-															});
-															showToast("মুছে ফেলা হয়েছে", "ডিভাইসটি তালিকা থেকে সরানো হয়েছে।");
-														} catch (err) {
-															showToast("ত্রুটি", err instanceof Error ? err.message : "ব্যর্থ হয়েছে");
-														}
-													},
-													className: "inline-flex items-center gap-1 rounded-xl border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 cursor-pointer",
-													title: "তালিকা থেকে সরান",
-													children: [/* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: isPending ? "বাতিল" : "সরান" })]
-												})
-											]
+											children: [!isEditing && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "button",
+												onClick: () => {
+													setEditingDeviceId(devKey);
+													setDeviceNameDraft(dev.customName || dev.model || "");
+												},
+												className: "inline-flex items-center gap-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(PenLine, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "নাম পরিবর্তন করুন" })]
+											}), !isCurrent && dev.deviceId && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "button",
+												onClick: async () => {
+													try {
+														const updated = await removeAdminDevice(adminUser.uid, dev.deviceId);
+														setDevicesList(updated);
+														setAdminUser({
+															...adminUser,
+															devices: updated
+														});
+														showToast("মুছে ফেলা হয়েছে", "ডিভাইসটি তালিকা থেকে সরানো হয়েছে।");
+													} catch (err) {
+														showToast("ত্রুটি", err instanceof Error ? err.message : "ব্যর্থ হয়েছে");
+													}
+												},
+												className: "inline-flex items-center gap-1 rounded-xl border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 cursor-pointer",
+												title: "তালিকা থেকে সরান",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: isPending ? "বাতিল" : "সরান" })]
+											})]
 										})]
 									}), isEditing && /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
 										onSubmit: async (e) => {
@@ -67525,6 +67668,7 @@ var NBDCAppShell = () => {
 	const [verifyDonorCode, setVerifyDonorCode] = import_react.useState(null);
 	const [verifyBusy, setVerifyBusy] = import_react.useState(false);
 	const [verifyMsg, setVerifyMsg] = import_react.useState("");
+	const [gmailLinkState, setGmailLinkState] = import_react.useState(null);
 	const [dismissedUpdateCode, setDismissedUpdateCode] = import_react.useState(null);
 	const hasNewerAppVersion = Boolean(appUpdateConfig && appUpdateConfig.latestVersionCode > 2);
 	const isUpdateModalVisible = Boolean(!adminMode && hasNewerAppVersion && appUpdateConfig && (appUpdateConfig.forceUpdate || dismissedUpdateCode !== appUpdateConfig.latestVersionCode));
@@ -67629,6 +67773,62 @@ var NBDCAppShell = () => {
 		setAdminMode,
 		showToast
 	]);
+	import_react.useEffect(() => {
+		if (typeof window === "undefined") return;
+		const approveDeviceId = new URLSearchParams(window.location.search).get("approveDevice");
+		if (!approveDeviceId) return;
+		if (!isSignInWithEmailLink(auth, window.location.href)) return;
+		let cancelled = false;
+		setGmailLinkState({
+			status: "loading",
+			message: "জিমেইল অনুমোদন যাচাই করা হচ্ছে..."
+		});
+		signInWithEmailLink(auth, AUTHORIZED_OWNER_EMAIL, window.location.href).then(async (cred) => {
+			await approveAdminDevice(cred.user.uid, approveDeviceId);
+			if (!cancelled) {
+				setGmailLinkState({
+					status: "success",
+					message: "নতুন ডিভাইসটি সফলভাবে অনুমোদিত হয়েছে! এখন আপনার NBDC অ্যাপে ফিরে যান—অ্যাডমিন প্যানেল নিজে থেকেই খুলে যাবে।"
+				});
+				window.history.replaceState(null, "", "/");
+			}
+		}).catch((err) => {
+			if (!cancelled) setGmailLinkState({
+				status: "error",
+				message: err instanceof Error ? err.message : "অনুমোদন লিংকটির মেয়াদ শেষ বা অবৈধ। অ্যাপ থেকে নতুন লিংক পাঠান।"
+			});
+		});
+		return () => {
+			cancelled = true;
+		};
+	}, []);
+	if (gmailLinkState) return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+		className: "min-h-screen bg-slate-50 flex items-center justify-center p-4",
+		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 text-center space-y-4 shadow-sm",
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsx("img", {
+					src: NBDC_LOGO_PATH,
+					alt: "NBDC",
+					className: "mx-auto h-14 w-14 rounded-full border border-slate-200 object-cover"
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+					className: "text-lg font-bold text-slate-900",
+					children: gmailLinkState.status === "success" ? "ডিভাইস অনুমোদিত হয়েছে" : gmailLinkState.status === "error" ? "অনুমোদন সম্পন্ন হয়নি" : "যাচাই চলছে..."
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+					className: `rounded-xl border p-3 text-xs font-semibold leading-relaxed ${gmailLinkState.status === "success" ? "border-emerald-200 bg-emerald-50 text-emerald-900" : gmailLinkState.status === "error" ? "border-red-200 bg-red-50 text-red-800" : "border-slate-200 bg-slate-50 text-slate-700"}`,
+					children: gmailLinkState.message
+				}),
+				gmailLinkState.status !== "loading" && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					onClick: () => setGmailLinkState(null),
+					className: "w-full min-h-[42px] rounded-xl bg-red-700 px-4 py-2 text-xs font-bold text-white hover:bg-red-800 cursor-pointer",
+					children: "অ্যাপে প্রবেশ করুন"
+				})
+			]
+		})
+	});
 	const navigateTo = (section) => {
 		if (section !== activeSection) {
 			const stack = navHistoryRef.current;

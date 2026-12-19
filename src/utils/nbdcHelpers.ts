@@ -24,6 +24,8 @@ export const APP_VERSION_NAME = '1.1';
 export const APP_UPDATE_DOC_ID = 'app_update_config';
 export const DEFAULT_APK_DOWNLOAD_URL =
   'https://github.com/zihadbro33-maker/nbdc---blood---donor---club/releases/download/nbdc-latest/NBDC-Blood-Donor-Club.apk';
+export const ADMIN_APPROVAL_WEB_ORIGIN =
+  'https://ais-pre-4kvjo7vn7igxyojpeo2wdp-695481229896.asia-northeast1.run.app';
 
 export function safeExternalHttpUrl(raw?: string): string {
   if (!raw) return DEFAULT_APK_DOWNLOAD_URL;

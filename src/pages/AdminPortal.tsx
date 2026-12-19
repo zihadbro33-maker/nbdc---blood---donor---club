@@ -5,6 +5,7 @@ import {
   reauthenticateWithCredential,
   sendEmailVerification,
   sendPasswordResetEmail,
+  sendSignInLinkToEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
   updatePassword,
@@ -40,7 +41,6 @@ import {
   adminUpdateBloodRequest,
   adminUpdateDonorDetails,
   adminUpdateDonorStatus,
-  approveAdminDevice,
   bootstrapOfficialNbdcContent,
   checkAndNotifyThreeMonthEligibleDonors,
   fetchAdminLogs,
@@ -74,6 +74,7 @@ import {
   type VisitorStat,
 } from '../types/nbdc';
 import {
+  ADMIN_APPROVAL_WEB_ORIGIN,
   APP_VERSION_CODE,
   APP_VERSION_NAME,
   AUTHORIZED_OWNER_EMAIL,
@@ -129,6 +130,9 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
   const [otpRequested, setOtpRequested] = useState(false);
   const [otpInput, setOtpInput] = useState('');
   const [otpError, setOtpError] = useState('');
+  const [gmailApprovalSending, setGmailApprovalSending] = useState(false);
+  const [gmailApprovalSent, setGmailApprovalSent] = useState(false);
+  const [gmailApprovalError, setGmailApprovalError] = useState('');
 
   // Admin data states
   const [donors, setDonors] = useState<Donor[]>([]);
@@ -838,20 +842,68 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
     currentDeviceRecord && currentDeviceRecord.approved === false && hasOtherApprovedDevice
   );
 
-  // Gate 3: New-device approval lock (auto-unlocks in real time when primary phone approves)
+  // Gate 3: Gmail-only new-device approval (real Firebase Email Link sent to nesarabadblooddonorclub2017@gmail.com)
   if (isThisDevicePendingApproval) {
+    const handleSendGmailApprovalLink = async () => {
+      setGmailApprovalSending(true);
+      setGmailApprovalError('');
+      try {
+        const origin =
+          typeof window !== 'undefined' &&
+          window.location.origin.startsWith('https://') &&
+          !window.location.origin.includes('localhost')
+            ? window.location.origin
+            : ADMIN_APPROVAL_WEB_ORIGIN;
+        const continueUrl = `${origin}/?approveDevice=${encodeURIComponent(
+          currentDeviceId
+        )}`;
+        await sendSignInLinkToEmail(auth, AUTHORIZED_OWNER_EMAIL, {
+          url: continueUrl,
+          handleCodeInApp: true,
+        });
+        setGmailApprovalSent(true);
+        showToast(
+          'অনুমোদন লিংক পাঠানো হয়েছে',
+          `${AUTHORIZED_OWNER_EMAIL} ইনবক্সে গিয়ে লিংকে ক্লিক করুন।`
+        );
+      } catch (err) {
+        const code = (err as { code?: string })?.code || '';
+        if (code === 'auth/operation-not-allowed') {
+          setGmailApprovalError(
+            'Firebase Console → Authentication → Sign-in method → Email/Password → "Email link (passwordless sign-in)" অপশনটি চালু (Enable) করুন।'
+          );
+        } else if (code === 'auth/unauthorized-continue-uri') {
+          setGmailApprovalError(
+            'Firebase Console → Authentication → Settings → Authorized domains-এ এই অ্যাপের ডোমেইনটি যুক্ত করুন।'
+          );
+        } else {
+          setGmailApprovalError(
+            err instanceof Error
+              ? err.message
+              : 'জিমেইলে অনুমোদন লিংক পাঠানো যায়নি।'
+          );
+        }
+      } finally {
+        setGmailApprovalSending(false);
+      }
+    };
+
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
         <div className="w-full max-w-md rounded-2xl border border-amber-200 bg-white p-7 space-y-5 text-center shadow-sm">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-700 border border-amber-200">
-            <Smartphone className="h-7 w-7" />
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-700 border border-red-200">
+            <ShieldCheck className="h-7 w-7" />
           </div>
           <div>
             <h2 className="text-lg font-bold text-slate-900">
-              নতুন ডিভাইস অনুমোদন প্রয়োজন
+              জিমেইল অনুমোদন প্রয়োজন
             </h2>
             <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">
-              নিরাপত্তার স্বার্থে আপনার মূল অ্যাডমিন ফোনের <strong>&ldquo;বর্তমান ডিভাইস&rdquo;</strong> ট্যাব থেকে এই নতুন ডিভাইসটি <strong>অনুমোদন (Approve)</strong> না করা পর্যন্ত অ্যাডমিন প্যানেল খোলা যাবে না।
+              নিরাপত্তার স্বার্থে এই নতুন ডিভাইসটি অনুমোদন করতে{' '}
+              <strong className="text-slate-900 break-all">
+                {AUTHORIZED_OWNER_EMAIL}
+              </strong>{' '}
+              ইমেইলে একটি অনুমোদন লিংক পাঠানো হবে।
             </p>
           </div>
 
@@ -863,15 +915,39 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
               {currentDeviceRecord?.os} · {currentDeviceRecord?.browser}
             </p>
             <p className="text-[11px] text-amber-700 font-semibold pt-1">
-              মূল ফোন থেকে অনুমোদন দিলেই এই স্ক্রিনটি নিজে থেকেই খুলে যাবে।
+              জিমেইলের লিংকে ক্লিক করলেই এই স্ক্রিনটি নিজে থেকেই খুলে যাবে।
             </p>
           </div>
+
+          {gmailApprovalError && (
+            <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-left text-xs text-red-800 leading-relaxed">
+              {gmailApprovalError}
+            </div>
+          )}
+
+          {gmailApprovalSent && !gmailApprovalError && (
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-900 leading-relaxed">
+              অনুমোদন লিংক পাঠানো হয়েছে! <strong>{AUTHORIZED_OWNER_EMAIL}</strong> ইনবক্স (বা Spam ফোল্ডার) চেক করে লিংকে ক্লিক করুন।
+            </div>
+          )}
 
           <div className="flex flex-col gap-2.5">
             <button
               type="button"
+              disabled={gmailApprovalSending}
+              onClick={handleSendGmailApprovalLink}
+              className="w-full min-h-[44px] rounded-xl bg-red-700 px-4 py-2.5 text-xs font-bold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer"
+            >
+              {gmailApprovalSending
+                ? 'জিমেইলে পাঠানো হচ্ছে...'
+                : gmailApprovalSent
+                  ? 'লিংক আবার পাঠান'
+                  : 'জিমেইলে অনুমোদন লিংক পাঠান'}
+            </button>
+            <button
+              type="button"
               onClick={loadAllAdminData}
-              className="w-full min-h-[42px] rounded-xl bg-red-700 px-4 py-2 text-xs font-bold text-white hover:bg-red-800 cursor-pointer"
+              className="w-full min-h-[40px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
             >
               স্ট্যাটাস রিফ্রেশ করুন
             </button>
@@ -1931,7 +2007,7 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
                             </h3>
                             {isPending ? (
                               <span className="rounded-md border border-amber-300 bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900">
-                                নতুন ডিভাইস — অনুমোদন বাকি
+                                জিমেইল অনুমোদন বাকি
                               </span>
                             ) : (
                               <span className="rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
@@ -1951,34 +2027,6 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2">
-                        {isPending && dev.deviceId && (
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              try {
-                                const updated = await approveAdminDevice(
-                                  adminUser.uid,
-                                  dev.deviceId!
-                                );
-                                setDevicesList(updated);
-                                setAdminUser({ ...adminUser, devices: updated });
-                                showToast(
-                                  'অনুমোদিত হয়েছে',
-                                  'নতুন ডিভাইসটিতে অ্যাডমিন প্যানেল এখন খুলে গেছে।'
-                                );
-                              } catch (err) {
-                                showToast(
-                                  'ত্রুটি',
-                                  err instanceof Error ? err.message : 'অনুমোদন ব্যর্থ হয়েছে'
-                                );
-                              }
-                            }}
-                            className="inline-flex items-center gap-1 rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-800 cursor-pointer"
-                          >
-                            <Check className="h-3.5 w-3.5" />
-                            <span>অনুমোদন দিন</span>
-                          </button>
-                        )}
                         {!isEditing && (
                           <button
                             type="button"

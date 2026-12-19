@@ -1,5 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { sendEmailVerification } from 'firebase/auth';
+import {
+  isSignInWithEmailLink,
+  sendEmailVerification,
+  signInWithEmailLink,
+} from 'firebase/auth';
 import {
   BookOpen,
   CalendarDays,
@@ -25,6 +29,7 @@ import { QrVerifyModal } from './components/QrVerifyModal';
 import { NBDCProvider, useNBDC } from './context/NBDCContext';
 import { auth } from './firebase/config';
 import { useOnlineStatus } from './hooks/usePWAInstall';
+import { approveAdminDevice } from './services/firebaseService';
 import { AboutPage } from './pages/AboutPage';
 import { ActivitiesAndGalleryPage } from './pages/ActivitiesAndGalleryPage';
 import { AdminPortal } from './pages/AdminPortal';
@@ -91,6 +96,9 @@ const NBDCAppShell: React.FC = () => {
   const [verifyDonorCode, setVerifyDonorCode] = useState<string | null>(null);
   const [verifyBusy, setVerifyBusy] = useState(false);
   const [verifyMsg, setVerifyMsg] = useState('');
+  const [gmailLinkState, setGmailLinkState] = useState<
+    null | { status: 'loading' | 'success' | 'error'; message: string }
+  >(null);
   const [dismissedUpdateCode, setDismissedUpdateCode] = useState<number | null>(null);
 
   const hasNewerAppVersion = Boolean(
@@ -212,6 +220,90 @@ const NBDCAppShell: React.FC = () => {
       window.removeEventListener('popstate', handlePopState);
     };
   }, [setActiveSection, setAdminMode, showToast]);
+
+  // Handle Firebase Email Link approval callback from nesarabadblooddonorclub2017@gmail.com
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const approveDeviceId = params.get('approveDevice');
+    if (!approveDeviceId) return;
+    if (!isSignInWithEmailLink(auth, window.location.href)) return;
+
+    let cancelled = false;
+    setGmailLinkState({
+      status: 'loading',
+      message: 'জিমেইল অনুমোদন যাচাই করা হচ্ছে...',
+    });
+
+    signInWithEmailLink(auth, AUTHORIZED_OWNER_EMAIL, window.location.href)
+      .then(async (cred) => {
+        await approveAdminDevice(cred.user.uid, approveDeviceId);
+        if (!cancelled) {
+          setGmailLinkState({
+            status: 'success',
+            message:
+              'নতুন ডিভাইসটি সফলভাবে অনুমোদিত হয়েছে! এখন আপনার NBDC অ্যাপে ফিরে যান—অ্যাডমিন প্যানেল নিজে থেকেই খুলে যাবে।',
+          });
+          window.history.replaceState(null, '', '/');
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setGmailLinkState({
+            status: 'error',
+            message:
+              err instanceof Error
+                ? err.message
+                : 'অনুমোদন লিংকটির মেয়াদ শেষ বা অবৈধ। অ্যাপ থেকে নতুন লিংক পাঠান।',
+          });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (gmailLinkState) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 text-center space-y-4 shadow-sm">
+          <img
+            src={NBDC_LOGO_PATH}
+            alt="NBDC"
+            className="mx-auto h-14 w-14 rounded-full border border-slate-200 object-cover"
+          />
+          <h2 className="text-lg font-bold text-slate-900">
+            {gmailLinkState.status === 'success'
+              ? 'ডিভাইস অনুমোদিত হয়েছে'
+              : gmailLinkState.status === 'error'
+                ? 'অনুমোদন সম্পন্ন হয়নি'
+                : 'যাচাই চলছে...'}
+          </h2>
+          <p
+            className={`rounded-xl border p-3 text-xs font-semibold leading-relaxed ${
+              gmailLinkState.status === 'success'
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                : gmailLinkState.status === 'error'
+                  ? 'border-red-200 bg-red-50 text-red-800'
+                  : 'border-slate-200 bg-slate-50 text-slate-700'
+            }`}
+          >
+            {gmailLinkState.message}
+          </p>
+          {gmailLinkState.status !== 'loading' && (
+            <button
+              type="button"
+              onClick={() => setGmailLinkState(null)}
+              className="w-full min-h-[42px] rounded-xl bg-red-700 px-4 py-2 text-xs font-bold text-white hover:bg-red-800 cursor-pointer"
+            >
+              অ্যাপে প্রবেশ করুন
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   const navigateTo = (section: PublicNavSection) => {
     if (section !== activeSection) {
