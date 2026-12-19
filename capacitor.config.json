@@ -1,0 +1,19 @@
+{
+  "appId": "org.nbdc.blooddonor",
+  "appName": "NBDC - নেছারাবাদ ব্লাড ডোনার ক্লাব",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": [
+      "*.firebaseapp.com",
+      "*.googleapis.com",
+      "*.google.com",
+      "nesarabad-blood-donor-club.firebaseapp.com"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}

@@ -1,0 +1,238 @@
+{
+  "entities": {
+    "Donor": {
+      "title": "Donor",
+      "description": "Registered blood donor profile with PII protected under owner/admin access.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "donorCode": { "type": "string", "maxLength": 32 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "mobile": { "type": "string", "pattern": "^01[3-9][0-9]{8}$", "maxLength": 15 },
+        "bloodGroup": {
+          "type": "string",
+          "enum": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]
+        },
+        "address": { "type": "string", "maxLength": 240 },
+        "dateOfBirth": { "type": "string", "maxLength": 20 },
+        "previousDonationsCount": { "type": "number" },
+        "lastDonationDate": { "type": "string", "maxLength": 20 },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING", "APPROVED", "REJECTED", "SUSPENDED"]
+        },
+        "consentAccepted": { "type": "boolean" },
+        "consentText": { "type": "string", "maxLength": 500 },
+        "registeredBy": { "type": "string", "enum": ["SELF", "ADMIN"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "eligibilityNotifiedForDate": { "type": "string", "maxLength": 20 }
+      },
+      "required": ["uid", "donorCode", "fullName", "mobile", "bloodGroup", "address", "previousDonationsCount", "status", "consentAccepted"]
+    },
+    "DonorIdCardPublic": {
+      "title": "DonorIdCardPublic",
+      "description": "Publicly verifiable QR verification record without exposing phone or address PII.",
+      "type": "object",
+      "properties": {
+        "donorCode": { "type": "string", "maxLength": 32 },
+        "donorId": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "bloodGroup": { "type": "string", "maxLength": 5 },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED", "SUSPENDED"] },
+        "totalDonations": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["donorCode", "donorId", "fullName", "bloodGroup", "status", "totalDonations"]
+    },
+    "DonationUpdateRequest": {
+      "title": "DonationUpdateRequest",
+      "description": "Donor-submitted request to verify and update donation history.",
+      "type": "object",
+      "properties": {
+        "donorId": { "type": "string", "maxLength": 128 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "donorName": { "type": "string", "maxLength": 120 },
+        "bloodGroup": { "type": "string", "maxLength": 5 },
+        "donationDate": { "type": "string", "maxLength": 20 },
+        "location": { "type": "string", "maxLength": 200 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["donorId", "uid", "donorName", "bloodGroup", "donationDate", "location", "status"]
+    },
+    "BloodRequest": {
+      "title": "BloodRequest",
+      "description": "Patient blood request submitted through Find Blood.",
+      "type": "object",
+      "properties": {
+        "requestCode": { "type": "string", "maxLength": 32 },
+        "patientProblem": { "type": "string", "maxLength": 240 },
+        "bloodGroup": { "type": "string", "enum": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] },
+        "hemoglobin": { "type": "string", "maxLength": 40 },
+        "bloodAmount": { "type": "string", "maxLength": 60 },
+        "donationDate": { "type": "string", "maxLength": 20 },
+        "donationTime": { "type": "string", "maxLength": 40 },
+        "donationLocation": { "type": "string", "maxLength": 240 },
+        "contactNumber": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "FULFILLED", "REJECTED"] },
+        "requesterUid": { "type": "string", "maxLength": 128 },
+        "fbPublished": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestCode", "patientProblem", "bloodGroup", "bloodAmount", "donationDate", "donationLocation", "contactNumber", "status"]
+    },
+    "SliderItem": {
+      "title": "SliderItem",
+      "description": "Homepage carousel banner stored in Firebase Storage.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 120 },
+        "caption": { "type": "string", "maxLength": 240 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "storagePath": { "type": "string", "maxLength": 300 },
+        "order": { "type": "number" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["title", "imageUrl", "order", "active"]
+    },
+    "CommitteeMember": {
+      "title": "CommitteeMember",
+      "description": "Organization committee member profile.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "position": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "enum": ["FOUNDER", "PERMANENT", "PRESIDENT", "GENERAL_SECRETARY", "EXECUTIVE"] },
+        "photoUrl": { "type": "string", "maxLength": 1000 },
+        "bloodGroup": { "type": "string", "maxLength": 10 },
+        "contact": { "type": "string", "maxLength": 40 },
+        "order": { "type": "number" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["name", "position", "category", "order", "active"]
+    },
+    "ActivityItem": {
+      "title": "ActivityItem",
+      "description": "Club humanitarian activities and image galleries.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 160 },
+        "category": {
+          "type": "string",
+          "enum": ["FREE_BLOOD_GROUP_TESTING", "BLOOD_DONATION_CAMPAIGN", "AWARENESS_RALLY", "ANNUAL_TOUR", "FLOOD_RELIEF", "WINTER_CLOTHES", "HUMANITARIAN"]
+        },
+        "description": { "type": "string", "maxLength": 2000 },
+        "date": { "type": "string", "maxLength": 30 },
+        "images": { "type": "array" }
+      },
+      "required": ["title", "category", "description", "date", "images"]
+    },
+    "EmergencyContact": {
+      "title": "EmergencyContact",
+      "description": "Verified emergency contacts for Nesarabad / Swarupkathi.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "enum": ["HOSPITALS", "AMBULANCE", "FERRY", "COURIER", "FIRE_SERVICE"] },
+        "organizationName": { "type": "string", "maxLength": 160 },
+        "contactNumber": { "type": "string", "maxLength": 30 },
+        "address": { "type": "string", "maxLength": 240 },
+        "verified": { "type": "boolean" },
+        "order": { "type": "number" }
+      },
+      "required": ["category", "organizationName", "contactNumber", "address", "verified"]
+    },
+    "FaqItem": {
+      "title": "FaqItem",
+      "description": "Medically reviewed blood donation educational articles and FAQs.",
+      "type": "object",
+      "properties": {
+        "topic": { "type": "string", "enum": ["ELIGIBILITY", "BENEFITS", "MYTHS", "SAFETY", "FAQ"] },
+        "question": { "type": "string", "maxLength": 240 },
+        "answer": { "type": "string", "maxLength": 3000 },
+        "reviewedNote": { "type": "string", "maxLength": 200 },
+        "order": { "type": "number" }
+      },
+      "required": ["topic", "question", "answer"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Server-verified administrator RBAC record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "role": { "type": "string", "enum": ["OWNER", "SUB_ADMIN"] },
+        "permissions": { "type": "array" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["uid", "email", "displayName", "role", "permissions", "active"]
+    },
+    "AdminLog": {
+      "title": "AdminLog",
+      "description": "Immutable administrative audit log entry.",
+      "type": "object",
+      "properties": {
+        "adminId": { "type": "string", "maxLength": 128 },
+        "adminDisplayName": { "type": "string", "maxLength": 100 },
+        "action": { "type": "string", "maxLength": 80 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 400 },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adminId", "adminDisplayName", "action", "targetId", "details"]
+    },
+    "NotificationEntry": {
+      "title": "NotificationEntry",
+      "description": "FCM push notification history.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "maxLength": 500 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "audience": { "type": "string", "enum": ["ALL", "APPROVED_DONORS", "ADMINS"] },
+        "category": { "type": "string", "enum": ["BLOOD_REQUEST", "DONOR_APPROVAL", "ELIGIBILITY_READY", "ANNOUNCEMENT", "CAMPAIGN", "EMERGENCY"] },
+        "sentBy": { "type": "string", "maxLength": 128 },
+        "sentByName": { "type": "string", "maxLength": 100 }
+      },
+      "required": ["title", "message", "audience", "category", "sentBy", "sentByName"]
+    },
+    "AdminNotification": {
+      "title": "AdminNotification",
+      "description": "Admin-only 3-month donor eligibility alert containing donor contact info.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["THREE_MONTH_ELIGIBLE"] },
+        "donorId": { "type": "string", "maxLength": 128 },
+        "donorCode": { "type": "string", "maxLength": 32 },
+        "donorName": { "type": "string", "maxLength": 120 },
+        "bloodGroup": { "type": "string", "maxLength": 5 },
+        "mobile": { "type": "string", "maxLength": 15 },
+        "lastDonationDate": { "type": "string", "maxLength": 20 },
+        "title": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 500 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "donorId", "donorName", "bloodGroup", "mobile", "lastDonationDate", "title", "read"]
+    }
+  },
+  "firestore": {
+    "/donors/{donorId}": { "schema": { "$ref": "#/entities/Donor" }, "description": "Donor PII profiles" },
+    "/donor_phone_index/{mobile}": { "schema": { "$ref": "#/entities/Donor" }, "description": "Mobile deduplication lookup" },
+    "/donor_id_cards/{donorCode}": { "schema": { "$ref": "#/entities/DonorIdCardPublic" }, "description": "Public QR ID verification" },
+    "/donation_update_requests/{requestId}": { "schema": { "$ref": "#/entities/DonationUpdateRequest" }, "description": "Pending donation history updates" },
+    "/blood_requests/{requestId}": { "schema": { "$ref": "#/entities/BloodRequest" }, "description": "Blood requests" },
+    "/sliders/{sliderId}": { "schema": { "$ref": "#/entities/SliderItem" }, "description": "Homepage image slider" },
+    "/committee_members/{memberId}": { "schema": { "$ref": "#/entities/CommitteeMember" }, "description": "Committee directory" },
+    "/activities/{activityId}": { "schema": { "$ref": "#/entities/ActivityItem" }, "description": "Activities and gallery" },
+    "/emergency_contacts/{contactId}": { "schema": { "$ref": "#/entities/EmergencyContact" }, "description": "Emergency directory" },
+    "/faqs/{faqId}": { "schema": { "$ref": "#/entities/FaqItem" }, "description": "Educational FAQ items" },
+    "/admins/{adminUid}": { "schema": { "$ref": "#/entities/AdminUser" }, "description": "Admin RBAC registry" },
+    "/admin_logs/{logId}": { "schema": { "$ref": "#/entities/AdminLog" }, "description": "Immutable admin audit logs" },
+    "/notifications/{notificationId}": { "schema": { "$ref": "#/entities/NotificationEntry" }, "description": "Push notification history" },
+    "/admin_notifications/{alertId}": { "schema": { "$ref": "#/entities/AdminNotification" }, "description": "Admin-only 3-month donor eligibility notifications" }
+  }
+}

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">NBDC - নেছারাবাদ ব্লাড ডোনার ক্লাব</string>
+    <string name="title_activity_main">NBDC - নেছারাবাদ ব্লাড ডোনার ক্লাব</string>
+    <string name="package_name">org.nbdc.blooddonor</string>
+    <string name="custom_url_scheme">org.nbdc.blooddonor</string>
+</resources>

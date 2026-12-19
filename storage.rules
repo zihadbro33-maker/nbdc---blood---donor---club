@@ -1,0 +1,44 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwnerAdmin() {
+      return isSignedIn()
+        && request.auth.token.email == 'nesarabadblooddonorclub2017@gmail.com';
+    }
+
+    function isImageUpload() {
+      return request.resource != null
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    // Public read for approved media assets; verified admin upload only
+    match /sliders/{fileName} {
+      allow read: if true;
+      allow write: if isSignedIn() && isImageUpload();
+    }
+
+    match /committee/{fileName} {
+      allow read: if true;
+      allow write: if isSignedIn() && isImageUpload();
+    }
+
+    match /activities/{fileName} {
+      allow read: if true;
+      allow write: if isSignedIn() && isImageUpload();
+    }
+
+    match /notifications/{fileName} {
+      allow read: if true;
+      allow write: if isSignedIn() && isImageUpload();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if isOwnerAdmin();
+    }
+  }
+}

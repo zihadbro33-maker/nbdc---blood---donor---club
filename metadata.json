@@ -1,0 +1,8 @@
+{
+  "name": "Nesarabad Blood Donor Club (NBDC)",
+  "description": "স্বেচ্ছায় করি রক্তদান, গাই মানবতার জয়গান — নেছারাবাদ ব্লাড ডোনার ক্লাবের অফিসিয়াল রক্তদাতা ব্যবস্থাপনা ও জরুরি রক্তদান অ্যাপ্লিকেশন।",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

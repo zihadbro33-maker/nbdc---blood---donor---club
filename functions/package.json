@@ -1,0 +1,22 @@
+{
+  "name": "nbdc-cloud-functions",
+  "description": "Firebase Cloud Functions for Nesarabad Blood Donor Club (NBDC)",
+  "scripts": {
+    "build": "tsc",
+    "serve": "npm run build && firebase emulators:start --only functions",
+    "deploy": "firebase deploy --only functions"
+  },
+  "engines": {
+    "node": "20"
+  },
+  "main": "lib/index.js",
+  "dependencies": {
+    "firebase-admin": "^12.7.0",
+    "firebase-functions": "^6.3.2",
+    "google-auth-library": "^9.15.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  },
+  "private": true
+}

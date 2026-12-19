@@ -1,0 +1,300 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isBootstrappedOwner() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'nesarabadblooddonorclub2017@gmail.com';
+    }
+
+    function adminDoc() {
+      return get(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isActiveAdmin() {
+      return isBootstrappedOwner() || (
+        isSignedIn()
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && adminDoc().data.active == true
+      );
+    }
+
+    function isOwnerAdmin() {
+      return isBootstrappedOwner() || (
+        isActiveAdmin() && adminDoc().data.role == 'OWNER'
+      );
+    }
+
+    function hasPermission(perm) {
+      return isOwnerAdmin() || (
+        isActiveAdmin() && (perm in adminDoc().data.permissions)
+      );
+    }
+
+    // Validation Helpers
+    function isValidDonor(data) {
+      return data.keys().hasAll([
+        'uid', 'donorCode', 'fullName', 'mobile', 'bloodGroup',
+        'address', 'previousDonationsCount', 'status', 'consentAccepted'
+      ])
+      && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+      && data.donorCode is string && data.donorCode.size() >= 4 && data.donorCode.size() <= 32
+      && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120
+      && data.mobile is string && data.mobile.matches('^01[3-9][0-9]{8}$')
+      && data.bloodGroup in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
+      && data.address is string && data.address.size() >= 2 && data.address.size() <= 240
+      && data.previousDonationsCount is number && data.previousDonationsCount >= 0 && data.previousDonationsCount <= 200
+      && data.status in ['PENDING', 'APPROVED', 'REJECTED', 'SUSPENDED']
+      && data.consentAccepted is bool;
+    }
+
+    function isValidBloodRequest(data) {
+      return data.keys().hasAll([
+        'requestCode', 'patientProblem', 'bloodGroup', 'bloodAmount',
+        'donationDate', 'donationLocation', 'contactNumber', 'status'
+      ])
+      && data.requestCode is string && data.requestCode.size() >= 4 && data.requestCode.size() <= 32
+      && data.patientProblem is string && data.patientProblem.size() >= 2 && data.patientProblem.size() <= 240
+      && data.bloodGroup in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
+      && data.bloodAmount is string && data.bloodAmount.size() >= 1 && data.bloodAmount.size() <= 60
+      && data.donationDate is string && data.donationDate.size() >= 4 && data.donationDate.size() <= 30
+      && data.donationLocation is string && data.donationLocation.size() >= 2 && data.donationLocation.size() <= 240
+      && data.contactNumber is string && data.contactNumber.size() >= 6 && data.contactNumber.size() <= 20
+      && data.status in ['PENDING', 'APPROVED', 'FULFILLED', 'REJECTED'];
+    }
+
+    // Connection test doc
+    match /test/connection {
+      allow read: if true;
+    }
+
+    // Donors (Strict PII Isolation: Only self or authorized admin)
+    match /donors/{donorId} {
+      allow get: if isValidId(donorId) && (
+        (isSignedIn() && request.auth.uid == donorId) ||
+        hasPermission('donors')
+      );
+      allow list: if hasPermission('donors') || (
+        isSignedIn() && existing().uid == request.auth.uid
+      );
+      allow create: if isValidId(donorId)
+        && isValidDonor(incoming())
+        && (
+          (isSignedIn()
+            && request.auth.uid == donorId
+            && incoming().uid == request.auth.uid
+            && incoming().status == 'PENDING'
+            && incoming().registeredBy == 'SELF'
+            && incoming().consentAccepted == true)
+          || hasPermission('donors')
+        );
+      allow update: if isValidId(donorId)
+        && isValidDonor(incoming())
+        && (
+          hasPermission('donors')
+          || (
+            isSignedIn()
+            && request.auth.uid == donorId
+            && incoming().uid == existing().uid
+            && incoming().status == existing().status
+            && incoming().donorCode == existing().donorCode
+            && incoming().previousDonationsCount == existing().previousDonationsCount
+            && incoming().lastDonationDate == existing().lastDonationDate
+            && incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'address', 'updatedAt'])
+          )
+        );
+      allow delete: if isOwnerAdmin();
+    }
+
+    // Mobile duplicate prevention index (No list allowed to prevent phone scraping)
+    match /donor_phone_index/{mobile} {
+      allow get: if mobile is string && mobile.matches('^01[3-9][0-9]{8}$');
+      allow list: if false;
+      allow create: if mobile is string
+        && mobile.matches('^01[3-9][0-9]{8}$')
+        && incoming().keys().hasAll(['donorId', 'uid'])
+        && incoming().keys().hasOnly(['donorId', 'uid', 'createdAt'])
+        && (
+          (isSignedIn() && incoming().uid == request.auth.uid)
+          || hasPermission('donors')
+        );
+      allow update, delete: if hasPermission('donors');
+    }
+
+    // Public QR ID verification (No phone/address PII)
+    match /donor_id_cards/{donorCode} {
+      allow get: if isValidId(donorCode);
+      allow list: if false;
+      allow create, update: if isValidId(donorCode)
+        && hasPermission('donors')
+        && incoming().keys().hasAll(['donorCode', 'donorId', 'fullName', 'bloodGroup', 'status', 'totalDonations']);
+      allow delete: if isOwnerAdmin();
+    }
+
+    // Donation history update requests
+    match /donation_update_requests/{requestId} {
+      allow get: if isValidId(requestId) && (
+        hasPermission('donors') || (isSignedIn() && existing().uid == request.auth.uid)
+      );
+      allow list: if hasPermission('donors') || (
+        isSignedIn() && existing().uid == request.auth.uid
+      );
+      allow create: if isValidId(requestId)
+        && isSignedIn()
+        && incoming().uid == request.auth.uid
+        && incoming().status == 'PENDING'
+        && incoming().donorName is string && incoming().donorName.size() <= 120
+        && incoming().location is string && incoming().location.size() <= 200;
+      allow update: if isValidId(requestId) && hasPermission('donors');
+      allow delete: if isOwnerAdmin();
+    }
+
+    // Blood Requests (Public submit allowed, private contact readable by submitter or admins)
+    match /blood_requests/{requestId} {
+      allow get: if isValidId(requestId) && (
+        hasPermission('requests')
+        || (isSignedIn() && existing().requesterUid == request.auth.uid)
+      );
+      allow list: if hasPermission('requests') || (
+        isSignedIn() && existing().requesterUid == request.auth.uid
+      );
+      allow create: if isValidId(requestId)
+        && isValidBloodRequest(incoming())
+        && incoming().status == 'PENDING'
+        && incoming().fbPublished == false;
+      allow update: if isValidId(requestId)
+        && isValidBloodRequest(incoming())
+        && hasPermission('requests');
+      allow delete: if isOwnerAdmin();
+    }
+
+    // Public Content Collections (Real-time public read, admin write)
+    match /sliders/{sliderId} {
+      allow read: if true;
+      allow create, update, delete: if isValidId(sliderId) && hasPermission('gallery');
+    }
+
+    match /committee_members/{memberId} {
+      allow read: if true;
+      allow create, update, delete: if isValidId(memberId) && hasPermission('committee');
+    }
+
+    match /activities/{activityId} {
+      allow read: if true;
+      allow create, update, delete: if isValidId(activityId) && hasPermission('activities');
+    }
+
+    match /emergency_contacts/{contactId} {
+      allow read: if true;
+      allow create, update, delete: if isValidId(contactId) && hasPermission('emergency');
+    }
+
+    match /faqs/{faqId} {
+      allow read: if true;
+      allow create, update, delete: if isValidId(faqId) && isActiveAdmin();
+    }
+
+    match /announcements/{announcementId} {
+      allow read: if true;
+      allow create, update, delete: if isValidId(announcementId) && isActiveAdmin();
+    }
+
+    // Admin RBAC Registry
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (
+        (isSignedIn() && request.auth.uid == adminUid) || isOwnerAdmin()
+      );
+      allow list: if isActiveAdmin();
+      allow create: if isValidId(adminUid) && (
+        (isBootstrappedOwner() && adminUid == request.auth.uid && incoming().role == 'OWNER')
+        || (isOwnerAdmin() && incoming().role in ['OWNER', 'SUB_ADMIN'])
+      );
+      allow update: if isValidId(adminUid) && (
+        isOwnerAdmin()
+        || (
+          isActiveAdmin()
+          && request.auth.uid == adminUid
+          && incoming().role == existing().role
+          && incoming().active == existing().active
+          && incoming().permissions == existing().permissions
+          && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'lastDeviceInfo', 'updatedAt'])
+        )
+      );
+      allow delete: if isValidId(adminUid) && isOwnerAdmin() && adminUid != request.auth.uid;
+    }
+
+    // Immutable Admin Audit Logs
+    match /admin_logs/{logId} {
+      allow get, list: if hasPermission('logs') || isOwnerAdmin();
+      allow create: if isValidId(logId)
+        && isActiveAdmin()
+        && incoming().adminId == request.auth.uid
+        && incoming().adminDisplayName is string && incoming().adminDisplayName.size() <= 100
+        && incoming().action is string && incoming().action.size() <= 80;
+      allow update, delete: if false;
+    }
+
+    // Notifications & FCM Tokens
+    match /notifications/{notificationId} {
+      allow read: if true;
+      allow create: if isValidId(notificationId) && hasPermission('notifications');
+      allow update, delete: if isOwnerAdmin();
+    }
+
+    // Admin-Only 3-Month Donor Eligibility Alerts (contains donor mobile PII)
+    match /admin_notifications/{alertId} {
+      allow get, list: if hasPermission('donors') || hasPermission('notifications') || isOwnerAdmin();
+      allow create, update: if isValidId(alertId) && (
+        hasPermission('donors') || hasPermission('notifications') || isOwnerAdmin()
+      );
+      allow delete: if isOwnerAdmin();
+    }
+
+    match /fcm_tokens/{tokenId} {
+      allow get, list: if isOwnerAdmin() || hasPermission('notifications');
+      allow create, update: if isValidId(tokenId)
+        && incoming().token is string && incoming().token.size() <= 512;
+      allow delete: if isOwnerAdmin();
+    }
+
+    // Unique Daily Visitor Analytics
+    match /visitor_stats/{dateKey} {
+      allow get: if true;
+      allow list: if hasPermission('analytics') || isOwnerAdmin();
+      allow create, update: if isValidId(dateKey)
+        && incoming().date is string && incoming().date.size() == 10
+        && incoming().count is number && incoming().count >= 0;
+      allow delete: if false;
+    }
+
+    match /visitor_logs/{visitKey} {
+      allow get: if isValidId(visitKey);
+      allow list: if false;
+      allow create: if isValidId(visitKey) && incoming().keys().hasOnly(['date', 'visitedAt']);
+      allow update, delete: if false;
+    }
+  }
+}
