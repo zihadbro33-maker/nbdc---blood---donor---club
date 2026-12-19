@@ -60811,8 +60811,6 @@ var AdminPortal = ({ onExitAdmin }) => {
 	const [gmailApprovalSending, setGmailApprovalSending] = import_react.useState(false);
 	const [gmailApprovalSent, setGmailApprovalSent] = import_react.useState(false);
 	const [gmailApprovalError, setGmailApprovalError] = import_react.useState("");
-	const [pastedApprovalLink, setPastedApprovalLink] = import_react.useState("");
-	const [verifyingPastedLink, setVerifyingPastedLink] = import_react.useState(false);
 	const [donors, setDonors] = import_react.useState([]);
 	const [donationUpdates, setDonationUpdates] = import_react.useState([]);
 	const [bloodRequests, setBloodRequests] = import_react.useState([]);
@@ -61404,32 +61402,6 @@ var AdminPortal = ({ onExitAdmin }) => {
 				setGmailApprovalSending(false);
 			}
 		};
-		const handleVerifyPastedApprovalLink = async (e) => {
-			e.preventDefault();
-			const rawUrl = pastedApprovalLink.trim();
-			if (!rawUrl) return;
-			setVerifyingPastedLink(true);
-			setGmailApprovalError("");
-			try {
-				if (!isSignInWithEmailLink(auth, rawUrl)) {
-					setGmailApprovalError("এটি সঠিক Firebase অনুমোদন লিংক নয়। Gmail-এ আসা পুরো লিংকটি কপি করে পেস্ট করুন।");
-					return;
-				}
-				const updated = await approveAdminDevice((await signInWithEmailLink(auth, AUTHORIZED_OWNER_EMAIL, rawUrl)).user.uid, currentDeviceId);
-				setDevicesList(updated);
-				if (adminUser) setAdminUser({
-					...adminUser,
-					devices: updated
-				});
-				setPastedApprovalLink("");
-				showToast("অনুমোদিত হয়েছে", "জিমেইল লিংক যাচাই সম্পন্ন—অ্যাডমিন প্যানেল খুলে গেছে!");
-			} catch (err) {
-				const code = err?.code || "";
-				setGmailApprovalError(code === "auth/invalid-action-code" ? "এই লিংকটির মেয়াদ শেষ বা আগেই ব্যবহার হয়েছে। নতুন লিংক পাঠান।" : err instanceof Error ? err.message : "লিংক যাচাই করা যায়নি।");
-			} finally {
-				setVerifyingPastedLink(false);
-			}
-		};
 		return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 			className: "min-h-screen bg-slate-50 flex items-center justify-center p-4",
 			children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -61445,103 +61417,58 @@ var AdminPortal = ({ onExitAdmin }) => {
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 						className: "mt-1.5 text-xs text-slate-600 leading-relaxed",
 						children: [
-							"নিরাপত্তার স্বার্থে এই নতুন ডিভাইসটি অনুমোদন করতে",
-							" ",
 							/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
 								className: "text-slate-900 break-all",
 								children: AUTHORIZED_OWNER_EMAIL
 							}),
 							" ",
-							"ইমেইলে একটি অনুমোদন লিংক পাঠানো হবে। যে ফোনেই এই জিমেইল লগইন থাকুক না কেন, সেখান থেকেই অনুমোদন দিতে পারবেন।"
+							"ইমেইলে একটি অনুমোদন লিংক পাঠানো হবে। যে ফোনেই এই জিমেইল থাকুক না কেন, সেখান থেকে অনুমোদন দিলেই এখানে অটোমেটিক লগইন হয়ে যাবে।"
 						]
 					})] }),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-left text-xs space-y-1",
-						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "font-bold text-slate-900",
-								children: currentDeviceRecord?.model || "নতুন ডিভাইস"
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-								className: "text-slate-600",
-								children: [
-									currentDeviceRecord?.os,
-									" · ",
-									currentDeviceRecord?.browser
-								]
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "text-[11px] text-amber-700 font-semibold pt-1",
-								children: "জিমেইলের লিংকে ক্লিক করলেই এই স্ক্রিনটি নিজে থেকেই খুলে যাবে।"
-							})
-						]
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "font-bold text-slate-900",
+							children: currentDeviceRecord?.model || "নতুন ডিভাইস"
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+							className: "text-slate-600",
+							children: [
+								currentDeviceRecord?.os,
+								" · ",
+								currentDeviceRecord?.browser
+							]
+						})]
 					}),
 					gmailApprovalError && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						className: "rounded-xl border border-red-200 bg-red-50 p-3 text-left text-xs text-red-800 leading-relaxed",
 						children: gmailApprovalError
 					}),
-					gmailApprovalSent && !gmailApprovalError && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					gmailApprovalSent && !gmailApprovalError && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						className: "rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-900 leading-relaxed",
-						children: [
-							"অনুমোদন লিংক পাঠানো হয়েছে! ",
-							/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "nesarabadblooddonorclub2017@gmail.com" }),
-							" ইনবক্স (বা Spam ফোল্ডার) চেক করে লিংকে ক্লিক করুন।"
-						]
+						children: "অনুমোদন লিংক পাঠানো হয়েছে! জিমেইলের লিংকে ক্লিক করলেই অটোমেটিক লগইন হয়ে যাবে।"
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex flex-col gap-2.5",
-						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						className: "flex flex-col gap-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							disabled: gmailApprovalSending,
+							onClick: handleSendGmailApprovalLink,
+							className: "w-full min-h-[46px] rounded-xl bg-red-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer",
+							children: gmailApprovalSending ? "জিমেইলে পাঠানো হচ্ছে..." : gmailApprovalSent ? "লিংক আবার পাঠান" : "জিমেইলে অনুমোদন লিংক পাঠান"
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center justify-between pt-1 text-xs",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
-								disabled: gmailApprovalSending,
-								onClick: handleSendGmailApprovalLink,
-								className: "w-full min-h-[44px] rounded-xl bg-red-700 px-4 py-2.5 text-xs font-bold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer",
-								children: gmailApprovalSending ? "জিমেইলে পাঠানো হচ্ছে..." : gmailApprovalSent ? "লিংক আবার পাঠান" : "জিমেইলে অনুমোদন লিংক পাঠান"
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
-								onSubmit: handleVerifyPastedApprovalLink,
-								className: "space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-left",
-								children: [
-									/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-										className: "block text-[11px] font-semibold text-slate-700",
-										children: "অথবা Gmail-এর অনুমোদন লিংক কপি করে এখানে পেস্ট করুন:"
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-										type: "url",
-										value: pastedApprovalLink,
-										onChange: (e) => setPastedApprovalLink(e.target.value),
-										placeholder: "https://...oobCode=...",
-										className: "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-										type: "submit",
-										disabled: verifyingPastedLink || !pastedApprovalLink.trim(),
-										className: "w-full min-h-[38px] rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-800 disabled:opacity-50 cursor-pointer",
-										children: verifyingPastedLink ? "যাচাই হচ্ছে..." : "লিংক যাচাই করে অনুমোদন দিন"
-									})
-								]
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								onClick: onExitAdmin,
+								className: "font-semibold text-slate-600 hover:text-slate-900 cursor-pointer",
+								children: "← পাবলিক অ্যাপে ফিরুন"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
-								onClick: loadAllAdminData,
-								className: "w-full min-h-[40px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer",
-								children: "স্ট্যাটাস রিফ্রেশ করুন"
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex items-center justify-between pt-1 text-xs",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-									type: "button",
-									onClick: onExitAdmin,
-									className: "font-semibold text-slate-600 hover:text-slate-900 cursor-pointer",
-									children: "← পাবলিক অ্যাপে ফিরুন"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-									type: "button",
-									onClick: logout,
-									className: "font-semibold text-red-700 hover:underline cursor-pointer",
-									children: "লগআউট করুন"
-								})]
-							})
-						]
+								onClick: logout,
+								className: "font-semibold text-red-700 hover:underline cursor-pointer",
+								children: "লগআউট করুন"
+							})]
+						})]
 					})
 				]
 			})

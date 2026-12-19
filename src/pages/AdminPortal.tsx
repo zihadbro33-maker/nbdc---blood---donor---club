@@ -2,13 +2,11 @@ import React, { useEffect, useState } from 'react';
 import {
   EmailAuthProvider,
   GoogleAuthProvider,
-  isSignInWithEmailLink,
   reauthenticateWithCredential,
   sendEmailVerification,
   sendPasswordResetEmail,
   sendSignInLinkToEmail,
   signInWithEmailAndPassword,
-  signInWithEmailLink,
   signInWithPopup,
   updatePassword,
 } from 'firebase/auth';
@@ -43,7 +41,6 @@ import {
   adminUpdateBloodRequest,
   adminUpdateDonorDetails,
   adminUpdateDonorStatus,
-  approveAdminDevice,
   bootstrapOfficialNbdcContent,
   checkAndNotifyThreeMonthEligibleDonors,
   fetchAdminLogs,
@@ -136,8 +133,6 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
   const [gmailApprovalSending, setGmailApprovalSending] = useState(false);
   const [gmailApprovalSent, setGmailApprovalSent] = useState(false);
   const [gmailApprovalError, setGmailApprovalError] = useState('');
-  const [pastedApprovalLink, setPastedApprovalLink] = useState('');
-  const [verifyingPastedLink, setVerifyingPastedLink] = useState(false);
 
   // Admin data states
   const [donors, setDonors] = useState<Donor[]>([]);
@@ -887,41 +882,6 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
       }
     };
 
-    const handleVerifyPastedApprovalLink = async (e: React.FormEvent) => {
-      e.preventDefault();
-      const rawUrl = pastedApprovalLink.trim();
-      if (!rawUrl) return;
-      setVerifyingPastedLink(true);
-      setGmailApprovalError('');
-      try {
-        if (!isSignInWithEmailLink(auth, rawUrl)) {
-          setGmailApprovalError(
-            'এটি সঠিক Firebase অনুমোদন লিংক নয়। Gmail-এ আসা পুরো লিংকটি কপি করে পেস্ট করুন।'
-          );
-          return;
-        }
-        const cred = await signInWithEmailLink(auth, AUTHORIZED_OWNER_EMAIL, rawUrl);
-        const updated = await approveAdminDevice(cred.user.uid, currentDeviceId);
-        setDevicesList(updated);
-        if (adminUser) {
-          setAdminUser({ ...adminUser, devices: updated });
-        }
-        setPastedApprovalLink('');
-        showToast('অনুমোদিত হয়েছে', 'জিমেইল লিংক যাচাই সম্পন্ন—অ্যাডমিন প্যানেল খুলে গেছে!');
-      } catch (err) {
-        const code = (err as { code?: string })?.code || '';
-        setGmailApprovalError(
-          code === 'auth/invalid-action-code'
-            ? 'এই লিংকটির মেয়াদ শেষ বা আগেই ব্যবহার হয়েছে। নতুন লিংক পাঠান।'
-            : err instanceof Error
-              ? err.message
-              : 'লিংক যাচাই করা যায়নি।'
-        );
-      } finally {
-        setVerifyingPastedLink(false);
-      }
-    };
-
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
         <div className="w-full max-w-md rounded-2xl border border-amber-200 bg-white p-7 space-y-5 text-center shadow-sm">
@@ -933,11 +893,10 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
               জিমেইল অনুমোদন প্রয়োজন
             </h2>
             <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">
-              নিরাপত্তার স্বার্থে এই নতুন ডিভাইসটি অনুমোদন করতে{' '}
               <strong className="text-slate-900 break-all">
                 {AUTHORIZED_OWNER_EMAIL}
               </strong>{' '}
-              ইমেইলে একটি অনুমোদন লিংক পাঠানো হবে। যে ফোনেই এই জিমেইল লগইন থাকুক না কেন, সেখান থেকেই অনুমোদন দিতে পারবেন।
+              ইমেইলে একটি অনুমোদন লিংক পাঠানো হবে। যে ফোনেই এই জিমেইল থাকুক না কেন, সেখান থেকে অনুমোদন দিলেই এখানে অটোমেটিক লগইন হয়ে যাবে।
             </p>
           </div>
 
@@ -947,9 +906,6 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
             </p>
             <p className="text-slate-600">
               {currentDeviceRecord?.os} · {currentDeviceRecord?.browser}
-            </p>
-            <p className="text-[11px] text-amber-700 font-semibold pt-1">
-              জিমেইলের লিংকে ক্লিক করলেই এই স্ক্রিনটি নিজে থেকেই খুলে যাবে।
             </p>
           </div>
 
@@ -961,16 +917,16 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
 
           {gmailApprovalSent && !gmailApprovalError && (
             <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-900 leading-relaxed">
-              অনুমোদন লিংক পাঠানো হয়েছে! <strong>{AUTHORIZED_OWNER_EMAIL}</strong> ইনবক্স (বা Spam ফোল্ডার) চেক করে লিংকে ক্লিক করুন।
+              অনুমোদন লিংক পাঠানো হয়েছে! জিমেইলের লিংকে ক্লিক করলেই অটোমেটিক লগইন হয়ে যাবে।
             </div>
           )}
 
-          <div className="flex flex-col gap-2.5">
+          <div className="flex flex-col gap-3">
             <button
               type="button"
               disabled={gmailApprovalSending}
               onClick={handleSendGmailApprovalLink}
-              className="w-full min-h-[44px] rounded-xl bg-red-700 px-4 py-2.5 text-xs font-bold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer"
+              className="w-full min-h-[46px] rounded-xl bg-red-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer"
             >
               {gmailApprovalSending
                 ? 'জিমেইলে পাঠানো হচ্ছে...'
@@ -979,36 +935,6 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
                   : 'জিমেইলে অনুমোদন লিংক পাঠান'}
             </button>
 
-            <form
-              onSubmit={handleVerifyPastedApprovalLink}
-              className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-left"
-            >
-              <label className="block text-[11px] font-semibold text-slate-700">
-                অথবা Gmail-এর অনুমোদন লিংক কপি করে এখানে পেস্ট করুন:
-              </label>
-              <input
-                type="url"
-                value={pastedApprovalLink}
-                onChange={(e) => setPastedApprovalLink(e.target.value)}
-                placeholder="https://...oobCode=..."
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
-              />
-              <button
-                type="submit"
-                disabled={verifyingPastedLink || !pastedApprovalLink.trim()}
-                className="w-full min-h-[38px] rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-800 disabled:opacity-50 cursor-pointer"
-              >
-                {verifyingPastedLink ? 'যাচাই হচ্ছে...' : 'লিংক যাচাই করে অনুমোদন দিন'}
-              </button>
-            </form>
-
-            <button
-              type="button"
-              onClick={loadAllAdminData}
-              className="w-full min-h-[40px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
-            >
-              স্ট্যাটাস রিফ্রেশ করুন
-            </button>
             <div className="flex items-center justify-between pt-1 text-xs">
               <button
                 type="button"

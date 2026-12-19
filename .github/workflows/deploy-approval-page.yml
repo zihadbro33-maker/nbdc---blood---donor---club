@@ -1,4 +1,5 @@
 name: Deploy NBDC Gmail Approval Page
+# Deploys standalone public/approve.html to GitHub Pages (GitHub Actions source)
 
 on:
   push:
