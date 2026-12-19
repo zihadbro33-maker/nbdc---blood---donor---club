@@ -1,6 +1,6 @@
 {
   "appId": "org.nbdc.blooddonor",
-  "appName": "NBDC - নেছারাবাদ ব্লাড ডোনার ক্লাব",
+  "appName": "NBDC",
   "webDir": "dist",
   "server": {
     "androidScheme": "https",

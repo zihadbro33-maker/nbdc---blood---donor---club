@@ -9,6 +9,7 @@ import {
   fetchAdminProfile,
   getDonorByUid,
   listenForegroundMessages,
+  subscribeAppUpdateConfig,
   subscribeCollection,
   trackUniqueDailyVisitor,
   upsertOwnerAdminOnLogin,
@@ -17,6 +18,7 @@ import type {
   ActivityItem,
   AdminUser,
   AnnouncementItem,
+  AppUpdateConfig,
   CommitteeMember,
   Donor,
   EmergencyContact,
@@ -26,6 +28,7 @@ import type {
   SliderItem,
 } from '../types/nbdc';
 import {
+  APP_UPDATE_DOC_ID,
   AUTHORIZED_OWNER_EMAIL,
   collectClientDeviceInfoAsync,
 } from '../utils/nbdcHelpers';
@@ -56,6 +59,7 @@ interface NBDCContextValue {
   emergencyContacts: EmergencyContact[];
   faqs: FaqItem[];
   announcements: AnnouncementItem[];
+  appUpdateConfig: AppUpdateConfig | null;
   notifications: NotificationEntry[];
   toastMessage: { title: string; body: string } | null;
   dismissToast: () => void;
@@ -87,6 +91,7 @@ export const NBDCProvider: React.FC<{ children: React.ReactNode }> = ({
   const [emergencyContacts, setEmergencyContacts] = useState<EmergencyContact[]>([]);
   const [faqs, setFaqs] = useState<FaqItem[]>([]);
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>([]);
+  const [appUpdateConfig, setAppUpdateConfig] = useState<AppUpdateConfig | null>(null);
   const [notifications, setNotifications] = useState<NotificationEntry[]>([]);
 
   const [toastMessage, setToastMessage] = useState<{
@@ -152,9 +157,10 @@ export const NBDCProvider: React.FC<{ children: React.ReactNode }> = ({
         'announcements',
         'createdAt',
         'desc',
-        10,
-        setAnnouncements
+        20,
+        (items) => setAnnouncements(items.filter((a) => a.id !== APP_UPDATE_DOC_ID))
       ),
+      subscribeAppUpdateConfig(setAppUpdateConfig),
       subscribeCollection<NotificationEntry>(
         'notifications',
         'createdAt',
@@ -318,6 +324,7 @@ export const NBDCProvider: React.FC<{ children: React.ReactNode }> = ({
         emergencyContacts,
         faqs,
         announcements,
+        appUpdateConfig,
         notifications,
         toastMessage,
         dismissToast,

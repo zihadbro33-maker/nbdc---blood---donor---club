@@ -19,6 +19,7 @@ import {
   X,
 } from 'lucide-react';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { ForceUpdateModal } from './components/ForceUpdateModal';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { QrVerifyModal } from './components/QrVerifyModal';
 import { NBDCProvider, useNBDC } from './context/NBDCContext';
@@ -35,7 +36,11 @@ import { FindBloodPage } from './pages/FindBloodPage';
 import { HomePage } from './pages/HomePage';
 import { AuthPage } from './pages/AuthPage';
 import type { PublicNavSection } from './types/nbdc';
-import { AUTHORIZED_OWNER_EMAIL, NBDC_LOGO_PATH } from './utils/nbdcHelpers';
+import {
+  APP_VERSION_CODE,
+  AUTHORIZED_OWNER_EMAIL,
+  NBDC_LOGO_PATH,
+} from './utils/nbdcHelpers';
 
 const PUBLIC_NAV_ITEMS: {
   id: PublicNavSection;
@@ -75,6 +80,7 @@ const NBDCAppShell: React.FC = () => {
     setActiveSection,
     adminMode,
     setAdminMode,
+    appUpdateConfig,
     showToast,
     toastMessage,
     dismissToast,
@@ -85,6 +91,25 @@ const NBDCAppShell: React.FC = () => {
   const [verifyDonorCode, setVerifyDonorCode] = useState<string | null>(null);
   const [verifyBusy, setVerifyBusy] = useState(false);
   const [verifyMsg, setVerifyMsg] = useState('');
+  const [dismissedUpdateCode, setDismissedUpdateCode] = useState<number | null>(null);
+
+  const hasNewerAppVersion = Boolean(
+    appUpdateConfig && appUpdateConfig.latestVersionCode > APP_VERSION_CODE
+  );
+  const isUpdateModalVisible = Boolean(
+    !adminMode &&
+      hasNewerAppVersion &&
+      appUpdateConfig &&
+      (appUpdateConfig.forceUpdate ||
+        dismissedUpdateCode !== appUpdateConfig.latestVersionCode)
+  );
+  const isForceUpdateBlocked = Boolean(
+    isUpdateModalVisible && appUpdateConfig?.forceUpdate
+  );
+  const forceUpdateRef = useRef(isForceUpdateBlocked);
+  useEffect(() => {
+    forceUpdateRef.current = isForceUpdateBlocked;
+  }, [isForceUpdateBlocked]);
 
   const navHistoryRef = useRef<PublicNavSection[]>(['home']);
   const lastBackPressRef = useRef<number>(0);
@@ -130,6 +155,12 @@ const NBDCAppShell: React.FC = () => {
     const handlePopState = () => {
       if (isAdminRouteActive()) {
         setAdminMode(true);
+        return;
+      }
+
+      if (forceUpdateRef.current) {
+        showToast('অ্যাপ আপডেট করুন', 'ব্যবহার চালিয়ে যেতে আগে নতুন ভার্সনে আপডেট করুন।');
+        window.history.pushState({ nbdcGuard: true }, '');
         return;
       }
 
@@ -291,6 +322,17 @@ const NBDCAppShell: React.FC = () => {
               setVerifyDonorCode(null);
               window.history.replaceState(null, '', '/');
             }}
+          />
+        )}
+
+        {isUpdateModalVisible && appUpdateConfig && (
+          <ForceUpdateModal
+            config={appUpdateConfig}
+            onDismissOptional={
+              !appUpdateConfig.forceUpdate
+                ? () => setDismissedUpdateCode(appUpdateConfig.latestVersionCode)
+                : undefined
+            }
           />
         )}
       </div>
@@ -645,6 +687,18 @@ const NBDCAppShell: React.FC = () => {
             setVerifyDonorCode(null);
             window.history.replaceState(null, '', '/');
           }}
+        />
+      )}
+
+      {isUpdateModalVisible && appUpdateConfig && (
+        <ForceUpdateModal
+          config={appUpdateConfig}
+          onDismissOptional={
+            !appUpdateConfig.forceUpdate
+              ? () => setDismissedUpdateCode(appUpdateConfig.latestVersionCode)
+              : undefined
+          }
+          onOpenAdmin={isAuthorizedAdmin ? () => setAdminMode(true) : undefined}
         />
       )}
     </div>

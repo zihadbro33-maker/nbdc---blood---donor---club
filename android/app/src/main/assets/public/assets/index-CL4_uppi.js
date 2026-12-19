@@ -22253,6 +22253,28 @@ var CircleAlert = createLucideIcon("circle-alert", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var CircleArrowUp = createLucideIcon("circle-arrow-up", [
+	["circle", {
+		cx: "12",
+		cy: "12",
+		r: "10",
+		key: "1mglay"
+	}],
+	["path", {
+		d: "m16 12-4-4-4 4",
+		key: "177agl"
+	}],
+	["path", {
+		d: "M12 16V8",
+		key: "1sbj14"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var CircleCheck = createLucideIcon("circle-check", [["circle", {
 	cx: "12",
 	cy: "12",
@@ -23212,6 +23234,308 @@ var ErrorBoundary = class extends import_react.Component {
 		});
 		return this.props.children;
 	}
+};
+// src/utils/nbdcHelpers.ts
+var AUTHORIZED_OWNER_EMAIL = "nesarabadblooddonorclub2017@gmail.com";
+var NBDC_LOGO_PATH = "/assets/aistudio/FB_IMG_1792554958316_f5c1a41e.jpg";
+var DEVELOPER_PHOTO_PATH = "/assets/aistudio/file_00000000e7c88211a8451ffc629b29ab_05f6b65d.png";
+var MANDATORY_CONSENT_TEXT = "আমি নিশ্চিত করছি যে, উপরের দেওয়া তথ্য আমার জানামতে সঠিক। আমি স্বেচ্ছায় এই ফর্মটি পূরণ করেছি এবং জরুরি রক্তের প্রয়োজনে নেছারাবাদ ব্লাড ডোনার ক্লাবের পক্ষ থেকে আমার দেওয়া মোবাইল নম্বরে যোগাযোগ করতে পারে।";
+var FB_GROUP_URL = "https://www.facebook.com/share/g/1FGAdmvQPX/";
+var FB_PAGE_URL = "https://www.facebook.com/share/1FnEY8yJ7Y/";
+var DEV_WHATSAPP_URL = "https://wa.me/8801718287691";
+var DEV_FACEBOOK_URL = "https://www.facebook.com/share/1GqwHX7yzT/";
+var APP_UPDATE_DOC_ID = "app_update_config";
+var DEFAULT_APK_DOWNLOAD_URL = "https://github.com/zihadbro33-maker/nbdc---blood---donor---club/releases/download/nbdc-latest/NBDC-Blood-Donor-Club.apk";
+function safeExternalHttpUrl(raw) {
+	if (!raw) return DEFAULT_APK_DOWNLOAD_URL;
+	const trimmed = raw.trim();
+	if (/^https?:\/\//i.test(trimmed)) return trimmed;
+	return DEFAULT_APK_DOWNLOAD_URL;
+}
+function normalizeBdMobile(raw) {
+	const digits = raw.replace(/\D/g, "");
+	if (digits.startsWith("880") && digits.length === 13) return "0" + digits.slice(3);
+	if (digits.startsWith("88") && digits.length === 13) return digits.slice(2);
+	return digits;
+}
+function isValidBdMobile(raw) {
+	const normalized = normalizeBdMobile(raw);
+	return /^01[3-9][0-9]{8}$/.test(normalized);
+}
+/**
+* Deterministic Firebase Auth email alias for mobile-number + password accounts.
+* Passwords are NEVER stored in Firestore — Firebase Auth hashes & manages them securely.
+*/
+function mobileToAuthEmail(mobile) {
+	return `donor_${normalizeBdMobile(mobile)}@donor.nesarabad-blood-donor-club.local`;
+}
+function generateDonorCode(seed) {
+	return `NBDC-${(/* @__PURE__ */ new Date()).getFullYear()}-${seed ? seed.replace(/[^a-zA-Z0-9]/g, "").slice(-5).toUpperCase() : Math.random().toString(36).substring(2, 7).toUpperCase()}`;
+}
+function generateRequestCode() {
+	return `REQ-${Math.floor(1e5 + Math.random() * 9e5)}`;
+}
+function getThreeMonthEligibility(lastDonationDate) {
+	if (!lastDonationDate) return {
+		threeMonthsPassed: true,
+		daysSinceLast: null,
+		remainingDays: 0,
+		labelBn: "পূর্ববর্তী তারিখ নির্ধারিত নেই (চিকিৎসকের যাচাই সাপেক্ষে)"
+	};
+	const parsed = new Date(lastDonationDate);
+	if (Number.isNaN(parsed.getTime())) return {
+		threeMonthsPassed: false,
+		daysSinceLast: null,
+		remainingDays: 90,
+		labelBn: "অবৈধ তারিখ"
+	};
+	const diffMs = Date.now() - parsed.getTime();
+	const days = Math.floor(diffMs / 864e5);
+	const passed = days >= 90;
+	return {
+		threeMonthsPassed: passed,
+		daysSinceLast: Math.max(0, days),
+		remainingDays: passed ? 0 : Math.max(1, 90 - days),
+		labelBn: passed ? `৩ মাস (৯০+ দিন) অতিক্রান্ত (${days} দিন আগে) — রক্তদানে প্রস্তুত` : `৩ মাস পূর্ণ হতে ${Math.max(1, 90 - days)} দিন বাকি (${days} দিন অতিক্রান্ত)`
+	};
+}
+var BLOOD_REQUEST_APPROVED_MESSAGE = "আপনার রক্ত চাহিদার পোস্ট টি আমাদের এডমিন দ্বারা এপ্রুভ করা হয়েছে।\nবিঃদ্রঃ রক্ত ম্যানেজের ক্ষেত্রে আমরা শতভাগ নিশ্চয়তা দিতে পারি না। আমরা চেস্টা করছি আপনারও চেস্টা করুন। ধন্যবাদ।";
+function formatTelHref(phone) {
+	return `tel:${phone.replace(/[^\d+]/g, "")}`;
+}
+function getOrCreateAdminDeviceId() {
+	if (typeof window === "undefined") return "server";
+	const key = "nbdc_admin_device_id";
+	try {
+		let existing = localStorage.getItem(key);
+		if (existing && /^[a-zA-Z0-9_-]{8,80}$/.test(existing)) return existing;
+		existing = typeof crypto !== "undefined" && crypto.randomUUID ? `dev_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}` : `dev_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+		localStorage.setItem(key, existing);
+		return existing;
+	} catch {
+		return `dev_${Date.now().toString(36)}`;
+	}
+}
+function prettifyPhoneModel(rawModel, os) {
+	const clean = rawModel.replace(/\bBuild\b.*$/i, "").replace(/[;_]+/g, " ").trim();
+	if (!clean || clean.toUpperCase() === "K") {
+		if (os === "Android") return "Android ফোন";
+		if (os === "iOS") return "Apple iPhone";
+		if (os === "Windows") return "Windows কম্পিউটার";
+		if (os === "macOS") return "Mac কম্পিউটার";
+		return os || "Unknown Device";
+	}
+	const upper = clean.toUpperCase();
+	if (upper.startsWith("SM-") && !upper.includes("SAMSUNG")) return `Samsung ${clean}`;
+	if (upper.startsWith("RMX") && !upper.includes("REALME")) return `Realme ${clean}`;
+	if (upper.startsWith("CPH") && !upper.includes("OPPO")) return `OPPO ${clean}`;
+	if (upper.startsWith("V2") && !upper.includes("VIVO")) return `vivo ${clean}`;
+	if (/^(M20|M21|210|220|230|240)/.test(upper) && !upper.includes("REDMI") && !upper.includes("XIAOMI")) return `Xiaomi/Redmi ${clean}`;
+	return clean;
+}
+function detectModelFromUserAgent(ua, os) {
+	if (/iPhone/i.test(ua)) return "Apple iPhone";
+	if (/iPad/i.test(ua)) return "Apple iPad";
+	const buildMatch = ua.match(/;\s*([^;)]+?)\s+Build\//i);
+	if (buildMatch?.[1]) return prettifyPhoneModel(buildMatch[1], os);
+	const androidMatch = ua.match(/Android\s+[\d.]+;\s*([^;)]+)/i);
+	if (androidMatch?.[1] && !/wv|Mobile|en-US|en-GB/i.test(androidMatch[1])) return prettifyPhoneModel(androidMatch[1], os);
+	return prettifyPhoneModel("", os);
+}
+function collectClientDeviceInfo() {
+	const ua = typeof navigator !== "undefined" ? navigator.userAgent : "Unknown";
+	const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+	const deviceType = /iPad|Tablet/i.test(ua) ? "Tablet" : isMobile ? "Mobile" : "Desktop";
+	let browser = "Unknown Browser";
+	if (ua.includes("Edg/")) browser = "Microsoft Edge";
+	else if (ua.includes("Chrome/")) browser = "Google Chrome";
+	else if (ua.includes("Firefox/")) browser = "Mozilla Firefox";
+	else if (ua.includes("Safari/") && !ua.includes("Chrome")) browser = "Apple Safari";
+	let os = "Unknown OS";
+	if (ua.includes("Android")) os = "Android";
+	else if (ua.includes("iPhone") || ua.includes("iPad")) os = "iOS";
+	else if (ua.includes("Windows")) os = "Windows";
+	else if (ua.includes("Mac OS")) os = "macOS";
+	else if (ua.includes("Linux")) os = "Linux";
+	const model = detectModelFromUserAgent(ua, os);
+	const screenSize = typeof window !== "undefined" && window.screen ? `${window.screen.width}×${window.screen.height}` : "";
+	const timezone = typeof Intl !== "undefined" ? Intl.DateTimeFormat().resolvedOptions().timeZone : "Asia/Dhaka";
+	const now = (/* @__PURE__ */ new Date()).toISOString();
+	return {
+		deviceId: getOrCreateAdminDeviceId(),
+		deviceType,
+		model,
+		browser,
+		os,
+		screenSize,
+		loginTime: now,
+		lastSeenTime: now,
+		approximateSummary: `${model} · ${os} · ${browser} (${timezone})`
+	};
+}
+async function collectClientDeviceInfoAsync() {
+	const base = collectClientDeviceInfo();
+	try {
+		const nav = navigator;
+		if (nav.userAgentData?.getHighEntropyValues) {
+			const entropy = await nav.userAgentData.getHighEntropyValues([
+				"model",
+				"platform",
+				"platformVersion"
+			]);
+			const osLabel = entropy.platform ? `${entropy.platform}${entropy.platformVersion ? ` ${entropy.platformVersion.split(".")[0]}` : ""}` : base.os;
+			const detectedModel = entropy.model ? prettifyPhoneModel(entropy.model, entropy.platform || base.os) : base.model || osLabel;
+			const timezone = typeof Intl !== "undefined" ? Intl.DateTimeFormat().resolvedOptions().timeZone : "Asia/Dhaka";
+			return {
+				...base,
+				os: osLabel,
+				model: detectedModel,
+				approximateSummary: `${detectedModel} · ${osLabel} · ${base.browser} (${timezone})`
+			};
+		}
+	} catch {}
+	return base;
+}
+var COMMITTEE_CATEGORY_LABELS = {
+	CURRENT: "বর্তমান কমিটি",
+	PERMANENT: "স্থায়ী কমিটি",
+	FOUNDER: "প্রতিষ্ঠাতা"
+};
+function normalizeCommitteeCategory(raw) {
+	if (raw === "FOUNDER") return "FOUNDER";
+	if (raw === "PERMANENT") return "PERMANENT";
+	return "CURRENT";
+}
+var ACTIVITY_CATEGORY_LABELS = {
+	FREE_BLOOD_GROUP_TESTING: "বিনামূল্যে রক্তের গ্রুপ নির্ণয় ক্যাম্পেইন",
+	BLOOD_DONATION_CAMPAIGN: "স্বেচ্ছায় রক্তদান ক্যাম্পেইন",
+	AWARENESS_RALLY: "সচেতনতামূলক র‍্যালি",
+	ANNUAL_TOUR: "বার্ষিক আনন্দ ভ্রমণ",
+	FLOOD_RELIEF: "বন্যার্তদের মাঝে ত্রাণ বিতরণ",
+	WINTER_CLOTHES: "শীতবস্ত্র বিতরণ কর্মসূচি",
+	HUMANITARIAN: "মানবিক ও সামাজিক কার্যক্রম"
+};
+var EMERGENCY_CATEGORY_LABELS = {
+	HOSPITALS: "হাসপাতাল ও স্বাস্থ্যকেন্দ্র",
+	AMBULANCE: "অ্যাম্বুলেন্স সার্ভিস",
+	FERRY: "ফেরি ও নৌযান সেবা",
+	COURIER: "কুরিয়ার সার্ভিস",
+	FIRE_SERVICE: "ফায়ার সার্ভিস ও সিভিল ডিফেন্স"
+};
+var FAQ_TOPIC_LABELS = {
+	ELIGIBILITY: "কারা রক্তদান করতে পারবেন?",
+	BENEFITS: "রক্তদানের উপকারিতা",
+	MYTHS: "রক্তদান সম্পর্কে প্রচলিত ভুল ধারণা",
+	SAFETY: "নিরাপত্তা নির্দেশিকা",
+	FAQ: "সচরাচর জিজ্ঞাসিত প্রশ্নোত্তর"
+};
+function formatBloodRequestShareText(req) {
+	return [
+		`🩸 জরুরি রক্তের প্রয়োজন (${req.requestCode})`,
+		`রক্তের গ্রুপঃ ${req.bloodGroup}`,
+		`রোগীর সমস্যাঃ ${req.patientProblem}`,
+		`হিমোগ্লোবিনঃ ${req.hemoglobin || "উল্লেখ নেই"}`,
+		`রক্তের পরিমাণঃ ${req.bloodAmount}`,
+		`রক্তদানের তারিখঃ ${req.donationDate}`,
+		`রক্তদানের সময়ঃ ${req.donationTime || "জরুরি/আলোচনা সাপেক্ষে"}`,
+		`রক্তদানের স্থানঃ ${req.donationLocation}`,
+		`যোগাযোগ নম্বরঃ ${req.contactNumber}`,
+		"",
+		"⚠️ রক্তদানের পূর্বে সকল ধরনের আর্থিক লেনদেন থেকে বিরত থাকুন।",
+		"— নেছারাবাদ ব্লাড ডোনার ক্লাব (NBDC)"
+	].join("\n");
+}
+// src/components/ForceUpdateModal.tsx
+var ForceUpdateModal = ({ config, onDismissOptional, onOpenAdmin }) => {
+	const [blockedHint, setBlockedHint] = import_react.useState(false);
+	const downloadUrl = safeExternalHttpUrl(config.apkUrl);
+	const handleBackdropTap = () => {
+		if (config.forceUpdate) {
+			setBlockedHint(true);
+			window.setTimeout(() => setBlockedHint(false), 1800);
+		} else if (onDismissOptional) onDismissOptional();
+	};
+	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+		className: "fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4",
+		onClick: handleBackdropTap,
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-labelledby": "nbdc-update-title",
+		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: `relative w-full max-w-md rounded-3xl border bg-white p-6 sm:p-7 shadow-2xl text-center space-y-5 transition-transform ${blockedHint ? "border-red-500 scale-[1.02]" : "border-slate-200"}`,
+			onClick: (e) => e.stopPropagation(),
+			children: [
+				!config.forceUpdate && onDismissOptional && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					onClick: onDismissOptional,
+					"aria-label": "বন্ধ করুন",
+					className: "absolute right-4 top-4 rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer",
+					children: /* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "h-5 w-5" })
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "mx-auto flex flex-col items-center gap-3",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "relative",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("img", {
+							src: NBDC_LOGO_PATH,
+							alt: "NBDC",
+							className: "h-20 w-20 rounded-full border-2 border-red-100 object-cover shadow-md"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full bg-red-700 text-white shadow",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(CircleArrowUp, { className: "h-5 w-5" })
+						})]
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+						id: "nbdc-update-title",
+						className: "text-xl sm:text-2xl font-extrabold text-slate-900",
+						children: config.title || "অ্যাপ আপডেট করুন"
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+						className: "mt-1.5 inline-flex items-center gap-2 rounded-full bg-red-50 px-3 py-1 text-xs font-bold text-red-800 border border-red-200",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["বর্তমান: v", "1.1"] }),
+							/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "→" }),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["নতুন: v", config.latestVersionName] })
+						]
+					})] })]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+					className: "text-sm text-slate-700 leading-relaxed whitespace-pre-line",
+					children: config.message || "নতুন ফিচার ও উন্নয়ন পেতে এখনই অ্যাপটি আপডেট করুন। আপডেট না করা পর্যন্ত অ্যাপের অন্য কোনো অংশ ব্যবহার করা যাবে না।"
+				}),
+				blockedHint && config.forceUpdate && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center justify-center gap-2 rounded-xl border border-red-300 bg-red-50 px-3.5 py-2.5 text-sm font-bold text-red-800",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleAlert, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "অ্যাপ আপডেট করুন" })]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "space-y-2.5 pt-1",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+							href: downloadUrl,
+							target: "_blank",
+							rel: "noopener noreferrer",
+							className: "flex w-full min-h-[50px] items-center justify-center gap-2 rounded-2xl bg-red-700 px-5 py-3 text-base font-bold text-white shadow-lg shadow-red-700/25 hover:bg-red-800 active:scale-[0.99] transition",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "h-5 w-5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "এখনই আপডেট করুন" })]
+						}),
+						!config.forceUpdate && onDismissOptional && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: onDismissOptional,
+							className: "w-full min-h-[42px] rounded-2xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer",
+							children: "পরে আপডেট করব"
+						}),
+						onOpenAdmin && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: onOpenAdmin,
+							className: "w-full py-1.5 text-[11px] font-semibold text-slate-500 hover:text-red-700 cursor-pointer",
+							children: "অ্যাডমিন প্যানেল খুলুন"
+						})
+					]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+					className: "text-[11px] text-slate-500 leading-relaxed",
+					children: config.forceUpdate ? "ডাউনলোড শেষ হলে APK ফাইলটিতে ট্যাপ করে ইনস্টল করুন। আপডেট সম্পন্ন হলে এই মেসেজটি নিজে থেকেই চলে যাবে।" : "সর্বোত্তম সেবার জন্য সর্বশেষ ভার্সন ব্যবহার করুন।"
+				})
+			]
+		})
+	});
 };
 // src/hooks/usePWAInstall.ts
 function usePWAInstall() {
@@ -57698,208 +58022,6 @@ async function testConnection() {
 		};
 	}
 }
-// src/utils/nbdcHelpers.ts
-var AUTHORIZED_OWNER_EMAIL = "nesarabadblooddonorclub2017@gmail.com";
-var NBDC_LOGO_PATH = "/assets/aistudio/FB_IMG_1792554958316_f5c1a41e.jpg";
-var DEVELOPER_PHOTO_PATH = "/assets/aistudio/file_00000000e7c88211a8451ffc629b29ab_05f6b65d.png";
-var MANDATORY_CONSENT_TEXT = "আমি নিশ্চিত করছি যে, উপরের দেওয়া তথ্য আমার জানামতে সঠিক। আমি স্বেচ্ছায় এই ফর্মটি পূরণ করেছি এবং জরুরি রক্তের প্রয়োজনে নেছারাবাদ ব্লাড ডোনার ক্লাবের পক্ষ থেকে আমার দেওয়া মোবাইল নম্বরে যোগাযোগ করতে পারে।";
-var FB_GROUP_URL = "https://www.facebook.com/share/g/1FGAdmvQPX/";
-var FB_PAGE_URL = "https://www.facebook.com/share/1FnEY8yJ7Y/";
-var DEV_WHATSAPP_URL = "https://wa.me/8801718287691";
-var DEV_FACEBOOK_URL = "https://www.facebook.com/share/1GqwHX7yzT/";
-function normalizeBdMobile(raw) {
-	const digits = raw.replace(/\D/g, "");
-	if (digits.startsWith("880") && digits.length === 13) return "0" + digits.slice(3);
-	if (digits.startsWith("88") && digits.length === 13) return digits.slice(2);
-	return digits;
-}
-function isValidBdMobile(raw) {
-	const normalized = normalizeBdMobile(raw);
-	return /^01[3-9][0-9]{8}$/.test(normalized);
-}
-/**
-* Deterministic Firebase Auth email alias for mobile-number + password accounts.
-* Passwords are NEVER stored in Firestore — Firebase Auth hashes & manages them securely.
-*/
-function mobileToAuthEmail(mobile) {
-	return `donor_${normalizeBdMobile(mobile)}@donor.nesarabad-blood-donor-club.local`;
-}
-function generateDonorCode(seed) {
-	return `NBDC-${(/* @__PURE__ */ new Date()).getFullYear()}-${seed ? seed.replace(/[^a-zA-Z0-9]/g, "").slice(-5).toUpperCase() : Math.random().toString(36).substring(2, 7).toUpperCase()}`;
-}
-function generateRequestCode() {
-	return `REQ-${Math.floor(1e5 + Math.random() * 9e5)}`;
-}
-function getThreeMonthEligibility(lastDonationDate) {
-	if (!lastDonationDate) return {
-		threeMonthsPassed: true,
-		daysSinceLast: null,
-		remainingDays: 0,
-		labelBn: "পূর্ববর্তী তারিখ নির্ধারিত নেই (চিকিৎসকের যাচাই সাপেক্ষে)"
-	};
-	const parsed = new Date(lastDonationDate);
-	if (Number.isNaN(parsed.getTime())) return {
-		threeMonthsPassed: false,
-		daysSinceLast: null,
-		remainingDays: 90,
-		labelBn: "অবৈধ তারিখ"
-	};
-	const diffMs = Date.now() - parsed.getTime();
-	const days = Math.floor(diffMs / 864e5);
-	const passed = days >= 90;
-	return {
-		threeMonthsPassed: passed,
-		daysSinceLast: Math.max(0, days),
-		remainingDays: passed ? 0 : Math.max(1, 90 - days),
-		labelBn: passed ? `৩ মাস (৯০+ দিন) অতিক্রান্ত (${days} দিন আগে) — রক্তদানে প্রস্তুত` : `৩ মাস পূর্ণ হতে ${Math.max(1, 90 - days)} দিন বাকি (${days} দিন অতিক্রান্ত)`
-	};
-}
-var BLOOD_REQUEST_APPROVED_MESSAGE = "আপনার রক্ত চাহিদার পোস্ট টি আমাদের এডমিন দ্বারা এপ্রুভ করা হয়েছে।\nবিঃদ্রঃ রক্ত ম্যানেজের ক্ষেত্রে আমরা শতভাগ নিশ্চয়তা দিতে পারি না। আমরা চেস্টা করছি আপনারও চেস্টা করুন। ধন্যবাদ।";
-function formatTelHref(phone) {
-	return `tel:${phone.replace(/[^\d+]/g, "")}`;
-}
-function getOrCreateAdminDeviceId() {
-	if (typeof window === "undefined") return "server";
-	const key = "nbdc_admin_device_id";
-	try {
-		let existing = localStorage.getItem(key);
-		if (existing && /^[a-zA-Z0-9_-]{8,80}$/.test(existing)) return existing;
-		existing = typeof crypto !== "undefined" && crypto.randomUUID ? `dev_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}` : `dev_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
-		localStorage.setItem(key, existing);
-		return existing;
-	} catch {
-		return `dev_${Date.now().toString(36)}`;
-	}
-}
-function prettifyPhoneModel(rawModel, os) {
-	const clean = rawModel.replace(/\bBuild\b.*$/i, "").replace(/[;_]+/g, " ").trim();
-	if (!clean || clean.toUpperCase() === "K") {
-		if (os === "Android") return "Android ফোন";
-		if (os === "iOS") return "Apple iPhone";
-		if (os === "Windows") return "Windows কম্পিউটার";
-		if (os === "macOS") return "Mac কম্পিউটার";
-		return os || "Unknown Device";
-	}
-	const upper = clean.toUpperCase();
-	if (upper.startsWith("SM-") && !upper.includes("SAMSUNG")) return `Samsung ${clean}`;
-	if (upper.startsWith("RMX") && !upper.includes("REALME")) return `Realme ${clean}`;
-	if (upper.startsWith("CPH") && !upper.includes("OPPO")) return `OPPO ${clean}`;
-	if (upper.startsWith("V2") && !upper.includes("VIVO")) return `vivo ${clean}`;
-	if (/^(M20|M21|210|220|230|240)/.test(upper) && !upper.includes("REDMI") && !upper.includes("XIAOMI")) return `Xiaomi/Redmi ${clean}`;
-	return clean;
-}
-function detectModelFromUserAgent(ua, os) {
-	if (/iPhone/i.test(ua)) return "Apple iPhone";
-	if (/iPad/i.test(ua)) return "Apple iPad";
-	const buildMatch = ua.match(/;\s*([^;)]+?)\s+Build\//i);
-	if (buildMatch?.[1]) return prettifyPhoneModel(buildMatch[1], os);
-	const androidMatch = ua.match(/Android\s+[\d.]+;\s*([^;)]+)/i);
-	if (androidMatch?.[1] && !/wv|Mobile|en-US|en-GB/i.test(androidMatch[1])) return prettifyPhoneModel(androidMatch[1], os);
-	return prettifyPhoneModel("", os);
-}
-function collectClientDeviceInfo() {
-	const ua = typeof navigator !== "undefined" ? navigator.userAgent : "Unknown";
-	const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
-	const deviceType = /iPad|Tablet/i.test(ua) ? "Tablet" : isMobile ? "Mobile" : "Desktop";
-	let browser = "Unknown Browser";
-	if (ua.includes("Edg/")) browser = "Microsoft Edge";
-	else if (ua.includes("Chrome/")) browser = "Google Chrome";
-	else if (ua.includes("Firefox/")) browser = "Mozilla Firefox";
-	else if (ua.includes("Safari/") && !ua.includes("Chrome")) browser = "Apple Safari";
-	let os = "Unknown OS";
-	if (ua.includes("Android")) os = "Android";
-	else if (ua.includes("iPhone") || ua.includes("iPad")) os = "iOS";
-	else if (ua.includes("Windows")) os = "Windows";
-	else if (ua.includes("Mac OS")) os = "macOS";
-	else if (ua.includes("Linux")) os = "Linux";
-	const model = detectModelFromUserAgent(ua, os);
-	const screenSize = typeof window !== "undefined" && window.screen ? `${window.screen.width}×${window.screen.height}` : "";
-	const timezone = typeof Intl !== "undefined" ? Intl.DateTimeFormat().resolvedOptions().timeZone : "Asia/Dhaka";
-	const now = (/* @__PURE__ */ new Date()).toISOString();
-	return {
-		deviceId: getOrCreateAdminDeviceId(),
-		deviceType,
-		model,
-		browser,
-		os,
-		screenSize,
-		loginTime: now,
-		lastSeenTime: now,
-		approximateSummary: `${model} · ${os} · ${browser} (${timezone})`
-	};
-}
-async function collectClientDeviceInfoAsync() {
-	const base = collectClientDeviceInfo();
-	try {
-		const nav = navigator;
-		if (nav.userAgentData?.getHighEntropyValues) {
-			const entropy = await nav.userAgentData.getHighEntropyValues([
-				"model",
-				"platform",
-				"platformVersion"
-			]);
-			const osLabel = entropy.platform ? `${entropy.platform}${entropy.platformVersion ? ` ${entropy.platformVersion.split(".")[0]}` : ""}` : base.os;
-			const detectedModel = entropy.model ? prettifyPhoneModel(entropy.model, entropy.platform || base.os) : base.model || osLabel;
-			const timezone = typeof Intl !== "undefined" ? Intl.DateTimeFormat().resolvedOptions().timeZone : "Asia/Dhaka";
-			return {
-				...base,
-				os: osLabel,
-				model: detectedModel,
-				approximateSummary: `${detectedModel} · ${osLabel} · ${base.browser} (${timezone})`
-			};
-		}
-	} catch {}
-	return base;
-}
-var COMMITTEE_CATEGORY_LABELS = {
-	CURRENT: "বর্তমান কমিটি",
-	PERMANENT: "স্থায়ী কমিটি",
-	FOUNDER: "প্রতিষ্ঠাতা"
-};
-function normalizeCommitteeCategory(raw) {
-	if (raw === "FOUNDER") return "FOUNDER";
-	if (raw === "PERMANENT") return "PERMANENT";
-	return "CURRENT";
-}
-var ACTIVITY_CATEGORY_LABELS = {
-	FREE_BLOOD_GROUP_TESTING: "বিনামূল্যে রক্তের গ্রুপ নির্ণয় ক্যাম্পেইন",
-	BLOOD_DONATION_CAMPAIGN: "স্বেচ্ছায় রক্তদান ক্যাম্পেইন",
-	AWARENESS_RALLY: "সচেতনতামূলক র‍্যালি",
-	ANNUAL_TOUR: "বার্ষিক আনন্দ ভ্রমণ",
-	FLOOD_RELIEF: "বন্যার্তদের মাঝে ত্রাণ বিতরণ",
-	WINTER_CLOTHES: "শীতবস্ত্র বিতরণ কর্মসূচি",
-	HUMANITARIAN: "মানবিক ও সামাজিক কার্যক্রম"
-};
-var EMERGENCY_CATEGORY_LABELS = {
-	HOSPITALS: "হাসপাতাল ও স্বাস্থ্যকেন্দ্র",
-	AMBULANCE: "অ্যাম্বুলেন্স সার্ভিস",
-	FERRY: "ফেরি ও নৌযান সেবা",
-	COURIER: "কুরিয়ার সার্ভিস",
-	FIRE_SERVICE: "ফায়ার সার্ভিস ও সিভিল ডিফেন্স"
-};
-var FAQ_TOPIC_LABELS = {
-	ELIGIBILITY: "কারা রক্তদান করতে পারবেন?",
-	BENEFITS: "রক্তদানের উপকারিতা",
-	MYTHS: "রক্তদান সম্পর্কে প্রচলিত ভুল ধারণা",
-	SAFETY: "নিরাপত্তা নির্দেশিকা",
-	FAQ: "সচরাচর জিজ্ঞাসিত প্রশ্নোত্তর"
-};
-function formatBloodRequestShareText(req) {
-	return [
-		`🩸 জরুরি রক্তের প্রয়োজন (${req.requestCode})`,
-		`রক্তের গ্রুপঃ ${req.bloodGroup}`,
-		`রোগীর সমস্যাঃ ${req.patientProblem}`,
-		`হিমোগ্লোবিনঃ ${req.hemoglobin || "উল্লেখ নেই"}`,
-		`রক্তের পরিমাণঃ ${req.bloodAmount}`,
-		`রক্তদানের তারিখঃ ${req.donationDate}`,
-		`রক্তদানের সময়ঃ ${req.donationTime || "জরুরি/আলোচনা সাপেক্ষে"}`,
-		`রক্তদানের স্থানঃ ${req.donationLocation}`,
-		`যোগাযোগ নম্বরঃ ${req.contactNumber}`,
-		"",
-		"⚠️ রক্তদানের পূর্বে সকল ধরনের আর্থিক লেনদেন থেকে বিরত থাকুন।",
-		"— নেছারাবাদ ব্লাড ডোনার ক্লাব (NBDC)"
-	].join("\n");
-}
 // src/services/firebaseService.ts
 function subscribeCollection(collectionName, orderField, orderDir, maxItems, onData, onError) {
 	return onSnapshot(query(collection(db, collectionName), orderBy(orderField, orderDir), limit(maxItems)), (snap) => {
@@ -58740,6 +58862,59 @@ async function bootstrapOfficialNbdcContent(params) {
 		addedFaqs
 	};
 }
+function subscribeAppUpdateConfig(onData) {
+	return onSnapshot(Ye(db, "announcements", APP_UPDATE_DOC_ID), (snap) => {
+		if (!snap.exists()) {
+			onData(null);
+			return;
+		}
+		const data = snap.data();
+		const latestVersionCode = Number(data.latestVersionCode ?? 2);
+		onData({
+			latestVersionCode: Number.isFinite(latestVersionCode) ? latestVersionCode : 2,
+			latestVersionName: String(data.latestVersionName || "1.1"),
+			apkUrl: safeExternalHttpUrl(data.apkUrl || "https://github.com/zihadbro33-maker/nbdc---blood---donor---club/releases/download/nbdc-latest/NBDC-Blood-Donor-Club.apk"),
+			forceUpdate: Boolean(data.forceUpdate),
+			title: String(data.title || "অ্যাপ আপডেট করুন"),
+			message: String(data.message || "নতুন ফিচার ও উন্নয়ন পেতে এখনই অ্যাপটি আপডেট করুন। আপডেট না করা পর্যন্ত অ্যাপ ব্যবহার করা যাবে না।"),
+			updatedAt: String(data.updatedAt || "")
+		});
+	}, (error) => {
+		console.warn("App update config listener:", error.message);
+		onData(null);
+	});
+}
+async function saveAppUpdateConfig(config, logMeta) {
+	const now = (/* @__PURE__ */ new Date()).toISOString();
+	const payload = {
+		latestVersionCode: Math.max(1, Math.round(Number(config.latestVersionCode) || 2)),
+		latestVersionName: (config.latestVersionName || "1.1").trim(),
+		apkUrl: safeExternalHttpUrl(config.apkUrl),
+		forceUpdate: Boolean(config.forceUpdate),
+		title: (config.title || "অ্যাপ আপডেট করুন").trim(),
+		message: (config.message || "").trim(),
+		updatedAt: now
+	};
+	try {
+		await setDoc(Ye(db, "announcements", APP_UPDATE_DOC_ID), {
+			...payload,
+			priority: "URGENT",
+			active: false,
+			kind: "APP_UPDATE_CONFIG",
+			createdAt: now
+		});
+		if (logMeta) await writeAdminLog({
+			adminId: logMeta.adminId,
+			adminDisplayName: logMeta.adminName,
+			action: "APP_UPDATE_CONFIG_SAVE",
+			targetId: APP_UPDATE_DOC_ID,
+			details: `ভার্সন v${payload.latestVersionName} (Code: ${payload.latestVersionCode}), ফোর্স আপডেট: ${payload.forceUpdate ? "চালু" : "বন্ধ"}`
+		}).catch(() => void 0);
+		return payload;
+	} catch (error) {
+		handleFirestoreError(error, OperationType.WRITE, `announcements/${APP_UPDATE_DOC_ID}`);
+	}
+}
 // src/components/QrVerifyModal.tsx
 var QrVerifyModal = ({ donorCode, onClose }) => {
 	const [loading, setLoading] = import_react.useState(true);
@@ -58830,6 +59005,7 @@ var NBDCProvider = ({ children }) => {
 	const [emergencyContacts, setEmergencyContacts] = import_react.useState([]);
 	const [faqs, setFaqs] = import_react.useState([]);
 	const [announcements, setAnnouncements] = import_react.useState([]);
+	const [appUpdateConfig, setAppUpdateConfig] = import_react.useState(null);
 	const [notifications, setNotifications] = import_react.useState([]);
 	const [toastMessage, setToastMessage] = import_react.useState(null);
 	const showToast = (title, body) => {
@@ -58864,7 +59040,8 @@ var NBDCProvider = ({ children }) => {
 			subscribeCollection("activities", "date", "desc", 50, setActivities),
 			subscribeCollection("emergency_contacts", "order", "asc", 100, setEmergencyContacts),
 			subscribeCollection("faqs", "order", "asc", 50, setFaqs),
-			subscribeCollection("announcements", "createdAt", "desc", 10, setAnnouncements),
+			subscribeCollection("announcements", "createdAt", "desc", 20, (items) => setAnnouncements(items.filter((a) => a.id !== APP_UPDATE_DOC_ID))),
+			subscribeAppUpdateConfig(setAppUpdateConfig),
 			subscribeCollection("notifications", "createdAt", "desc", 50, setNotifications)
 		];
 		return () => {
@@ -58999,6 +59176,7 @@ var NBDCProvider = ({ children }) => {
 			emergencyContacts,
 			faqs,
 			announcements,
+			appUpdateConfig,
 			notifications,
 			toastMessage,
 			dismissToast,
@@ -60464,7 +60642,7 @@ var AdminContentManagers = ({ tab }) => {
 };
 // src/pages/AdminPortal.tsx
 var AdminPortal = ({ onExitAdmin }) => {
-	const { user, adminUser, setAdminUser, adminOtpToken, setAdminOtpToken, isAuthorizedAdmin, logout, showToast } = useNBDC();
+	const { user, adminUser, setAdminUser, adminOtpToken, setAdminOtpToken, isAuthorizedAdmin, appUpdateConfig, logout, showToast } = useNBDC();
 	const [tab, setTab] = import_react.useState("overview");
 	const [loginEmail, setLoginEmail] = import_react.useState(AUTHORIZED_OWNER_EMAIL);
 	const [loginPass, setLoginPass] = import_react.useState("");
@@ -60486,6 +60664,13 @@ var AdminPortal = ({ onExitAdmin }) => {
 	const [deviceNameDraft, setDeviceNameDraft] = import_react.useState("");
 	const [savingDeviceId, setSavingDeviceId] = import_react.useState(null);
 	const [dataLoading, setDataLoading] = import_react.useState(false);
+	const [updVersionCode, setUpdVersionCode] = import_react.useState(String(3));
+	const [updVersionName, setUpdVersionName] = import_react.useState("1.2");
+	const [updApkUrl, setUpdApkUrl] = import_react.useState(DEFAULT_APK_DOWNLOAD_URL);
+	const [updForce, setUpdForce] = import_react.useState(true);
+	const [updTitle, setUpdTitle] = import_react.useState("অ্যাপ আপডেট করুন");
+	const [updMessage, setUpdMessage] = import_react.useState("নতুন ফিচার ও উন্নয়ন পেতে এখনই NBDC অ্যাপটি আপডেট করুন। আপডেট না করা পর্যন্ত অ্যাপ ব্যবহার করা যাবে না।");
+	const [updSaving, setUpdSaving] = import_react.useState(false);
 	const [searchText, setSearchText] = import_react.useState("");
 	const [filterGroup, setFilterGroup] = import_react.useState("ALL");
 	const [filterStatus, setFilterStatus] = import_react.useState("ALL");
@@ -60525,6 +60710,16 @@ var AdminPortal = ({ onExitAdmin }) => {
 		if (adminUser?.devices) setDevicesList(adminUser.devices);
 		else if (adminUser?.lastDeviceInfo) setDevicesList([adminUser.lastDeviceInfo]);
 	}, [adminUser?.devices, adminUser?.lastDeviceInfo]);
+	import_react.useEffect(() => {
+		if (appUpdateConfig) {
+			setUpdVersionCode(String(appUpdateConfig.latestVersionCode));
+			setUpdVersionName(appUpdateConfig.latestVersionName);
+			setUpdApkUrl(appUpdateConfig.apkUrl);
+			setUpdForce(appUpdateConfig.forceUpdate);
+			setUpdTitle(appUpdateConfig.title || "অ্যাপ আপডেট করুন");
+			setUpdMessage(appUpdateConfig.message || "");
+		}
+	}, [appUpdateConfig]);
 	const loadAllAdminData = async () => {
 		setDataLoading(true);
 		try {
@@ -61079,6 +61274,11 @@ var AdminPortal = ({ onExitAdmin }) => {
 		{
 			id: "devices",
 			label: "বর্তমান ডিভাইস",
+			visible: true
+		},
+		{
+			id: "app-update",
+			label: "অ্যাপ আপডেট",
 			visible: true
 		}
 	];
@@ -62204,6 +62404,205 @@ var AdminPortal = ({ onExitAdmin }) => {
 								children: "এখনো কোনো লগইন করা ডিভাইস তথ্য পাওয়া যায়নি।"
 							})]
 						})]
+					}),
+					tab === "app-update" && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "space-y-5 max-w-2xl",
+						children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-5",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-start gap-3",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-700",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(CircleArrowUp, { className: "h-5 w-5" })
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+										className: "text-lg font-bold text-slate-900",
+										children: "অ্যাপ ফোর্স আপডেট কন্ট্রোল"
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+										className: "text-xs text-slate-600 mt-0.5 leading-relaxed",
+										children: [
+											"নতুন APK তৈরি করার পর এখান থেকে ভার্সন কোড বাড়িয়ে প্রকাশ করলেই সকল ইউজারের হোম স্ক্রিনে ",
+											/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "“অ্যাপ আপডেট করুন”" }),
+											" ভেসে উঠবে এবং আপডেট না করা পর্যন্ত তারা অন্য কিছু করতে পারবে না।"
+										]
+									})] })]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: `rounded-full px-3 py-1 text-xs font-bold border ${appUpdateConfig && appUpdateConfig.latestVersionCode > 2 ? "border-red-200 bg-red-50 text-red-700" : "border-emerald-200 bg-emerald-50 text-emerald-700"}`,
+									children: appUpdateConfig && appUpdateConfig.latestVersionCode > 2 ? `আপডেট চালু (v${appUpdateConfig.latestVersionName})` : `বর্তমান v1.1 (Code 2)`
+								})]
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+								onSubmit: async (e) => {
+									e.preventDefault();
+									const parsedCode = Number(updVersionCode);
+									if (!Number.isFinite(parsedCode) || parsedCode < 1) {
+										showToast("ত্রুটি", "সঠিক ভার্সন কোড সংখ্যা দিন।");
+										return;
+									}
+									setUpdSaving(true);
+									try {
+										await saveAppUpdateConfig({
+											latestVersionCode: parsedCode,
+											latestVersionName: updVersionName.trim() || String(parsedCode),
+											apkUrl: updApkUrl.trim() || "https://github.com/zihadbro33-maker/nbdc---blood---donor---club/releases/download/nbdc-latest/NBDC-Blood-Donor-Club.apk",
+											forceUpdate: updForce,
+											title: updTitle.trim() || "অ্যাপ আপডেট করুন",
+											message: updMessage.trim()
+										}, {
+											adminId: adminUser.uid,
+											adminName: adminUser.displayName
+										});
+										showToast("সংরক্ষিত হয়েছে", parsedCode > 2 ? `সকল ইউজারের জন্য v${updVersionName} আপডেট নোটিশ চালু হয়েছে।` : "আপডেট নোটিশ বন্ধ রাখা হয়েছে।");
+									} catch (err) {
+										showToast("ত্রুটি", err instanceof Error ? err.message : "আপডেট তথ্য সেভ করা যায়নি।");
+									} finally {
+										setUpdSaving(false);
+									}
+								},
+								className: "space-y-4",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "grid grid-cols-1 sm:grid-cols-2 gap-4",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "space-y-1",
+											children: [
+												/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+													className: "block text-xs font-semibold text-slate-700",
+													children: [
+														"নতুন ভার্সন কোড (বর্তমান: ",
+														2,
+														")"
+													]
+												}),
+												/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+													type: "number",
+													min: 1,
+													required: true,
+													value: updVersionCode,
+													onChange: (e) => setUpdVersionCode(e.target.value),
+													className: "w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+												}),
+												/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+													className: "text-[11px] text-slate-500",
+													children: [
+														"বর্তমানের (",
+														2,
+														") চেয়ে বড় সংখ্যা দিলেই ইউজারদের স্ক্রিন লক হয়ে আপডেট চাইবে।"
+													]
+												})
+											]
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "space-y-1",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+												className: "block text-xs font-semibold text-slate-700",
+												children: "নতুন ভার্সন নাম (যেমন: 1.2)"
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+												type: "text",
+												required: true,
+												value: updVersionName,
+												onChange: (e) => setUpdVersionName(e.target.value),
+												placeholder: "1.2",
+												className: "w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+											})]
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "space-y-1",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+												className: "block text-xs font-semibold text-slate-700",
+												children: "APK ডাউনলোড লিংক"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+												type: "url",
+												required: true,
+												value: updApkUrl,
+												onChange: (e) => setUpdApkUrl(e.target.value),
+												placeholder: "https://github.com/zihadbro33-maker/nbdc---blood---donor---club/releases/download/nbdc-latest/NBDC-Blood-Donor-Club.apk",
+												className: "w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+												className: "text-[11px] text-slate-500",
+												children: "ডিফল্টভাবে আপনার GitHub Releases-এর সরাসরি APK লিংক বসানো আছে।"
+											})
+										]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "space-y-1",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+											className: "block text-xs font-semibold text-slate-700",
+											children: "শিরোনাম"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+											type: "text",
+											required: true,
+											value: updTitle,
+											onChange: (e) => setUpdTitle(e.target.value),
+											className: "w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "space-y-1",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+											className: "block text-xs font-semibold text-slate-700",
+											children: "ইউজারদের জন্য আপডেট বার্তা"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
+											rows: 3,
+											value: updMessage,
+											onChange: (e) => setUpdMessage(e.target.value),
+											placeholder: "নতুন ভার্সনে কী কী পরিবর্তন এসেছে লিখুন...",
+											className: "w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+										className: "flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 cursor-pointer",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+											type: "checkbox",
+											checked: updForce,
+											onChange: (e) => setUpdForce(e.target.checked),
+											className: "mt-0.5 h-4 w-4 rounded accent-red-700"
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+											className: "text-xs text-amber-950 leading-relaxed",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "বাধ্যতামূলক আপডেট (Force Update):" }), " চালু রাখলে আপডেট না করা পর্যন্ত ইউজাররা অ্যাপের ভেতরে অন্য কোনো কাজ করতে পারবে না।"]
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex flex-wrap items-center gap-3 pt-1",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											type: "submit",
+											disabled: updSaving,
+											className: "inline-flex items-center gap-2 rounded-xl bg-red-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleArrowUp, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: updSaving ? "সেভ হচ্ছে..." : "আপডেট প্রকাশ করুন" })]
+										}), appUpdateConfig && appUpdateConfig.latestVersionCode > 2 && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											disabled: updSaving,
+											onClick: async () => {
+												setUpdSaving(true);
+												try {
+													await saveAppUpdateConfig({
+														latestVersionCode: 2,
+														latestVersionName: "1.1",
+														apkUrl: updApkUrl.trim() || "https://github.com/zihadbro33-maker/nbdc---blood---donor---club/releases/download/nbdc-latest/NBDC-Blood-Donor-Club.apk",
+														forceUpdate: false,
+														title: "অ্যাপ আপডেট করুন",
+														message: updMessage.trim()
+													}, {
+														adminId: adminUser.uid,
+														adminName: adminUser.displayName
+													});
+													showToast("বন্ধ করা হয়েছে", "ফোর্স আপডেট নোটিশ বন্ধ করা হয়েছে।");
+												} catch (err) {
+													showToast("ত্রুটি", err instanceof Error ? err.message : "বন্ধ করা যায়নি।");
+												} finally {
+													setUpdSaving(false);
+												}
+											},
+											className: "rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer",
+											children: "আপডেট নোটিশ বন্ধ করুন"
+										})]
+									})
+								]
+							})]
+						})
 					})
 				]
 			}),
@@ -67009,12 +67408,20 @@ function isAdminRouteActive() {
 	return window.location.hash === "#admin" || window.location.pathname === "/admin" || params.get("admin") === "1";
 }
 var NBDCAppShell = () => {
-	const { authReady, user, refreshCurrentUser, isAuthorizedAdmin, logout, activeSection, setActiveSection, adminMode, setAdminMode, showToast, toastMessage, dismissToast } = useNBDC();
+	const { authReady, user, refreshCurrentUser, isAuthorizedAdmin, logout, activeSection, setActiveSection, adminMode, setAdminMode, appUpdateConfig, showToast, toastMessage, dismissToast } = useNBDC();
 	const isOnline = useOnlineStatus();
 	const [mobileMenuOpen, setMobileMenuOpen] = import_react.useState(false);
 	const [verifyDonorCode, setVerifyDonorCode] = import_react.useState(null);
 	const [verifyBusy, setVerifyBusy] = import_react.useState(false);
 	const [verifyMsg, setVerifyMsg] = import_react.useState("");
+	const [dismissedUpdateCode, setDismissedUpdateCode] = import_react.useState(null);
+	const hasNewerAppVersion = Boolean(appUpdateConfig && appUpdateConfig.latestVersionCode > 2);
+	const isUpdateModalVisible = Boolean(!adminMode && hasNewerAppVersion && appUpdateConfig && (appUpdateConfig.forceUpdate || dismissedUpdateCode !== appUpdateConfig.latestVersionCode));
+	const isForceUpdateBlocked = Boolean(isUpdateModalVisible && appUpdateConfig?.forceUpdate);
+	const forceUpdateRef = import_react.useRef(isForceUpdateBlocked);
+	import_react.useEffect(() => {
+		forceUpdateRef.current = isForceUpdateBlocked;
+	}, [isForceUpdateBlocked]);
 	const navHistoryRef = import_react.useRef(["home"]);
 	const lastBackPressRef = import_react.useRef(0);
 	const activeSectionRef = import_react.useRef(activeSection);
@@ -67050,6 +67457,11 @@ var NBDCAppShell = () => {
 		const handlePopState = () => {
 			if (isAdminRouteActive()) {
 				setAdminMode(true);
+				return;
+			}
+			if (forceUpdateRef.current) {
+				showToast("অ্যাপ আপডেট করুন", "ব্যবহার চালিয়ে যেতে আগে নতুন ভার্সনে আপডেট করুন।");
+				window.history.pushState({ nbdcGuard: true }, "");
 				return;
 			}
 			if (mobileMenuOpenRef.current) {
@@ -67205,6 +67617,10 @@ var NBDCAppShell = () => {
 					setVerifyDonorCode(null);
 					window.history.replaceState(null, "", "/");
 				}
+			}),
+			isUpdateModalVisible && appUpdateConfig && /* @__PURE__ */ import_jsx_runtime.jsx(ForceUpdateModal, {
+				config: appUpdateConfig,
+				onDismissOptional: !appUpdateConfig.forceUpdate ? () => setDismissedUpdateCode(appUpdateConfig.latestVersionCode) : void 0
 			})
 		]
 	});
@@ -67526,6 +67942,11 @@ var NBDCAppShell = () => {
 					setVerifyDonorCode(null);
 					window.history.replaceState(null, "", "/");
 				}
+			}),
+			isUpdateModalVisible && appUpdateConfig && /* @__PURE__ */ import_jsx_runtime.jsx(ForceUpdateModal, {
+				config: appUpdateConfig,
+				onDismissOptional: !appUpdateConfig.forceUpdate ? () => setDismissedUpdateCode(appUpdateConfig.latestVersionCode) : void 0,
+				onOpenAdmin: isAuthorizedAdmin ? () => setAdminMode(true) : void 0
 			})
 		]
 	});

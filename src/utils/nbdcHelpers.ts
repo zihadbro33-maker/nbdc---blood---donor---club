@@ -19,6 +19,19 @@ export const FB_PAGE_URL = 'https://www.facebook.com/share/1FnEY8yJ7Y/';
 export const DEV_WHATSAPP_URL = 'https://wa.me/8801718287691';
 export const DEV_FACEBOOK_URL = 'https://www.facebook.com/share/1GqwHX7yzT/';
 
+export const APP_VERSION_CODE = 2;
+export const APP_VERSION_NAME = '1.1';
+export const APP_UPDATE_DOC_ID = 'app_update_config';
+export const DEFAULT_APK_DOWNLOAD_URL =
+  'https://github.com/zihadbro33-maker/nbdc---blood---donor---club/releases/download/nbdc-latest/NBDC-Blood-Donor-Club.apk';
+
+export function safeExternalHttpUrl(raw?: string): string {
+  if (!raw) return DEFAULT_APK_DOWNLOAD_URL;
+  const trimmed = raw.trim();
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return DEFAULT_APK_DOWNLOAD_URL;
+}
+
 export function normalizeBdMobile(raw: string): string {
   const digits = raw.replace(/\D/g, '');
   if (digits.startsWith('880') && digits.length === 13) {

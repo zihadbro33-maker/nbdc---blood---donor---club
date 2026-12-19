@@ -168,6 +168,16 @@ export interface AnnouncementItem {
   createdAt: string;
 }
 
+export interface AppUpdateConfig {
+  latestVersionCode: number;
+  latestVersionName: string;
+  apkUrl: string;
+  forceUpdate: boolean;
+  title: string;
+  message: string;
+  updatedAt: string;
+}
+
 export type AdminPermission =
   | 'donors'
   | 'requests'

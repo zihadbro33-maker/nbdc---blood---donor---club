@@ -11,6 +11,7 @@ import {
 } from 'firebase/auth';
 import {
   Activity,
+  ArrowUpCircle,
   BarChart3,
   BellRing,
   Check,
@@ -53,6 +54,7 @@ import {
   recordAdminDeviceLogin,
   removeAdminDevice,
   renameAdminDevice,
+  saveAppUpdateConfig,
   updateAdminDisplayName,
   upsertOwnerAdminOnLogin,
   writeAdminLog,
@@ -71,8 +73,11 @@ import {
   type VisitorStat,
 } from '../types/nbdc';
 import {
+  APP_VERSION_CODE,
+  APP_VERSION_NAME,
   AUTHORIZED_OWNER_EMAIL,
   collectClientDeviceInfoAsync,
+  DEFAULT_APK_DOWNLOAD_URL,
   FB_GROUP_URL,
   FB_PAGE_URL,
   formatBloodRequestShareText,
@@ -94,7 +99,8 @@ type AdminTab =
   | 'faqs'
   | 'notifications'
   | 'logs'
-  | 'devices';
+  | 'devices'
+  | 'app-update';
 
 export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
   onExitAdmin,
@@ -106,6 +112,7 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
     adminOtpToken,
     setAdminOtpToken,
     isAuthorizedAdmin,
+    appUpdateConfig,
     logout,
     showToast,
   } = useNBDC();
@@ -135,6 +142,17 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
   const [deviceNameDraft, setDeviceNameDraft] = useState('');
   const [savingDeviceId, setSavingDeviceId] = useState<string | null>(null);
   const [dataLoading, setDataLoading] = useState(false);
+
+  // App Force Update form state
+  const [updVersionCode, setUpdVersionCode] = useState(String(APP_VERSION_CODE + 1));
+  const [updVersionName, setUpdVersionName] = useState('1.2');
+  const [updApkUrl, setUpdApkUrl] = useState(DEFAULT_APK_DOWNLOAD_URL);
+  const [updForce, setUpdForce] = useState(true);
+  const [updTitle, setUpdTitle] = useState('অ্যাপ আপডেট করুন');
+  const [updMessage, setUpdMessage] = useState(
+    'নতুন ফিচার ও উন্নয়ন পেতে এখনই NBDC অ্যাপটি আপডেট করুন। আপডেট না করা পর্যন্ত অ্যাপ ব্যবহার করা যাবে না।'
+  );
+  const [updSaving, setUpdSaving] = useState(false);
 
   // Donor Search & Filters
   const [searchText, setSearchText] = useState('');
@@ -193,6 +211,17 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
       setDevicesList([adminUser.lastDeviceInfo]);
     }
   }, [adminUser?.devices, adminUser?.lastDeviceInfo]);
+
+  useEffect(() => {
+    if (appUpdateConfig) {
+      setUpdVersionCode(String(appUpdateConfig.latestVersionCode));
+      setUpdVersionName(appUpdateConfig.latestVersionName);
+      setUpdApkUrl(appUpdateConfig.apkUrl);
+      setUpdForce(appUpdateConfig.forceUpdate);
+      setUpdTitle(appUpdateConfig.title || 'অ্যাপ আপডেট করুন');
+      setUpdMessage(appUpdateConfig.message || '');
+    }
+  }, [appUpdateConfig]);
 
   const loadAllAdminData = async () => {
     setDataLoading(true);
@@ -818,6 +847,7 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
     { id: 'notifications', label: 'নোটিফিকেশন', visible: hasPerm('notifications') },
     { id: 'logs', label: 'অ্যাক্টিভিটি লগ', visible: hasPerm('logs') },
     { id: 'devices', label: 'বর্তমান ডিভাইস', visible: true },
+    { id: 'app-update', label: 'অ্যাপ আপডেট', visible: true },
   ];
 
   return (
@@ -1927,6 +1957,211 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
                   এখনো কোনো লগইন করা ডিভাইস তথ্য পাওয়া যায়নি।
                 </div>
               )}
+            </div>
+          </div>
+        )}
+
+        {/* TAB: APP FORCE UPDATE CONTROL */}
+        {tab === 'app-update' && (
+          <div className="space-y-5 max-w-2xl">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-5">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-700">
+                    <ArrowUpCircle className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-bold text-slate-900">
+                      অ্যাপ ফোর্স আপডেট কন্ট্রোল
+                    </h2>
+                    <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                      নতুন APK তৈরি করার পর এখান থেকে ভার্সন কোড বাড়িয়ে প্রকাশ করলেই সকল ইউজারের হোম স্ক্রিনে <strong>&ldquo;অ্যাপ আপডেট করুন&rdquo;</strong> ভেসে উঠবে এবং আপডেট না করা পর্যন্ত তারা অন্য কিছু করতে পারবে না।
+                    </p>
+                  </div>
+                </div>
+                <span
+                  className={`rounded-full px-3 py-1 text-xs font-bold border ${
+                    appUpdateConfig && appUpdateConfig.latestVersionCode > APP_VERSION_CODE
+                      ? 'border-red-200 bg-red-50 text-red-700'
+                      : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                  }`}
+                >
+                  {appUpdateConfig && appUpdateConfig.latestVersionCode > APP_VERSION_CODE
+                    ? `আপডেট চালু (v${appUpdateConfig.latestVersionName})`
+                    : `বর্তমান v${APP_VERSION_NAME} (Code ${APP_VERSION_CODE})`}
+                </span>
+              </div>
+
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const parsedCode = Number(updVersionCode);
+                  if (!Number.isFinite(parsedCode) || parsedCode < 1) {
+                    showToast('ত্রুটি', 'সঠিক ভার্সন কোড সংখ্যা দিন।');
+                    return;
+                  }
+                  setUpdSaving(true);
+                  try {
+                    await saveAppUpdateConfig(
+                      {
+                        latestVersionCode: parsedCode,
+                        latestVersionName: updVersionName.trim() || String(parsedCode),
+                        apkUrl: updApkUrl.trim() || DEFAULT_APK_DOWNLOAD_URL,
+                        forceUpdate: updForce,
+                        title: updTitle.trim() || 'অ্যাপ আপডেট করুন',
+                        message: updMessage.trim(),
+                      },
+                      { adminId: adminUser.uid, adminName: adminUser.displayName }
+                    );
+                    showToast(
+                      'সংরক্ষিত হয়েছে',
+                      parsedCode > APP_VERSION_CODE
+                        ? `সকল ইউজারের জন্য v${updVersionName} আপডেট নোটিশ চালু হয়েছে।`
+                        : 'আপডেট নোটিশ বন্ধ রাখা হয়েছে।'
+                    );
+                  } catch (err) {
+                    showToast(
+                      'ত্রুটি',
+                      err instanceof Error ? err.message : 'আপডেট তথ্য সেভ করা যায়নি।'
+                    );
+                  } finally {
+                    setUpdSaving(false);
+                  }
+                }}
+                className="space-y-4"
+              >
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <label className="block text-xs font-semibold text-slate-700">
+                      নতুন ভার্সন কোড (বর্তমান: {APP_VERSION_CODE})
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      required
+                      value={updVersionCode}
+                      onChange={(e) => setUpdVersionCode(e.target.value)}
+                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+                    />
+                    <p className="text-[11px] text-slate-500">
+                      বর্তমানের ({APP_VERSION_CODE}) চেয়ে বড় সংখ্যা দিলেই ইউজারদের স্ক্রিন লক হয়ে আপডেট চাইবে।
+                    </p>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="block text-xs font-semibold text-slate-700">
+                      নতুন ভার্সন নাম (যেমন: 1.2)
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={updVersionName}
+                      onChange={(e) => setUpdVersionName(e.target.value)}
+                      placeholder="1.2"
+                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-slate-700">
+                    APK ডাউনলোড লিংক
+                  </label>
+                  <input
+                    type="url"
+                    required
+                    value={updApkUrl}
+                    onChange={(e) => setUpdApkUrl(e.target.value)}
+                    placeholder={DEFAULT_APK_DOWNLOAD_URL}
+                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+                  />
+                  <p className="text-[11px] text-slate-500">
+                    ডিফল্টভাবে আপনার GitHub Releases-এর সরাসরি APK লিংক বসানো আছে।
+                  </p>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-slate-700">
+                    শিরোনাম
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={updTitle}
+                    onChange={(e) => setUpdTitle(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-slate-700">
+                    ইউজারদের জন্য আপডেট বার্তা
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={updMessage}
+                    onChange={(e) => setUpdMessage(e.target.value)}
+                    placeholder="নতুন ভার্সনে কী কী পরিবর্তন এসেছে লিখুন..."
+                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+                  />
+                </div>
+
+                <label className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={updForce}
+                    onChange={(e) => setUpdForce(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 rounded accent-red-700"
+                  />
+                  <span className="text-xs text-amber-950 leading-relaxed">
+                    <strong>বাধ্যতামূলক আপডেট (Force Update):</strong> চালু রাখলে আপডেট না করা পর্যন্ত ইউজাররা অ্যাপের ভেতরে অন্য কোনো কাজ করতে পারবে না।
+                  </span>
+                </label>
+
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <button
+                    type="submit"
+                    disabled={updSaving}
+                    className="inline-flex items-center gap-2 rounded-xl bg-red-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer"
+                  >
+                    <ArrowUpCircle className="h-4 w-4" />
+                    <span>{updSaving ? 'সেভ হচ্ছে...' : 'আপডেট প্রকাশ করুন'}</span>
+                  </button>
+
+                  {appUpdateConfig && appUpdateConfig.latestVersionCode > APP_VERSION_CODE && (
+                    <button
+                      type="button"
+                      disabled={updSaving}
+                      onClick={async () => {
+                        setUpdSaving(true);
+                        try {
+                          await saveAppUpdateConfig(
+                            {
+                              latestVersionCode: APP_VERSION_CODE,
+                              latestVersionName: APP_VERSION_NAME,
+                              apkUrl: updApkUrl.trim() || DEFAULT_APK_DOWNLOAD_URL,
+                              forceUpdate: false,
+                              title: 'অ্যাপ আপডেট করুন',
+                              message: updMessage.trim(),
+                            },
+                            { adminId: adminUser.uid, adminName: adminUser.displayName }
+                          );
+                          showToast('বন্ধ করা হয়েছে', 'ফোর্স আপডেট নোটিশ বন্ধ করা হয়েছে।');
+                        } catch (err) {
+                          showToast(
+                            'ত্রুটি',
+                            err instanceof Error ? err.message : 'বন্ধ করা যায়নি।'
+                          );
+                        } finally {
+                          setUpdSaving(false);
+                        }
+                      }}
+                      className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                    >
+                      আপডেট নোটিশ বন্ধ করুন
+                    </button>
+                  )}
+                </div>
+              </form>
             </div>
           </div>
         )}

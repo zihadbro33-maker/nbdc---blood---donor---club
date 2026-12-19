@@ -39,6 +39,7 @@ import type {
   AdminPermission,
   AdminUser,
   AnnouncementItem,
+  AppUpdateConfig,
   BloodRequest,
   BloodRequestStatus,
   CommitteeMember,
@@ -54,10 +55,15 @@ import type {
   VisitorStat,
 } from '../types/nbdc';
 import {
+  APP_UPDATE_DOC_ID,
+  APP_VERSION_CODE,
+  APP_VERSION_NAME,
   BLOOD_REQUEST_APPROVED_MESSAGE,
+  DEFAULT_APK_DOWNLOAD_URL,
   generateDonorCode,
   getThreeMonthEligibility,
   normalizeBdMobile,
+  safeExternalHttpUrl,
 } from '../utils/nbdcHelpers';
 
 // Subscribe to public real-time collections
@@ -1340,10 +1346,84 @@ export async function bootstrapOfficialNbdcContent(params: {
   return { addedCommittee, addedFaqs };
 }
 
+// Real-time App Force Update Config (stored in announcements/app_update_config with active: false)
+export function subscribeAppUpdateConfig(
+  onData: (config: AppUpdateConfig | null) => void
+): Unsubscribe {
+  return onSnapshot(
+    doc(db, 'announcements', APP_UPDATE_DOC_ID),
+    (snap) => {
+      if (!snap.exists()) {
+        onData(null);
+        return;
+      }
+      const data = snap.data() as Partial<AppUpdateConfig>;
+      const latestVersionCode = Number(data.latestVersionCode ?? APP_VERSION_CODE);
+      onData({
+        latestVersionCode: Number.isFinite(latestVersionCode)
+          ? latestVersionCode
+          : APP_VERSION_CODE,
+        latestVersionName: String(data.latestVersionName || APP_VERSION_NAME),
+        apkUrl: safeExternalHttpUrl(data.apkUrl || DEFAULT_APK_DOWNLOAD_URL),
+        forceUpdate: Boolean(data.forceUpdate),
+        title: String(data.title || 'অ্যাপ আপডেট করুন'),
+        message: String(
+          data.message ||
+            'নতুন ফিচার ও উন্নয়ন পেতে এখনই অ্যাপটি আপডেট করুন। আপডেট না করা পর্যন্ত অ্যাপ ব্যবহার করা যাবে না।'
+        ),
+        updatedAt: String(data.updatedAt || ''),
+      });
+    },
+    (error) => {
+      console.warn('App update config listener:', error.message);
+      onData(null);
+    }
+  );
+}
+
+export async function saveAppUpdateConfig(
+  config: Omit<AppUpdateConfig, 'updatedAt'>,
+  logMeta?: { adminId: string; adminName: string }
+): Promise<AppUpdateConfig> {
+  const now = new Date().toISOString();
+  const payload: AppUpdateConfig = {
+    latestVersionCode: Math.max(1, Math.round(Number(config.latestVersionCode) || APP_VERSION_CODE)),
+    latestVersionName: (config.latestVersionName || APP_VERSION_NAME).trim(),
+    apkUrl: safeExternalHttpUrl(config.apkUrl),
+    forceUpdate: Boolean(config.forceUpdate),
+    title: (config.title || 'অ্যাপ আপডেট করুন').trim(),
+    message: (config.message || '').trim(),
+    updatedAt: now,
+  };
+
+  try {
+    await setDoc(doc(db, 'announcements', APP_UPDATE_DOC_ID), {
+      ...payload,
+      priority: 'URGENT',
+      active: false,
+      kind: 'APP_UPDATE_CONFIG',
+      createdAt: now,
+    });
+    if (logMeta) {
+      await writeAdminLog({
+        adminId: logMeta.adminId,
+        adminDisplayName: logMeta.adminName,
+        action: 'APP_UPDATE_CONFIG_SAVE',
+        targetId: APP_UPDATE_DOC_ID,
+        details: `ভার্সন v${payload.latestVersionName} (Code: ${payload.latestVersionCode}), ফোর্স আপডেট: ${payload.forceUpdate ? 'চালু' : 'বন্ধ'}`,
+      }).catch(() => undefined);
+    }
+    return payload;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `announcements/${APP_UPDATE_DOC_ID}`);
+  }
+}
+
 export type {
   ActivityItem,
   AdminNotification,
   AnnouncementItem,
+  AppUpdateConfig,
   CommitteeMember,
   EmergencyContact,
   FaqItem,
