@@ -95,6 +95,7 @@ export interface SliderItem {
 export type CommitteeCategory =
   | 'CURRENT'
   | 'PERMANENT'
+  | 'ADVISORY'
   | 'FOUNDER';
 
 export interface CommitteeMember {
@@ -212,6 +213,7 @@ export interface DeviceInfo {
   loginTime: string;
   firstLoginTime?: string;
   lastSeenTime?: string;
+  approved?: boolean;
   approximateSummary: string;
 }
 

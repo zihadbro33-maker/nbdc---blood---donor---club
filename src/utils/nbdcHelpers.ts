@@ -254,11 +254,13 @@ export async function collectClientDeviceInfoAsync(): Promise<DeviceInfo> {
 export const COMMITTEE_CATEGORY_LABELS: Record<CommitteeCategory, string> = {
   CURRENT: 'বর্তমান কমিটি',
   PERMANENT: 'স্থায়ী কমিটি',
+  ADVISORY: 'উপদেষ্টা মন্ডলী',
   FOUNDER: 'প্রতিষ্ঠাতা',
 };
 
 export function normalizeCommitteeCategory(raw?: string): CommitteeCategory {
   if (raw === 'FOUNDER') return 'FOUNDER';
+  if (raw === 'ADVISORY') return 'ADVISORY';
   if (raw === 'PERMANENT') return 'PERMANENT';
   return 'CURRENT';
 }

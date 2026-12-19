@@ -42,15 +42,50 @@ jobs:
             echo "sdk.dir=$ANDROID_SDK_ROOT" > android/local.properties
           fi
 
-      - name: Build Android Debug APK
+      - name: Check Signing Secret Availability
+        id: signing
+        env:
+          HAS_KS: ${{ secrets.NBDC_KEYSTORE_BASE64 != '' && secrets.NBDC_KEYSTORE_PASSWORD != '' && secrets.NBDC_KEY_ALIAS != '' && secrets.NBDC_KEY_PASSWORD != '' }}
+        run: |
+          if [ "$HAS_KS" = "true" ]; then
+            echo "mode=release" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=debug" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Decode Permanent Signing Keystore
+        if: steps.signing.outputs.mode == 'release'
+        env:
+          NBDC_KEYSTORE_BASE64: ${{ secrets.NBDC_KEYSTORE_BASE64 }}
+        run: |
+          printf '%s' "$NBDC_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > android/app/nbdc-release.jks
+
+      - name: Build Signed Android APK
         working-directory: android
+        env:
+          NBDC_KEYSTORE_FILE: nbdc-release.jks
+          NBDC_KEYSTORE_PASSWORD: ${{ secrets.NBDC_KEYSTORE_PASSWORD }}
+          NBDC_KEY_ALIAS: ${{ secrets.NBDC_KEY_ALIAS }}
+          NBDC_KEY_PASSWORD: ${{ secrets.NBDC_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          if [ "${{ steps.signing.outputs.mode }}" = "release" ]; then
+            ./gradlew assembleRelease --no-daemon --stacktrace
+          else
+            ./gradlew assembleDebug --no-daemon --stacktrace
+          fi
+
+      - name: Cleanup Temporary Keystore
+        if: always()
+        run: rm -f android/app/nbdc-release.jks
 
       - name: Prepare Downloadable APK
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk NBDC-Blood-Donor-Club.apk
+          if [ "${{ steps.signing.outputs.mode }}" = "release" ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk NBDC-Blood-Donor-Club.apk
+          else
+            cp android/app/build/outputs/apk/debug/app-debug.apk NBDC-Blood-Donor-Club.apk
+          fi
           ls -lh NBDC-Blood-Donor-Club.apk
 
       - name: Upload APK Workflow Artifact

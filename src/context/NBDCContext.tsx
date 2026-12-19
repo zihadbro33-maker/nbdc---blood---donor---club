@@ -9,6 +9,8 @@ import {
   fetchAdminProfile,
   getDonorByUid,
   listenForegroundMessages,
+  removeAdminDevice,
+  subscribeAdminProfile,
   subscribeAppUpdateConfig,
   subscribeCollection,
   trackUniqueDailyVisitor,
@@ -31,6 +33,7 @@ import {
   APP_UPDATE_DOC_ID,
   AUTHORIZED_OWNER_EMAIL,
   collectClientDeviceInfoAsync,
+  getOrCreateAdminDeviceId,
 } from '../utils/nbdcHelpers';
 
 interface NBDCContextValue {
@@ -283,7 +286,30 @@ export const NBDCProvider: React.FC<{ children: React.ReactNode }> = ({
     return unsub;
   }, []);
 
+  // Keep admin devices list synced in real time across all open phones
+  useEffect(() => {
+    const adminUid = user?.uid;
+    const isAdminEmail =
+      Boolean(user?.emailVerified) &&
+      user?.email?.toLowerCase() === AUTHORIZED_OWNER_EMAIL;
+    if (!adminUid || (!isAdminEmail && !adminUser)) return;
+    return subscribeAdminProfile(adminUid, (fresh) => {
+      if (fresh) {
+        setAdminUser(fresh);
+      }
+    });
+  }, [user?.uid, user?.email, user?.emailVerified]);
+
   const logout = async () => {
+    const currentUser = auth.currentUser;
+    if (
+      currentUser &&
+      (currentUser.email?.toLowerCase() === AUTHORIZED_OWNER_EMAIL || adminUser)
+    ) {
+      await removeAdminDevice(currentUser.uid, getOrCreateAdminDeviceId()).catch(
+        () => undefined
+      );
+    }
     await signOut(auth);
     setDonorProfile(null);
     setAdminUser(null);

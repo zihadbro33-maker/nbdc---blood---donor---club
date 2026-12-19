@@ -23399,10 +23399,12 @@ async function collectClientDeviceInfoAsync() {
 var COMMITTEE_CATEGORY_LABELS = {
 	CURRENT: "বর্তমান কমিটি",
 	PERMANENT: "স্থায়ী কমিটি",
+	ADVISORY: "উপদেষ্টা মন্ডলী",
 	FOUNDER: "প্রতিষ্ঠাতা"
 };
 function normalizeCommitteeCategory(raw) {
 	if (raw === "FOUNDER") return "FOUNDER";
+	if (raw === "ADVISORY") return "ADVISORY";
 	if (raw === "PERMANENT") return "PERMANENT";
 	return "CURRENT";
 }
@@ -58337,9 +58339,18 @@ async function fetchAdminProfile(uid) {
 	}
 }
 function mergeDeviceIntoList(existingDevices, incoming) {
-	const list = Array.isArray(existingDevices) ? [...existingDevices] : [];
+	const rawList = Array.isArray(existingDevices) ? [...existingDevices] : [];
+	const seen = /* @__PURE__ */ new Set();
+	const list = [];
+	for (const d of rawList) {
+		const id = d.deviceId || "default";
+		if (!seen.has(id)) {
+			seen.add(id);
+			list.push(d);
+		}
+	}
 	const targetId = incoming.deviceId || "default";
-	const idx = list.findIndex((d) => d.deviceId === targetId);
+	const idx = list.findIndex((d) => (d.deviceId || "default") === targetId);
 	const now = incoming.loginTime || (/* @__PURE__ */ new Date()).toISOString();
 	if (idx >= 0) {
 		const prev = list[idx];
@@ -58349,16 +58360,52 @@ function mergeDeviceIntoList(existingDevices, incoming) {
 			deviceId: targetId,
 			customName: prev.customName || incoming.customName || "",
 			firstLoginTime: prev.firstLoginTime || prev.loginTime || now,
-			lastSeenTime: now
+			lastSeenTime: now,
+			approved: prev.approved !== false
 		};
-	} else list.unshift({
-		...incoming,
-		deviceId: targetId,
-		customName: incoming.customName || "",
-		firstLoginTime: now,
-		lastSeenTime: now
+	} else {
+		const hasApprovedDevice = list.some((d) => d.approved !== false);
+		list.unshift({
+			...incoming,
+			deviceId: targetId,
+			customName: incoming.customName || "",
+			firstLoginTime: now,
+			lastSeenTime: now,
+			approved: !hasApprovedDevice
+		});
+	}
+	return list.sort((a, b) => {
+		const aPending = a.approved === false ? 1 : 0;
+		const bPending = b.approved === false ? 1 : 0;
+		if (aPending !== bPending) return bPending - aPending;
+		return (b.lastSeenTime || b.loginTime || "").localeCompare(a.lastSeenTime || a.loginTime || "");
+	}).slice(0, 30);
+}
+function subscribeAdminProfile(uid, onData) {
+	return onSnapshot(Ye(db, "admins", uid), (snap) => {
+		if (!snap.exists()) {
+			onData(null);
+			return;
+		}
+		onData(snap.data());
+	}, (error) => {
+		console.warn("Admin profile listener:", error.message);
 	});
-	return list.sort((a, b) => (b.lastSeenTime || b.loginTime || "").localeCompare(a.lastSeenTime || a.loginTime || "")).slice(0, 30);
+}
+async function approveAdminDevice(uid, deviceId) {
+	const refDoc = Ye(db, "admins", uid);
+	const snap = await getDoc(refDoc);
+	if (!snap.exists()) return [];
+	const data = snap.data();
+	const updated = (Array.isArray(data.devices) ? [...data.devices] : []).map((d) => d.deviceId === deviceId ? {
+		...d,
+		approved: true
+	} : d);
+	await updateDoc(refDoc, {
+		devices: updated,
+		updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+	});
+	return updated;
 }
 async function upsertOwnerAdminOnLogin(params) {
 	const now = (/* @__PURE__ */ new Date()).toISOString();
@@ -59143,7 +59190,21 @@ var NBDCProvider = ({ children }) => {
 			syncFirebaseUserSession(firebaseUser);
 		});
 	}, []);
+	import_react.useEffect(() => {
+		const adminUid = user?.uid;
+		const isAdminEmail = Boolean(user?.emailVerified) && user?.email?.toLowerCase() === "nesarabadblooddonorclub2017@gmail.com";
+		if (!adminUid || !isAdminEmail && !adminUser) return;
+		return subscribeAdminProfile(adminUid, (fresh) => {
+			if (fresh) setAdminUser(fresh);
+		});
+	}, [
+		user?.uid,
+		user?.email,
+		user?.emailVerified
+	]);
 	const logout = async () => {
+		const currentUser = auth.currentUser;
+		if (currentUser && (currentUser.email?.toLowerCase() === "nesarabadblooddonorclub2017@gmail.com" || adminUser)) await removeAdminDevice(currentUser.uid, getOrCreateAdminDeviceId()).catch(() => void 0);
 		await signOut(auth);
 		setDonorProfile(null);
 		setAdminUser(null);
@@ -61220,6 +61281,77 @@ var AdminPortal = ({ onExitAdmin }) => {
 	};
 	const currentDeviceId = getOrCreateAdminDeviceId();
 	const filteredBloodRequests = requestStatusFilter === "ALL" ? bloodRequests : bloodRequests.filter((r) => r.status === requestStatusFilter);
+	const pendingDevicesCount = devicesList.filter((d) => d.approved === false).length;
+	const currentDeviceRecord = devicesList.find((d) => d.deviceId === currentDeviceId);
+	const hasOtherApprovedDevice = devicesList.some((d) => d.deviceId !== currentDeviceId && d.approved !== false);
+	if (Boolean(currentDeviceRecord && currentDeviceRecord.approved === false && hasOtherApprovedDevice)) return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+		className: "min-h-screen bg-slate-50 flex items-center justify-center p-4",
+		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "w-full max-w-md rounded-2xl border border-amber-200 bg-white p-7 space-y-5 text-center shadow-sm",
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-700 border border-amber-200",
+					children: /* @__PURE__ */ import_jsx_runtime.jsx(Smartphone, { className: "h-7 w-7" })
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+					className: "text-lg font-bold text-slate-900",
+					children: "নতুন ডিভাইস অনুমোদন প্রয়োজন"
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+					className: "mt-1.5 text-xs text-slate-600 leading-relaxed",
+					children: [
+						"নিরাপত্তার স্বার্থে আপনার মূল অ্যাডমিন ফোনের ",
+						/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "“বর্তমান ডিভাইস”" }),
+						" ট্যাব থেকে এই নতুন ডিভাইসটি ",
+						/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "অনুমোদন (Approve)" }),
+						" না করা পর্যন্ত অ্যাডমিন প্যানেল খোলা যাবে না।"
+					]
+				})] }),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-left text-xs space-y-1",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "font-bold text-slate-900",
+							children: currentDeviceRecord?.model || "নতুন ডিভাইস"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+							className: "text-slate-600",
+							children: [
+								currentDeviceRecord?.os,
+								" · ",
+								currentDeviceRecord?.browser
+							]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-[11px] text-amber-700 font-semibold pt-1",
+							children: "মূল ফোন থেকে অনুমোদন দিলেই এই স্ক্রিনটি নিজে থেকেই খুলে যাবে।"
+						})
+					]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex flex-col gap-2.5",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: loadAllAdminData,
+						className: "w-full min-h-[42px] rounded-xl bg-red-700 px-4 py-2 text-xs font-bold text-white hover:bg-red-800 cursor-pointer",
+						children: "স্ট্যাটাস রিফ্রেশ করুন"
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center justify-between pt-1 text-xs",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: onExitAdmin,
+							className: "font-semibold text-slate-600 hover:text-slate-900 cursor-pointer",
+							children: "← পাবলিক অ্যাপে ফিরুন"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: logout,
+							className: "font-semibold text-red-700 hover:underline cursor-pointer",
+							children: "লগআউট করুন"
+						})]
+					})]
+				})
+			]
+		})
+	});
 	const tabs = [
 		{
 			id: "overview",
@@ -61273,7 +61405,7 @@ var AdminPortal = ({ onExitAdmin }) => {
 		},
 		{
 			id: "devices",
-			label: "বর্তমান ডিভাইস",
+			label: pendingDevicesCount > 0 ? `বর্তমান ডিভাইস (${pendingDevicesCount})` : "বর্তমান ডিভাইস",
 			visible: true
 		},
 		{
@@ -62279,14 +62411,15 @@ var AdminPortal = ({ onExitAdmin }) => {
 								const isCurrent = dev.deviceId === currentDeviceId;
 								const isEditing = editingDeviceId === devKey;
 								const displayLabel = dev.customName?.trim() || dev.model || dev.deviceType || "Unknown Device";
+								const isPending = dev.approved === false;
 								return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: `rounded-2xl border bg-white p-5 space-y-3 ${isCurrent ? "border-emerald-400" : "border-slate-200"}`,
+									className: `rounded-2xl border bg-white p-5 space-y-3 ${isPending ? "border-amber-400 bg-amber-50/40" : isCurrent ? "border-emerald-400" : "border-slate-200"}`,
 									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "flex flex-wrap items-start justify-between gap-3",
 										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "flex items-start gap-3",
 											children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-												className: "flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 text-red-700 shrink-0",
+												className: `flex h-10 w-10 items-center justify-center rounded-xl shrink-0 ${isPending ? "bg-amber-100 text-amber-800" : "bg-red-50 text-red-700"}`,
 												children: /* @__PURE__ */ import_jsx_runtime.jsx(Smartphone, { className: "h-5 w-5" })
 											}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 												className: "space-y-1",
@@ -62296,9 +62429,12 @@ var AdminPortal = ({ onExitAdmin }) => {
 														children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
 															className: "text-base font-bold text-slate-900",
 															children: displayLabel
-														}), isCurrent && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														}), isPending ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+															className: "rounded-md border border-amber-300 bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900",
+															children: "নতুন ডিভাইস — অনুমোদন বাকি"
+														}) : /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 															className: "rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-800",
-															children: "এই ডিভাইস"
+															children: isCurrent ? "এই ডিভাইস · অনুমোদিত" : "অনুমোদিত"
 														})]
 													}),
 													/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
@@ -62316,43 +62452,63 @@ var AdminPortal = ({ onExitAdmin }) => {
 													/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 														className: "text-[11px] text-slate-500",
 														children: [
-															"সর্বশেষ লগইন:",
+															"লগইন সময়:",
 															" ",
-															new Date(dev.lastSeenTime || dev.loginTime).toLocaleString("bn-BD"),
-															dev.firstLoginTime && dev.firstLoginTime !== dev.lastSeenTime ? ` · প্রথম লগইন: ${new Date(dev.firstLoginTime).toLocaleString("bn-BD")}` : ""
+															new Date(dev.lastSeenTime || dev.loginTime).toLocaleString("bn-BD")
 														]
 													})
 												]
 											})]
 										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "flex items-center gap-2",
-											children: [!isEditing && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-												type: "button",
-												onClick: () => {
-													setEditingDeviceId(devKey);
-													setDeviceNameDraft(dev.customName || dev.model || "");
-												},
-												className: "inline-flex items-center gap-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer",
-												children: [/* @__PURE__ */ import_jsx_runtime.jsx(PenLine, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "নাম পরিবর্তন করুন" })]
-											}), !isCurrent && dev.deviceId && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-												type: "button",
-												onClick: async () => {
-													try {
-														const updated = await removeAdminDevice(adminUser.uid, dev.deviceId);
-														setDevicesList(updated);
-														setAdminUser({
-															...adminUser,
-															devices: updated
-														});
-														showToast("মুছে ফেলা হয়েছে", "ডিভাইসটি তালিকা থেকে সরানো হয়েছে।");
-													} catch (err) {
-														showToast("ত্রুটি", err instanceof Error ? err.message : "ব্যর্থ হয়েছে");
-													}
-												},
-												className: "rounded-xl p-2 text-red-700 hover:bg-red-50 cursor-pointer",
-												title: "তালিকা থেকে সরান",
-												children: /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "h-4 w-4" })
-											})]
+											className: "flex flex-wrap items-center gap-2",
+											children: [
+												isPending && dev.deviceId && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+													type: "button",
+													onClick: async () => {
+														try {
+															const updated = await approveAdminDevice(adminUser.uid, dev.deviceId);
+															setDevicesList(updated);
+															setAdminUser({
+																...adminUser,
+																devices: updated
+															});
+															showToast("অনুমোদিত হয়েছে", "নতুন ডিভাইসটিতে অ্যাডমিন প্যানেল এখন খুলে গেছে।");
+														} catch (err) {
+															showToast("ত্রুটি", err instanceof Error ? err.message : "অনুমোদন ব্যর্থ হয়েছে");
+														}
+													},
+													className: "inline-flex items-center gap-1 rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-800 cursor-pointer",
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "অনুমোদন দিন" })]
+												}),
+												!isEditing && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+													type: "button",
+													onClick: () => {
+														setEditingDeviceId(devKey);
+														setDeviceNameDraft(dev.customName || dev.model || "");
+													},
+													className: "inline-flex items-center gap-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer",
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx(PenLine, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "নাম পরিবর্তন করুন" })]
+												}),
+												!isCurrent && dev.deviceId && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+													type: "button",
+													onClick: async () => {
+														try {
+															const updated = await removeAdminDevice(adminUser.uid, dev.deviceId);
+															setDevicesList(updated);
+															setAdminUser({
+																...adminUser,
+																devices: updated
+															});
+															showToast("মুছে ফেলা হয়েছে", "ডিভাইসটি তালিকা থেকে সরানো হয়েছে।");
+														} catch (err) {
+															showToast("ত্রুটি", err instanceof Error ? err.message : "ব্যর্থ হয়েছে");
+														}
+													},
+													className: "inline-flex items-center gap-1 rounded-xl border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 cursor-pointer",
+													title: "তালিকা থেকে সরান",
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: isPending ? "বাতিল" : "সরান" })]
+												})
+											]
 										})]
 									}), isEditing && /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
 										onSubmit: async (e) => {
@@ -62949,13 +63105,13 @@ var AdminPortal = ({ onExitAdmin }) => {
 var CATEGORIES$1 = [
 	"CURRENT",
 	"PERMANENT",
+	"ADVISORY",
 	"FOUNDER"
 ];
 var CommitteePage = () => {
 	const { committee } = useNBDC();
-	const [selectedCat, setSelectedCat] = import_react.useState("ALL");
-	const activeMembers = committee.filter((m) => m.active !== false);
-	const filtered = selectedCat === "ALL" ? activeMembers : activeMembers.filter((m) => normalizeCommitteeCategory(m.category) === selectedCat);
+	const [selectedCat, setSelectedCat] = import_react.useState("CURRENT");
+	const filtered = committee.filter((m) => m.active !== false).filter((m) => normalizeCommitteeCategory(m.category) === selectedCat);
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		className: "space-y-6",
 		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -62970,21 +63126,16 @@ var CommitteePage = () => {
 					children: "নেছারাবাদ ব্লাড ডোনার ক্লাব কমিটি"
 				}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 					className: "text-sm text-slate-600",
-					children: "বর্তমান কমিটি, স্থায়ী কমিটি ও প্রতিষ্ঠাতা।"
+					children: "বর্তমান কমিটি, স্থায়ী কমিটি, উপদেষ্টা মন্ডলী ও প্রতিষ্ঠাতা।"
 				})] })]
-			}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 				className: "mt-5 flex flex-wrap gap-2",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-					type: "button",
-					onClick: () => setSelectedCat("ALL"),
-					className: `rounded-xl px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${selectedCat === "ALL" ? "bg-red-700 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`,
-					children: "সকল সদস্য"
-				}), CATEGORIES$1.map((cat) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+				children: CATEGORIES$1.map((cat) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 					type: "button",
 					onClick: () => setSelectedCat(cat),
 					className: `rounded-xl px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${selectedCat === cat ? "bg-red-700 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`,
 					children: COMMITTEE_CATEGORY_LABELS[cat]
-				}, cat))]
+				}, cat))
 			})]
 		}), filtered.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 			className: "rounded-2xl border border-slate-200 bg-white p-10 text-center",

@@ -547,10 +547,22 @@ function mergeDeviceIntoList(
   existingDevices: DeviceInfo[] | undefined,
   incoming: DeviceInfo
 ): DeviceInfo[] {
-  const list = Array.isArray(existingDevices) ? [...existingDevices] : [];
+  const rawList = Array.isArray(existingDevices) ? [...existingDevices] : [];
+  // Strictly deduplicate by deviceId so an active session never appears twice
+  const seen = new Set<string>();
+  const list: DeviceInfo[] = [];
+  for (const d of rawList) {
+    const id = d.deviceId || 'default';
+    if (!seen.has(id)) {
+      seen.add(id);
+      list.push(d);
+    }
+  }
+
   const targetId = incoming.deviceId || 'default';
-  const idx = list.findIndex((d) => d.deviceId === targetId);
+  const idx = list.findIndex((d) => (d.deviceId || 'default') === targetId);
   const now = incoming.loginTime || new Date().toISOString();
+
   if (idx >= 0) {
     const prev = list[idx];
     list[idx] = {
@@ -560,23 +572,69 @@ function mergeDeviceIntoList(
       customName: prev.customName || incoming.customName || '',
       firstLoginTime: prev.firstLoginTime || prev.loginTime || now,
       lastSeenTime: now,
+      approved: prev.approved !== false,
     };
   } else {
+    // First device (or when no approved device is currently active) auto-approves;
+    // any additional new device requires approval from an already-approved device.
+    const hasApprovedDevice = list.some((d) => d.approved !== false);
     list.unshift({
       ...incoming,
       deviceId: targetId,
       customName: incoming.customName || '',
       firstLoginTime: now,
       lastSeenTime: now,
+      approved: !hasApprovedDevice,
     });
   }
   return list
-    .sort((a, b) =>
-      (b.lastSeenTime || b.loginTime || '').localeCompare(
+    .sort((a, b) => {
+      const aPending = a.approved === false ? 1 : 0;
+      const bPending = b.approved === false ? 1 : 0;
+      if (aPending !== bPending) return bPending - aPending;
+      return (b.lastSeenTime || b.loginTime || '').localeCompare(
         a.lastSeenTime || a.loginTime || ''
-      )
-    )
+      );
+    })
     .slice(0, 30);
+}
+
+export function subscribeAdminProfile(
+  uid: string,
+  onData: (admin: AdminUser | null) => void
+): Unsubscribe {
+  return onSnapshot(
+    doc(db, 'admins', uid),
+    (snap) => {
+      if (!snap.exists()) {
+        onData(null);
+        return;
+      }
+      onData(snap.data() as AdminUser);
+    },
+    (error) => {
+      console.warn('Admin profile listener:', error.message);
+    }
+  );
+}
+
+export async function approveAdminDevice(
+  uid: string,
+  deviceId: string
+): Promise<DeviceInfo[]> {
+  const refDoc = doc(db, 'admins', uid);
+  const snap = await getDoc(refDoc);
+  if (!snap.exists()) return [];
+  const data = snap.data() as AdminUser;
+  const list = Array.isArray(data.devices) ? [...data.devices] : [];
+  const updated = list.map((d) =>
+    d.deviceId === deviceId ? { ...d, approved: true } : d
+  );
+  await updateDoc(refDoc, {
+    devices: updated,
+    updatedAt: new Date().toISOString(),
+  });
+  return updated;
 }
 
 export async function upsertOwnerAdminOnLogin(params: {
