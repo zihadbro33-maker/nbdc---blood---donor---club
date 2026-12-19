@@ -23340,7 +23340,7 @@ var DEV_WHATSAPP_URL = "https://wa.me/8801718287691";
 var DEV_FACEBOOK_URL = "https://www.facebook.com/share/1GqwHX7yzT/";
 var APP_UPDATE_DOC_ID = "app_update_config";
 var DEFAULT_APK_DOWNLOAD_URL = "https://github.com/zihadbro33-maker/nbdc---blood---donor---club/releases/download/nbdc-latest/NBDC-Blood-Donor-Club.apk";
-var ADMIN_APPROVAL_WEB_ORIGIN = "https://ais-pre-4kvjo7vn7igxyojpeo2wdp-695481229896.asia-northeast1.run.app";
+var ADMIN_APPROVAL_CALLBACK_URL = "https://zihadbro33-maker.github.io/nbdc---blood---donor---club/approve.html";
 function safeExternalHttpUrl(raw) {
 	if (!raw) return DEFAULT_APK_DOWNLOAD_URL;
 	const trimmed = raw.trim();
@@ -60811,6 +60811,8 @@ var AdminPortal = ({ onExitAdmin }) => {
 	const [gmailApprovalSending, setGmailApprovalSending] = import_react.useState(false);
 	const [gmailApprovalSent, setGmailApprovalSent] = import_react.useState(false);
 	const [gmailApprovalError, setGmailApprovalError] = import_react.useState("");
+	const [pastedApprovalLink, setPastedApprovalLink] = import_react.useState("");
+	const [verifyingPastedLink, setVerifyingPastedLink] = import_react.useState(false);
 	const [donors, setDonors] = import_react.useState([]);
 	const [donationUpdates, setDonationUpdates] = import_react.useState([]);
 	const [bloodRequests, setBloodRequests] = import_react.useState([]);
@@ -61388,7 +61390,7 @@ var AdminPortal = ({ onExitAdmin }) => {
 			setGmailApprovalError("");
 			try {
 				await sendSignInLinkToEmail(auth, AUTHORIZED_OWNER_EMAIL, {
-					url: `${typeof window !== "undefined" && window.location.origin.startsWith("https://") && !window.location.origin.includes("localhost") ? window.location.origin : ADMIN_APPROVAL_WEB_ORIGIN}/?approveDevice=${encodeURIComponent(currentDeviceId)}`,
+					url: `${ADMIN_APPROVAL_CALLBACK_URL}?approveDevice=${encodeURIComponent(currentDeviceId)}`,
 					handleCodeInApp: true
 				});
 				setGmailApprovalSent(true);
@@ -61396,10 +61398,36 @@ var AdminPortal = ({ onExitAdmin }) => {
 			} catch (err) {
 				const code = err?.code || "";
 				if (code === "auth/operation-not-allowed") setGmailApprovalError("Firebase Console → Authentication → Sign-in method → Email/Password → \"Email link (passwordless sign-in)\" অপশনটি চালু (Enable) করুন।");
-				else if (code === "auth/unauthorized-continue-uri") setGmailApprovalError("Firebase Console → Authentication → Settings → Authorized domains-এ এই অ্যাপের ডোমেইনটি যুক্ত করুন।");
+				else if (code === "auth/unauthorized-continue-uri") setGmailApprovalError("Firebase Console → Authentication → Settings → Authorized domains-এ \"zihadbro33-maker.github.io\" যুক্ত করুন।");
 				else setGmailApprovalError(err instanceof Error ? err.message : "জিমেইলে অনুমোদন লিংক পাঠানো যায়নি।");
 			} finally {
 				setGmailApprovalSending(false);
+			}
+		};
+		const handleVerifyPastedApprovalLink = async (e) => {
+			e.preventDefault();
+			const rawUrl = pastedApprovalLink.trim();
+			if (!rawUrl) return;
+			setVerifyingPastedLink(true);
+			setGmailApprovalError("");
+			try {
+				if (!isSignInWithEmailLink(auth, rawUrl)) {
+					setGmailApprovalError("এটি সঠিক Firebase অনুমোদন লিংক নয়। Gmail-এ আসা পুরো লিংকটি কপি করে পেস্ট করুন।");
+					return;
+				}
+				const updated = await approveAdminDevice((await signInWithEmailLink(auth, AUTHORIZED_OWNER_EMAIL, rawUrl)).user.uid, currentDeviceId);
+				setDevicesList(updated);
+				if (adminUser) setAdminUser({
+					...adminUser,
+					devices: updated
+				});
+				setPastedApprovalLink("");
+				showToast("অনুমোদিত হয়েছে", "জিমেইল লিংক যাচাই সম্পন্ন—অ্যাডমিন প্যানেল খুলে গেছে!");
+			} catch (err) {
+				const code = err?.code || "";
+				setGmailApprovalError(code === "auth/invalid-action-code" ? "এই লিংকটির মেয়াদ শেষ বা আগেই ব্যবহার হয়েছে। নতুন লিংক পাঠান।" : err instanceof Error ? err.message : "লিংক যাচাই করা যায়নি।");
+			} finally {
+				setVerifyingPastedLink(false);
 			}
 		};
 		return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
@@ -61424,7 +61452,7 @@ var AdminPortal = ({ onExitAdmin }) => {
 								children: AUTHORIZED_OWNER_EMAIL
 							}),
 							" ",
-							"ইমেইলে একটি অনুমোদন লিংক পাঠানো হবে।"
+							"ইমেইলে একটি অনুমোদন লিংক পাঠানো হবে। যে ফোনেই এই জিমেইল লগইন থাকুক না কেন, সেখান থেকেই অনুমোদন দিতে পারবেন।"
 						]
 					})] }),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -61469,6 +61497,29 @@ var AdminPortal = ({ onExitAdmin }) => {
 								onClick: handleSendGmailApprovalLink,
 								className: "w-full min-h-[44px] rounded-xl bg-red-700 px-4 py-2.5 text-xs font-bold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer",
 								children: gmailApprovalSending ? "জিমেইলে পাঠানো হচ্ছে..." : gmailApprovalSent ? "লিংক আবার পাঠান" : "জিমেইলে অনুমোদন লিংক পাঠান"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+								onSubmit: handleVerifyPastedApprovalLink,
+								className: "space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-left",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+										className: "block text-[11px] font-semibold text-slate-700",
+										children: "অথবা Gmail-এর অনুমোদন লিংক কপি করে এখানে পেস্ট করুন:"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+										type: "url",
+										value: pastedApprovalLink,
+										onChange: (e) => setPastedApprovalLink(e.target.value),
+										placeholder: "https://...oobCode=...",
+										className: "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "submit",
+										disabled: verifyingPastedLink || !pastedApprovalLink.trim(),
+										className: "w-full min-h-[38px] rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-800 disabled:opacity-50 cursor-pointer",
+										children: verifyingPastedLink ? "যাচাই হচ্ছে..." : "লিংক যাচাই করে অনুমোদন দিন"
+									})
+								]
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",

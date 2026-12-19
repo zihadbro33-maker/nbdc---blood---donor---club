@@ -778,6 +778,10 @@
     max-height: 420px;
   }
 
+  .min-h-\[38px\] {
+    min-height: 38px;
+  }
+
   .min-h-\[40px\] {
     min-height: 40px;
   }
@@ -2191,6 +2195,10 @@
 
   .disabled\:text-slate-500:disabled {
     color: var(--color-slate-500);
+  }
+
+  .disabled\:opacity-50:disabled {
+    opacity: .5;
   }
 
   .disabled\:opacity-60:disabled {

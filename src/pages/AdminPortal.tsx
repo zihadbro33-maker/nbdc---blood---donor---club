@@ -2,11 +2,13 @@ import React, { useEffect, useState } from 'react';
 import {
   EmailAuthProvider,
   GoogleAuthProvider,
+  isSignInWithEmailLink,
   reauthenticateWithCredential,
   sendEmailVerification,
   sendPasswordResetEmail,
   sendSignInLinkToEmail,
   signInWithEmailAndPassword,
+  signInWithEmailLink,
   signInWithPopup,
   updatePassword,
 } from 'firebase/auth';
@@ -41,6 +43,7 @@ import {
   adminUpdateBloodRequest,
   adminUpdateDonorDetails,
   adminUpdateDonorStatus,
+  approveAdminDevice,
   bootstrapOfficialNbdcContent,
   checkAndNotifyThreeMonthEligibleDonors,
   fetchAdminLogs,
@@ -74,7 +77,7 @@ import {
   type VisitorStat,
 } from '../types/nbdc';
 import {
-  ADMIN_APPROVAL_WEB_ORIGIN,
+  ADMIN_APPROVAL_CALLBACK_URL,
   APP_VERSION_CODE,
   APP_VERSION_NAME,
   AUTHORIZED_OWNER_EMAIL,
@@ -133,6 +136,8 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
   const [gmailApprovalSending, setGmailApprovalSending] = useState(false);
   const [gmailApprovalSent, setGmailApprovalSent] = useState(false);
   const [gmailApprovalError, setGmailApprovalError] = useState('');
+  const [pastedApprovalLink, setPastedApprovalLink] = useState('');
+  const [verifyingPastedLink, setVerifyingPastedLink] = useState(false);
 
   // Admin data states
   const [donors, setDonors] = useState<Donor[]>([]);
@@ -848,13 +853,7 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
       setGmailApprovalSending(true);
       setGmailApprovalError('');
       try {
-        const origin =
-          typeof window !== 'undefined' &&
-          window.location.origin.startsWith('https://') &&
-          !window.location.origin.includes('localhost')
-            ? window.location.origin
-            : ADMIN_APPROVAL_WEB_ORIGIN;
-        const continueUrl = `${origin}/?approveDevice=${encodeURIComponent(
+        const continueUrl = `${ADMIN_APPROVAL_CALLBACK_URL}?approveDevice=${encodeURIComponent(
           currentDeviceId
         )}`;
         await sendSignInLinkToEmail(auth, AUTHORIZED_OWNER_EMAIL, {
@@ -874,7 +873,7 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
           );
         } else if (code === 'auth/unauthorized-continue-uri') {
           setGmailApprovalError(
-            'Firebase Console → Authentication → Settings → Authorized domains-এ এই অ্যাপের ডোমেইনটি যুক্ত করুন।'
+            'Firebase Console → Authentication → Settings → Authorized domains-এ "zihadbro33-maker.github.io" যুক্ত করুন।'
           );
         } else {
           setGmailApprovalError(
@@ -885,6 +884,41 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
         }
       } finally {
         setGmailApprovalSending(false);
+      }
+    };
+
+    const handleVerifyPastedApprovalLink = async (e: React.FormEvent) => {
+      e.preventDefault();
+      const rawUrl = pastedApprovalLink.trim();
+      if (!rawUrl) return;
+      setVerifyingPastedLink(true);
+      setGmailApprovalError('');
+      try {
+        if (!isSignInWithEmailLink(auth, rawUrl)) {
+          setGmailApprovalError(
+            'এটি সঠিক Firebase অনুমোদন লিংক নয়। Gmail-এ আসা পুরো লিংকটি কপি করে পেস্ট করুন।'
+          );
+          return;
+        }
+        const cred = await signInWithEmailLink(auth, AUTHORIZED_OWNER_EMAIL, rawUrl);
+        const updated = await approveAdminDevice(cred.user.uid, currentDeviceId);
+        setDevicesList(updated);
+        if (adminUser) {
+          setAdminUser({ ...adminUser, devices: updated });
+        }
+        setPastedApprovalLink('');
+        showToast('অনুমোদিত হয়েছে', 'জিমেইল লিংক যাচাই সম্পন্ন—অ্যাডমিন প্যানেল খুলে গেছে!');
+      } catch (err) {
+        const code = (err as { code?: string })?.code || '';
+        setGmailApprovalError(
+          code === 'auth/invalid-action-code'
+            ? 'এই লিংকটির মেয়াদ শেষ বা আগেই ব্যবহার হয়েছে। নতুন লিংক পাঠান।'
+            : err instanceof Error
+              ? err.message
+              : 'লিংক যাচাই করা যায়নি।'
+        );
+      } finally {
+        setVerifyingPastedLink(false);
       }
     };
 
@@ -903,7 +937,7 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
               <strong className="text-slate-900 break-all">
                 {AUTHORIZED_OWNER_EMAIL}
               </strong>{' '}
-              ইমেইলে একটি অনুমোদন লিংক পাঠানো হবে।
+              ইমেইলে একটি অনুমোদন লিংক পাঠানো হবে। যে ফোনেই এই জিমেইল লগইন থাকুক না কেন, সেখান থেকেই অনুমোদন দিতে পারবেন।
             </p>
           </div>
 
@@ -944,6 +978,30 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
                   ? 'লিংক আবার পাঠান'
                   : 'জিমেইলে অনুমোদন লিংক পাঠান'}
             </button>
+
+            <form
+              onSubmit={handleVerifyPastedApprovalLink}
+              className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-left"
+            >
+              <label className="block text-[11px] font-semibold text-slate-700">
+                অথবা Gmail-এর অনুমোদন লিংক কপি করে এখানে পেস্ট করুন:
+              </label>
+              <input
+                type="url"
+                value={pastedApprovalLink}
+                onChange={(e) => setPastedApprovalLink(e.target.value)}
+                placeholder="https://...oobCode=..."
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+              />
+              <button
+                type="submit"
+                disabled={verifyingPastedLink || !pastedApprovalLink.trim()}
+                className="w-full min-h-[38px] rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-800 disabled:opacity-50 cursor-pointer"
+              >
+                {verifyingPastedLink ? 'যাচাই হচ্ছে...' : 'লিংক যাচাই করে অনুমোদন দিন'}
+              </button>
+            </form>
+
             <button
               type="button"
               onClick={loadAllAdminData}

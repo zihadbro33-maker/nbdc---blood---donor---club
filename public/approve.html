@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NBDC — জিমেইল ডিভাইস অনুমোদন</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: #f8fafc;
+        color: #0f172a;
+        font-family: system-ui, -apple-system, 'Noto Sans Bengali', sans-serif;
+      }
+      .card {
+        width: 100%;
+        max-width: 420px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        padding: 28px 24px;
+        text-align: center;
+        box-shadow: 0 10px 25px -10px rgba(15, 23, 42, 0.08);
+      }
+      .logo {
+        width: 68px;
+        height: 68px;
+        border-radius: 9999px;
+        border: 2px solid #fee2e2;
+        object-fit: cover;
+      }
+      h1 {
+        margin: 14px 0 8px;
+        font-size: 20px;
+        font-weight: 800;
+      }
+      .msg {
+        margin: 14px 0 0;
+        padding: 12px 14px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.6;
+        border: 1px solid #e2e8f0;
+        background: #f1f5f9;
+        color: #334155;
+      }
+      .msg.success {
+        border-color: #a7f3d0;
+        background: #ecfdf5;
+        color: #065f46;
+      }
+      .msg.error {
+        border-color: #fecaca;
+        background: #fef2f2;
+        color: #991b1b;
+      }
+      .sub {
+        margin-top: 14px;
+        font-size: 11px;
+        color: #64748b;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <img src="./pwa-192x192.png" alt="NBDC Logo" class="logo" />
+      <h1 id="title">জিমেইল অনুমোদন যাচাই হচ্ছে...</h1>
+      <p id="message" class="msg">
+        অনুগ্রহ করে কয়েক সেকেন্ড অপেক্ষা করুন।
+      </p>
+      <p class="sub">
+        নেছারাবাদ ব্লাড ডোনার ক্লাব (NBDC)<br />
+        nesarabadblooddonorclub2017@gmail.com
+      </p>
+    </main>
+
+    <script type="module">
+      import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
+      import {
+        getAuth,
+        isSignInWithEmailLink,
+        signInWithEmailLink,
+      } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
+      import {
+        getFirestore,
+        doc,
+        getDoc,
+        updateDoc,
+      } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+
+      const OWNER_EMAIL = 'nesarabadblooddonorclub2017@gmail.com';
+      const DB_ID = 'ai-studio-be3dff71-4452-44bf-a79e-2b5a814a10ee';
+
+      const firebaseConfig = {
+        apiKey: 'AIzaSyDWintXuH26g5rHgOI76gYXBVMh4G8Rcpo',
+        authDomain: 'nesarabad-blood-donor-club.firebaseapp.com',
+        projectId: 'nesarabad-blood-donor-club',
+        storageBucket: 'nesarabad-blood-donor-club.firebasestorage.app',
+        messagingSenderId: '982545750125',
+        appId: '1:982545750125:web:75fe2bd19a772f4b55c764',
+        measurementId: 'G-PLJNFW5Z38',
+      };
+
+      const titleEl = document.getElementById('title');
+      const messageEl = document.getElementById('message');
+
+      function showStatus(kind, title, text) {
+        titleEl.textContent = title;
+        messageEl.textContent = text;
+        messageEl.className = 'msg ' + kind;
+      }
+
+      async function run() {
+        const params = new URLSearchParams(window.location.search);
+        const rawDeviceId = (params.get('approveDevice') || '').trim();
+        if (!/^[a-zA-Z0-9_-]{4,80}$/.test(rawDeviceId)) {
+          showStatus('error', 'অবৈধ অনুমোদন লিংক', 'ডিভাইস আইডি পাওয়া যায়নি। NBDC অ্যাপ থেকে নতুন অনুমোদন লিংক পাঠান।');
+          return;
+        }
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app, DB_ID);
+
+        if (!isSignInWithEmailLink(auth, window.location.href)) {
+          showStatus('error', 'অনুমোদন লিংক সঠিক নয়', 'এই লিংকটি মেয়াদোত্তীর্ণ বা অসম্পূর্ণ। NBDC অ্যাপ থেকে আবার নতুন লিংক পাঠান।');
+          return;
+        }
+
+        try {
+          const cred = await signInWithEmailLink(auth, OWNER_EMAIL, window.location.href);
+          const adminRef = doc(db, 'admins', cred.user.uid);
+          const snap = await getDoc(adminRef);
+          if (!snap.exists()) {
+            showStatus('error', 'অ্যাডমিন তথ্য পাওয়া যায়নি', 'আগে NBDC অ্যাপে মূল অ্যাডমিন জিমেইল দিয়ে লগইন করুন।');
+            return;
+          }
+          const data = snap.data();
+          const list = Array.isArray(data.devices) ? [...data.devices] : [];
+          let found = false;
+          const updated = list.map((d) => {
+            if (d && d.deviceId === rawDeviceId) {
+              found = true;
+              return { ...d, approved: true };
+            }
+            return d;
+          });
+
+          if (!found) {
+            updated.unshift({
+              deviceId: rawDeviceId,
+              deviceType: 'Mobile',
+              model: 'অনুমোদিত ডিভাইস',
+              browser: 'NBDC App',
+              os: 'Android',
+              loginTime: new Date().toISOString(),
+              lastSeenTime: new Date().toISOString(),
+              approved: true,
+              approximateSummary: 'Approved via Gmail',
+            });
+          }
+
+          await updateDoc(adminRef, {
+            devices: updated,
+            updatedAt: new Date().toISOString(),
+          });
+
+          window.history.replaceState(null, '', window.location.pathname);
+          showStatus(
+            'success',
+            '✅ ডিভাইস অনুমোদিত হয়েছে!',
+            'নতুন ডিভাইসটি সফলভাবে অনুমোদন পেয়েছে। এখন NBDC অ্যাপে ফিরে যান—অ্যাডমিন প্যানেল নিজে থেকেই খুলে যাবে।'
+          );
+        } catch (err) {
+          const msg =
+            err && err.code === 'auth/invalid-action-code'
+              ? 'এই লিংকটি আগে ব্যবহার হয়েছে বা মেয়াদ শেষ হয়ে গেছে। NBDC অ্যাপ থেকে নতুন লিংক পাঠান।'
+              : 'অনুমোদন সম্পন্ন হয়নি: ' + (err && err.message ? err.message : 'অজানা ত্রুটি');
+          showStatus('error', 'অনুমোদন ব্যর্থ হয়েছে', msg);
+        }
+      }
+
+      run();
+    </script>
+  </body>
+</html>
