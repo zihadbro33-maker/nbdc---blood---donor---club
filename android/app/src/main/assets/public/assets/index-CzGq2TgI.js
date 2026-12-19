@@ -22205,26 +22205,6 @@ var ChevronDown = createLucideIcon("chevron-down", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var ChevronLeft = createLucideIcon("chevron-left", [["path", {
-	d: "m15 18-6-6 6-6",
-	key: "1wnfg3"
-}]]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var ChevronRight = createLucideIcon("chevron-right", [["path", {
-	d: "m9 18 6-6-6-6",
-	key: "mthhwq"
-}]]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
 var CircleAlert = createLucideIcon("circle-alert", [
 	["circle", {
 		cx: "12",
@@ -67153,7 +67133,7 @@ var ImageSlider = ({ items }) => {
 		]
 	});
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 aspect-[16/9] max-h-[420px] w-full select-none",
+		className: "relative overflow-hidden rounded-2xl border border-slate-200 bg-white aspect-[16/9] max-h-[420px] w-full select-none",
 		onTouchStart: handleTouchStart,
 		onTouchEnd: handleTouchEnd,
 		children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
@@ -67161,51 +67141,31 @@ var ImageSlider = ({ items }) => {
 			style: { transform: `translateX(-${index * 100}%)` },
 			children: activeItems.map((slide) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "relative h-full w-full shrink-0",
-				children: [
-					/* @__PURE__ */ import_jsx_runtime.jsx("img", {
-						src: slide.imageUrl,
-						alt: slide.title,
-						referrerPolicy: "no-referrer",
-						className: "h-full w-full object-cover"
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" }),
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "absolute bottom-0 left-0 right-0 p-5 sm:p-7 text-white",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-							className: "text-lg sm:text-2xl font-bold leading-snug text-balance",
-							children: slide.title
-						}), slide.caption && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "mt-1 text-xs sm:text-sm text-slate-200 line-clamp-2 max-w-2xl",
-							children: slide.caption
-						})]
-					})
-				]
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("img", {
+					src: slide.imageUrl,
+					alt: slide.title,
+					referrerPolicy: "no-referrer",
+					className: "h-full w-full object-cover"
+				}), (slide.title || slide.caption) && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/45 via-black/10 to-transparent pointer-events-none" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "absolute bottom-0 left-0 right-0 px-4 pb-3.5 pt-6 sm:px-6 sm:pb-4 text-white drop-shadow",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+						className: "text-base sm:text-xl font-bold leading-snug text-balance",
+						children: slide.title
+					}), slide.caption && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "mt-0.5 text-xs sm:text-sm text-white/95 line-clamp-1 max-w-2xl",
+						children: slide.caption
+					})]
+				})] })]
 			}, slide.id))
-		}), activeItems.length > 1 && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [
-			/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+		}), activeItems.length > 1 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+			className: "absolute bottom-3 right-4 flex items-center gap-1.5",
+			children: activeItems.map((slide, idx) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 				type: "button",
-				onClick: goPrev,
-				"aria-label": "পূর্ববর্তী ছবি",
-				className: "absolute left-3 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-xs transition hover:bg-black/70 cursor-pointer",
-				children: /* @__PURE__ */ import_jsx_runtime.jsx(ChevronLeft, { className: "h-5 w-5" })
-			}),
-			/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-				type: "button",
-				onClick: goNext,
-				"aria-label": "পরবর্তী ছবি",
-				className: "absolute right-3 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-xs transition hover:bg-black/70 cursor-pointer",
-				children: /* @__PURE__ */ import_jsx_runtime.jsx(ChevronRight, { className: "h-5 w-5" })
-			}),
-			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-				className: "absolute bottom-3 right-4 flex items-center gap-1.5",
-				children: activeItems.map((slide, idx) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-					type: "button",
-					"aria-label": `স্লাইড ${idx + 1}`,
-					onClick: () => setIndex(idx),
-					className: `h-2 rounded-full transition-all cursor-pointer ${idx === index ? "w-6 bg-white" : "w-2 bg-white/50 hover:bg-white/80"}`
-				}, slide.id))
-			})
-		] })]
+				"aria-label": `স্লাইড ${idx + 1}`,
+				onClick: () => setIndex(idx),
+				className: `h-2 rounded-full transition-all cursor-pointer shadow-sm ${idx === index ? "w-6 bg-white" : "w-2 bg-white/65 hover:bg-white"}`
+			}, slide.id))
+		})]
 	});
 };
 // src/pages/HomePage.tsx

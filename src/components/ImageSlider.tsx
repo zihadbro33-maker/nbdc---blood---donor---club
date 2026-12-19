@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, ImageIcon } from 'lucide-react';
+import { ImageIcon } from 'lucide-react';
 import type { SliderItem } from '../types/nbdc';
 
 interface ImageSliderProps {
@@ -68,7 +68,7 @@ export const ImageSlider: React.FC<ImageSliderProps> = ({ items }) => {
 
   return (
     <div
-      className="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 aspect-[16/9] max-h-[420px] w-full select-none"
+      className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white aspect-[16/9] max-h-[420px] w-full select-none"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
@@ -84,54 +84,39 @@ export const ImageSlider: React.FC<ImageSliderProps> = ({ items }) => {
               referrerPolicy="no-referrer"
               className="h-full w-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-            <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-7 text-white">
-              <h3 className="text-lg sm:text-2xl font-bold leading-snug text-balance">
-                {slide.title}
-              </h3>
-              {slide.caption && (
-                <p className="mt-1 text-xs sm:text-sm text-slate-200 line-clamp-2 max-w-2xl">
-                  {slide.caption}
-                </p>
-              )}
-            </div>
+            {(slide.title || slide.caption) && (
+              <>
+                <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/45 via-black/10 to-transparent pointer-events-none" />
+                <div className="absolute bottom-0 left-0 right-0 px-4 pb-3.5 pt-6 sm:px-6 sm:pb-4 text-white drop-shadow">
+                  <h3 className="text-base sm:text-xl font-bold leading-snug text-balance">
+                    {slide.title}
+                  </h3>
+                  {slide.caption && (
+                    <p className="mt-0.5 text-xs sm:text-sm text-white/95 line-clamp-1 max-w-2xl">
+                      {slide.caption}
+                    </p>
+                  )}
+                </div>
+              </>
+            )}
           </div>
         ))}
       </div>
 
       {activeItems.length > 1 && (
-        <>
-          <button
-            type="button"
-            onClick={goPrev}
-            aria-label="পূর্ববর্তী ছবি"
-            className="absolute left-3 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-xs transition hover:bg-black/70 cursor-pointer"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-          <button
-            type="button"
-            onClick={goNext}
-            aria-label="পরবর্তী ছবি"
-            className="absolute right-3 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-xs transition hover:bg-black/70 cursor-pointer"
-          >
-            <ChevronRight className="h-5 w-5" />
-          </button>
-
-          <div className="absolute bottom-3 right-4 flex items-center gap-1.5">
-            {activeItems.map((slide, idx) => (
-              <button
-                key={slide.id}
-                type="button"
-                aria-label={`স্লাইড ${idx + 1}`}
-                onClick={() => setIndex(idx)}
-                className={`h-2 rounded-full transition-all cursor-pointer ${
-                  idx === index ? 'w-6 bg-white' : 'w-2 bg-white/50 hover:bg-white/80'
-                }`}
-              />
-            ))}
-          </div>
-        </>
+        <div className="absolute bottom-3 right-4 flex items-center gap-1.5">
+          {activeItems.map((slide, idx) => (
+            <button
+              key={slide.id}
+              type="button"
+              aria-label={`স্লাইড ${idx + 1}`}
+              onClick={() => setIndex(idx)}
+              className={`h-2 rounded-full transition-all cursor-pointer shadow-sm ${
+                idx === index ? 'w-6 bg-white' : 'w-2 bg-white/65 hover:bg-white'
+              }`}
+            />
+          ))}
+        </div>
       )}
     </div>
   );
