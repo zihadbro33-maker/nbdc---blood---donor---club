@@ -28,17 +28,25 @@ jobs:
 
       - name: Install Dependencies & Build Web Bundle
         run: |
-          npm install
+          npm install --legacy-peer-deps
           npm run build
 
       - name: Sync Capacitor Android Project
         run: npx cap sync android
 
+      - name: Configure Android SDK
+        run: |
+          if [ -n "${ANDROID_HOME:-}" ]; then
+            echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+          elif [ -n "${ANDROID_SDK_ROOT:-}" ]; then
+            echo "sdk.dir=$ANDROID_SDK_ROOT" > android/local.properties
+          fi
+
       - name: Build Android Debug APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Prepare Downloadable APK
         run: |
