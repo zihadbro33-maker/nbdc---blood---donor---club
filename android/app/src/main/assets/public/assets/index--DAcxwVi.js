@@ -60312,10 +60312,16 @@ var AdminContentManagers = ({ tab }) => {
 												}
 											})
 										]
-									}), (memberPreview || editingMember?.photoUrl) && /* @__PURE__ */ import_jsx_runtime.jsx("img", {
-										src: memberPreview || editingMember?.photoUrl,
-										alt: "Member Preview",
-										className: "h-10 w-10 rounded-full border border-slate-200 object-cover shrink-0"
+									}), (memberPreview || editingMember?.photoUrl) && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "h-20 w-20 rounded-full bg-gradient-to-tr from-red-800 via-red-600 to-rose-500 p-1 shadow-sm ring-2 ring-red-50 shrink-0",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "h-full w-full rounded-full bg-white p-0.5",
+											children: /* @__PURE__ */ import_jsx_runtime.jsx("img", {
+												src: memberPreview || editingMember?.photoUrl,
+												alt: "Member Preview",
+												className: "h-full w-full rounded-full object-cover object-top"
+											})
+										})
 									})]
 								})]
 							})
@@ -60333,26 +60339,43 @@ var AdminContentManagers = ({ tab }) => {
 				children: committee.map((m) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "rounded-2xl border border-slate-200 bg-white p-4 flex items-center justify-between gap-3",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "min-w-0",
-						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "text-xs text-slate-500",
-								children: COMMITTEE_CATEGORY_LABELS[normalizeCommitteeCategory(m.category)]
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "text-sm font-bold text-slate-900 truncate",
-								children: m.name
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-								className: "text-xs text-red-700 truncate",
-								children: [m.position, m.bloodGroup ? ` · ${m.bloodGroup}` : ""]
-							}),
-							m.contact && /* @__PURE__ */ import_jsx_runtime.jsx("a", {
-								href: formatTelHref(m.contact),
-								className: "mt-0.5 inline-block text-xs font-semibold text-emerald-700 hover:underline tabular-nums",
-								children: m.contact
+						className: "flex items-center gap-3 min-w-0",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "h-16 w-16 rounded-full bg-gradient-to-tr from-red-800 via-red-600 to-rose-500 p-0.5 shadow-sm ring-2 ring-red-50 shrink-0",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "h-full w-full rounded-full bg-white p-0.5",
+								children: m.photoUrl ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
+									src: m.photoUrl,
+									alt: m.name,
+									referrerPolicy: "no-referrer",
+									className: "h-full w-full rounded-full object-cover object-top"
+								}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "flex h-full w-full items-center justify-center rounded-full bg-slate-100 text-slate-400",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(Users, { className: "h-6 w-6" })
+								})
 							})
-						]
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "min-w-0",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs text-slate-500",
+									children: COMMITTEE_CATEGORY_LABELS[normalizeCommitteeCategory(m.category)]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-sm font-bold text-slate-900 truncate",
+									children: m.name
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+									className: "text-xs text-red-700 truncate",
+									children: [m.position, m.bloodGroup ? ` · ${m.bloodGroup}` : ""]
+								}),
+								m.contact && /* @__PURE__ */ import_jsx_runtime.jsx("a", {
+									href: formatTelHref(m.contact),
+									className: "mt-0.5 inline-block text-xs font-semibold text-emerald-700 hover:underline tabular-nums",
+									children: m.contact
+								})
+							]
+						})]
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex items-center gap-1 shrink-0",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
@@ -63472,40 +63495,48 @@ var CommitteePage = () => {
 				})
 			]
 		}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-			className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5",
+			className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6",
 			children: filtered.map((member) => /* @__PURE__ */ import_jsx_runtime.jsxs("article", {
-				className: "rounded-2xl border border-slate-200 bg-white p-6 flex flex-col items-center text-center",
-				children: [
-					member.photoUrl ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
-						src: member.photoUrl,
-						alt: member.name,
-						referrerPolicy: "no-referrer",
-						className: "h-24 w-24 rounded-full border border-slate-200 object-cover"
-					}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "flex h-24 w-24 items-center justify-center rounded-full bg-slate-100 text-slate-400",
-						children: /* @__PURE__ */ import_jsx_runtime.jsx(User$1, { className: "h-10 w-10" })
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-						className: "mt-4 text-xs text-slate-500",
-						children: COMMITTEE_CATEGORY_LABELS[normalizeCommitteeCategory(member.category)]
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-						className: "mt-1 text-lg font-bold text-slate-900",
-						children: member.name
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-						className: "text-sm font-semibold text-red-700",
-						children: member.position
-					}),
-					(member.bloodGroup || member.contact) && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "mt-3 pt-3 border-t border-slate-100 w-full flex flex-wrap items-center justify-center gap-3 text-xs text-slate-600",
-						children: [member.bloodGroup && /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["রক্তের গ্রুপ: ", member.bloodGroup] }), member.contact && /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
-							href: formatTelHref(member.contact),
-							className: "inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline tabular-nums",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Phone, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: member.contact })]
-						})]
+				className: "rounded-2xl border border-slate-200 bg-white p-6 flex flex-col items-center text-center transition hover:border-red-200",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "relative h-48 w-48 sm:h-52 sm:w-52 rounded-full bg-gradient-to-tr from-red-800 via-red-600 to-rose-500 p-1.5 shadow-lg shadow-red-900/15 ring-4 ring-red-50 shrink-0",
+					children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "h-full w-full rounded-full bg-white p-1",
+						children: member.photoUrl ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
+							src: member.photoUrl,
+							alt: member.name,
+							referrerPolicy: "no-referrer",
+							className: "h-full w-full rounded-full object-cover object-top"
+						}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "flex h-full w-full items-center justify-center rounded-full bg-slate-100 text-slate-400",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(User$1, { className: "h-20 w-20" })
+						})
 					})
-				]
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "mt-5 flex-1 flex flex-col items-center w-full",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-xs font-medium text-slate-500",
+							children: COMMITTEE_CATEGORY_LABELS[normalizeCommitteeCategory(member.category)]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+							className: "mt-1 text-lg font-bold text-slate-900",
+							children: member.name
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-sm font-semibold text-red-700",
+							children: member.position
+						}),
+						(member.bloodGroup || member.contact) && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "mt-3 pt-3 border-t border-slate-100 w-full flex flex-wrap items-center justify-center gap-3 text-xs text-slate-600",
+							children: [member.bloodGroup && /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["রক্তের গ্রুপ: ", member.bloodGroup] }), member.contact && /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+								href: formatTelHref(member.contact),
+								className: "inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline tabular-nums",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Phone, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: member.contact })]
+							})]
+						})
+					]
+				})]
 			}, member.id))
 		})]
 	});

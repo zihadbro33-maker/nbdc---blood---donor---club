@@ -818,11 +818,15 @@ export const AdminContentManagers: React.FC<{
                   />
                 </label>
                 {(memberPreview || editingMember?.photoUrl) && (
-                  <img
-                    src={memberPreview || editingMember?.photoUrl}
-                    alt="Member Preview"
-                    className="h-10 w-10 rounded-full border border-slate-200 object-cover shrink-0"
-                  />
+                  <div className="h-20 w-20 rounded-full bg-gradient-to-tr from-red-800 via-red-600 to-rose-500 p-1 shadow-sm ring-2 ring-red-50 shrink-0">
+                    <div className="h-full w-full rounded-full bg-white p-0.5">
+                      <img
+                        src={memberPreview || editingMember?.photoUrl}
+                        alt="Member Preview"
+                        className="h-full w-full rounded-full object-cover object-top"
+                      />
+                    </div>
+                  </div>
                 )}
               </div>
             </div>
@@ -849,23 +853,41 @@ export const AdminContentManagers: React.FC<{
               key={m.id}
               className="rounded-2xl border border-slate-200 bg-white p-4 flex items-center justify-between gap-3"
             >
-              <div className="min-w-0">
-                <p className="text-xs text-slate-500">
-                  {COMMITTEE_CATEGORY_LABELS[normalizeCommitteeCategory(m.category)]}
-                </p>
-                <p className="text-sm font-bold text-slate-900 truncate">{m.name}</p>
-                <p className="text-xs text-red-700 truncate">
-                  {m.position}
-                  {m.bloodGroup ? ` · ${m.bloodGroup}` : ''}
-                </p>
-                {m.contact && (
-                  <a
-                    href={formatTelHref(m.contact)}
-                    className="mt-0.5 inline-block text-xs font-semibold text-emerald-700 hover:underline tabular-nums"
-                  >
-                    {m.contact}
-                  </a>
-                )}
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="h-16 w-16 rounded-full bg-gradient-to-tr from-red-800 via-red-600 to-rose-500 p-0.5 shadow-sm ring-2 ring-red-50 shrink-0">
+                  <div className="h-full w-full rounded-full bg-white p-0.5">
+                    {m.photoUrl ? (
+                      <img
+                        src={m.photoUrl}
+                        alt={m.name}
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full rounded-full object-cover object-top"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                        <Users className="h-6 w-6" />
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs text-slate-500">
+                    {COMMITTEE_CATEGORY_LABELS[normalizeCommitteeCategory(m.category)]}
+                  </p>
+                  <p className="text-sm font-bold text-slate-900 truncate">{m.name}</p>
+                  <p className="text-xs text-red-700 truncate">
+                    {m.position}
+                    {m.bloodGroup ? ` · ${m.bloodGroup}` : ''}
+                  </p>
+                  {m.contact && (
+                    <a
+                      href={formatTelHref(m.contact)}
+                      className="mt-0.5 inline-block text-xs font-semibold text-emerald-700 hover:underline tabular-nums"
+                    >
+                      {m.contact}
+                    </a>
+                  )}
+                </div>
               </div>
               <div className="flex items-center gap-1 shrink-0">
                 <button
