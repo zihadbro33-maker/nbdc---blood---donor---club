@@ -134,6 +134,7 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
   const [gmailApprovalSending, setGmailApprovalSending] = useState(false);
   const [gmailApprovalSent, setGmailApprovalSent] = useState(false);
   const [gmailApprovalError, setGmailApprovalError] = useState('');
+  const [gmailCooldown, setGmailCooldown] = useState(0);
 
   // Admin data states
   const [donors, setDonors] = useState<Donor[]>([]);
@@ -217,6 +218,14 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
       setDevicesList([adminUser.lastDeviceInfo]);
     }
   }, [adminUser?.devices, adminUser?.lastDeviceInfo]);
+
+  useEffect(() => {
+    if (gmailCooldown <= 0) return;
+    const timer = window.setTimeout(() => {
+      setGmailCooldown((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [gmailCooldown]);
 
   const hasHydratedUpdateConfigRef = useRef(false);
 
@@ -850,9 +859,14 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
     currentDeviceRecord && currentDeviceRecord.approved === false && hasOtherApprovedDevice
   );
 
-  // Gate 3: Gmail-only new-device approval (real Firebase Email Link sent to nesarabadblooddonorclub2017@gmail.com)
+  // Gate 3: Gmail-only new-device approval (Email Link + unlimited zero-quota Google approval link)
   if (isThisDevicePendingApproval) {
+    const unlimitedGoogleApprovalUrl = `${ADMIN_APPROVAL_CALLBACK_URL}?approveDevice=${encodeURIComponent(
+      currentDeviceId
+    )}&mode=google`;
+
     const handleSendGmailApprovalLink = async () => {
+      if (gmailCooldown > 0) return;
       setGmailApprovalSending(true);
       setGmailApprovalError('');
       try {
@@ -864,13 +878,22 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
           handleCodeInApp: true,
         });
         setGmailApprovalSent(true);
+        setGmailCooldown(30);
         showToast(
           'অনুমোদন লিংক পাঠানো হয়েছে',
           `${AUTHORIZED_OWNER_EMAIL} ইনবক্সে গিয়ে লিংকে ক্লিক করুন।`
         );
       } catch (err) {
         const code = (err as { code?: string })?.code || '';
-        if (code === 'auth/operation-not-allowed') {
+        if (code === 'auth/quota-exceeded') {
+          setGmailApprovalError(
+            'আজকের জন্য Firebase-এর ফ্রি ইমেইল লিংক লিমিট (দৈনিক সর্বোচ্চ ৫টি) শেষ হয়ে গেছে। এটি আমাদের অ্যাপের নয়, Google/Firebase-এর ফ্রি প্ল্যানের সীমা। এখন কোনো লিমিট ছাড়াই নিচের "Google অনুমোদন লিংক শেয়ার/কপি করুন" বাটন ব্যবহার করে সাথে সাথে অনুমোদন দিতে পারবেন।'
+          );
+        } else if (code === 'auth/too-many-requests') {
+          setGmailApprovalError(
+            'অল্প সময়ে অনেকবার ইমেইল পাঠানো হয়েছে। কয়েক মিনিট অপেক্ষা করুন অথবা নিচের লিমিট-মুক্ত Google অনুমোদন লিংক ব্যবহার করুন।'
+          );
+        } else if (code === 'auth/operation-not-allowed') {
           setGmailApprovalError(
             'Firebase Console → Authentication → Sign-in method → Email/Password → "Email link (passwordless sign-in)" অপশনটি চালু (Enable) করুন।'
           );
@@ -887,6 +910,30 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
         }
       } finally {
         setGmailApprovalSending(false);
+      }
+    };
+
+    const handleShareGoogleApprovalLink = async () => {
+      try {
+        if (navigator.share) {
+          await navigator.share({
+            title: 'NBDC ডিভাইস অনুমোদন',
+            text: `${AUTHORIZED_OWNER_EMAIL} দিয়ে নতুন NBDC অ্যাডমিন ডিভাইসটি অনুমোদন করুন:`,
+            url: unlimitedGoogleApprovalUrl,
+          });
+          return;
+        }
+      } catch {
+        // Fallback to clipboard copy if share sheet dismissed/unsupported
+      }
+      try {
+        await navigator.clipboard.writeText(unlimitedGoogleApprovalUrl);
+        showToast(
+          'লিংক কপি হয়েছে',
+          `যে ফোনে ${AUTHORIZED_OWNER_EMAIL} লগইন আছে সেখানে এই লিংকটি খুলে Google দিয়ে অনুমোদন দিন।`
+        );
+      } catch {
+        showToast('কপি করা যায়নি', 'অনুগ্রহ করে ব্রাউজারে আবার চেষ্টা করুন।');
       }
     };
 
@@ -929,19 +976,34 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
             </div>
           )}
 
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-2.5">
             <button
               type="button"
-              disabled={gmailApprovalSending}
+              disabled={gmailApprovalSending || gmailCooldown > 0}
               onClick={handleSendGmailApprovalLink}
               className="w-full min-h-[46px] rounded-xl bg-red-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer"
             >
               {gmailApprovalSending
                 ? 'জিমেইলে পাঠানো হচ্ছে...'
-                : gmailApprovalSent
-                  ? 'লিংক আবার পাঠান'
-                  : 'জিমেইলে অনুমোদন লিংক পাঠান'}
+                : gmailCooldown > 0
+                  ? `আবার পাঠাতে ${gmailCooldown} সেকেন্ড অপেক্ষা করুন`
+                  : gmailApprovalSent
+                    ? 'লিংক আবার পাঠান'
+                    : 'জিমেইলে অনুমোদন লিংক পাঠান'}
             </button>
+
+            <button
+              type="button"
+              onClick={handleShareGoogleApprovalLink}
+              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 hover:bg-slate-50 cursor-pointer"
+            >
+              <Share2 className="h-4 w-4 text-red-700 shrink-0" />
+              <span>লিমিট ছাড়া Google অনুমোদন লিংক শেয়ার / কপি করুন</span>
+            </button>
+
+            <p className="text-[11px] text-slate-500 leading-relaxed">
+              ইমেইল লিমিট শেষ হলে এই লিংকটি যে ফোনে {AUTHORIZED_OWNER_EMAIL} লগইন আছে সেখানে খুলে যতবার খুশি অনুমোদন দিতে পারবেন।
+            </p>
 
             <div className="flex items-center justify-between pt-1 text-xs">
               <button

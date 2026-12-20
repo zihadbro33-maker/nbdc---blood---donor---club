@@ -60,6 +60,22 @@
         background: #fef2f2;
         color: #991b1b;
       }
+      .btn {
+        margin-top: 16px;
+        width: 100%;
+        min-height: 46px;
+        border: none;
+        border-radius: 12px;
+        background: #b91c1c;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        padding: 12px 16px;
+      }
+      .btn:hover { background: #991b1b; }
+      .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+      .hidden { display: none; }
       .sub {
         margin-top: 14px;
         font-size: 11px;
@@ -75,6 +91,9 @@
       <p id="message" class="msg">
         অনুগ্রহ করে কয়েক সেকেন্ড অপেক্ষা করুন।
       </p>
+      <button id="googleBtn" type="button" class="btn hidden">
+        Google দিয়ে অনুমোদন করুন
+      </button>
       <p class="sub">
         নেছারাবাদ ব্লাড ডোনার ক্লাব (NBDC)<br />
         nesarabadblooddonorclub2017@gmail.com
@@ -85,8 +104,10 @@
       import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
       import {
         getAuth,
+        GoogleAuthProvider,
         isSignInWithEmailLink,
         signInWithEmailLink,
+        signInWithPopup,
       } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
       import {
         getFirestore,
@@ -110,6 +131,7 @@
 
       const titleEl = document.getElementById('title');
       const messageEl = document.getElementById('message');
+      const googleBtn = document.getElementById('googleBtn');
 
       function showStatus(kind, title, text) {
         titleEl.textContent = title;
@@ -117,11 +139,77 @@
         messageEl.className = 'msg ' + kind;
       }
 
+      async function approveDeviceForUser(db, user, rawDeviceId, sourceLabel) {
+        const email = (user.email || '').toLowerCase();
+        if (email !== OWNER_EMAIL || !user.emailVerified) {
+          showStatus(
+            'error',
+            'অননুমোদিত অ্যাকাউন্ট',
+            'শুধুমাত্র ' + OWNER_EMAIL + ' দিয়ে অনুমোদন দেওয়া যাবে।'
+          );
+          return false;
+        }
+
+        const adminRef = doc(db, 'admins', user.uid);
+        const snap = await getDoc(adminRef);
+        if (!snap.exists()) {
+          showStatus(
+            'error',
+            'অ্যাডমিন তথ্য পাওয়া যায়নি',
+            'আগে NBDC অ্যাপে মূল অ্যাডমিন জিমেইল দিয়ে লগইন করুন।'
+          );
+          return false;
+        }
+
+        const data = snap.data();
+        const list = Array.isArray(data.devices) ? [...data.devices] : [];
+        let found = false;
+        const updated = list.map((d) => {
+          if (d && d.deviceId === rawDeviceId) {
+            found = true;
+            return { ...d, approved: true };
+          }
+          return d;
+        });
+
+        if (!found) {
+          updated.unshift({
+            deviceId: rawDeviceId,
+            deviceType: 'Mobile',
+            model: 'অনুমোদিত ডিভাইস',
+            browser: 'NBDC App',
+            os: 'Android',
+            loginTime: new Date().toISOString(),
+            lastSeenTime: new Date().toISOString(),
+            approved: true,
+            approximateSummary: sourceLabel,
+          });
+        }
+
+        await updateDoc(adminRef, {
+          devices: updated,
+          updatedAt: new Date().toISOString(),
+        });
+
+        window.history.replaceState(null, '', window.location.pathname);
+        googleBtn.classList.add('hidden');
+        showStatus(
+          'success',
+          '✅ ডিভাইস অনুমোদিত হয়েছে!',
+          'নতুন ডিভাইসটি সফলভাবে অনুমোদন পেয়েছে। এখন NBDC অ্যাপে ফিরে যান—অ্যাডমিন প্যানেল নিজে থেকেই খুলে যাবে।'
+        );
+        return true;
+      }
+
       async function run() {
         const params = new URLSearchParams(window.location.search);
         const rawDeviceId = (params.get('approveDevice') || '').trim();
         if (!/^[a-zA-Z0-9_-]{4,80}$/.test(rawDeviceId)) {
-          showStatus('error', 'অবৈধ অনুমোদন লিংক', 'ডিভাইস আইডি পাওয়া যায়নি। NBDC অ্যাপ থেকে নতুন অনুমোদন লিংক পাঠান।');
+          showStatus(
+            'error',
+            'অবৈধ অনুমোদন লিংক',
+            'ডিভাইস আইডি পাওয়া যায়নি। NBDC অ্যাপ থেকে নতুন অনুমোদন লিংক নিন।'
+          );
           return;
         }
 
@@ -129,62 +217,56 @@
         const auth = getAuth(app);
         const db = getFirestore(app, DB_ID);
 
-        if (!isSignInWithEmailLink(auth, window.location.href)) {
-          showStatus('error', 'অনুমোদন লিংক সঠিক নয়', 'এই লিংকটি মেয়াদোত্তীর্ণ বা অসম্পূর্ণ। NBDC অ্যাপ থেকে আবার নতুন লিংক পাঠান।');
+        // Mode 1: Direct one-click Gmail Email Link (auto-approve on open)
+        if (isSignInWithEmailLink(auth, window.location.href)) {
+          try {
+            const cred = await signInWithEmailLink(auth, OWNER_EMAIL, window.location.href);
+            await approveDeviceForUser(db, cred.user, rawDeviceId, 'Approved via Gmail Link');
+          } catch (err) {
+            const msg =
+              err && err.code === 'auth/invalid-action-code'
+                ? 'এই লিংকটি আগে ব্যবহার হয়েছে বা মেয়াদ শেষ হয়ে গেছে। NBDC অ্যাপ থেকে নতুন লিংক পাঠান অথবা Google দিয়ে অনুমোদন করুন।'
+                : 'অনুমোদন সম্পন্ন হয়নি: ' + (err && err.message ? err.message : 'অজানা ত্রুটি');
+            showStatus('error', 'অনুমোদন ব্যর্থ হয়েছে', msg);
+            setupGoogleButton(auth, db, rawDeviceId);
+          }
           return;
         }
 
-        try {
-          const cred = await signInWithEmailLink(auth, OWNER_EMAIL, window.location.href);
-          const adminRef = doc(db, 'admins', cred.user.uid);
-          const snap = await getDoc(adminRef);
-          if (!snap.exists()) {
-            showStatus('error', 'অ্যাডমিন তথ্য পাওয়া যায়নি', 'আগে NBDC অ্যাপে মূল অ্যাডমিন জিমেইল দিয়ে লগইন করুন।');
-            return;
-          }
-          const data = snap.data();
-          const list = Array.isArray(data.devices) ? [...data.devices] : [];
-          let found = false;
-          const updated = list.map((d) => {
-            if (d && d.deviceId === rawDeviceId) {
-              found = true;
-              return { ...d, approved: true };
-            }
-            return d;
-          });
+        // Mode 2: Unlimited zero-quota Google Sign-In approval (works on any phone with the owner Gmail)
+        showStatus(
+          '',
+          'Google দিয়ে ডিভাইস অনুমোদন',
+          'নিচের বাটনে চাপ দিয়ে ' + OWNER_EMAIL + ' নির্বাচন করলেই নতুন ডিভাইসটি সাথে সাথে অনুমোদন পেয়ে যাবে। এতে কোনো দৈনিক লিমিট নেই।'
+        );
+        setupGoogleButton(auth, db, rawDeviceId);
+      }
 
-          if (!found) {
-            updated.unshift({
-              deviceId: rawDeviceId,
-              deviceType: 'Mobile',
-              model: 'অনুমোদিত ডিভাইস',
-              browser: 'NBDC App',
-              os: 'Android',
-              loginTime: new Date().toISOString(),
-              lastSeenTime: new Date().toISOString(),
-              approved: true,
-              approximateSummary: 'Approved via Gmail',
+      function setupGoogleButton(auth, db, rawDeviceId) {
+        googleBtn.classList.remove('hidden');
+        googleBtn.onclick = async () => {
+          googleBtn.disabled = true;
+          googleBtn.textContent = 'অনুমোদন হচ্ছে...';
+          try {
+            const provider = new GoogleAuthProvider();
+            provider.setCustomParameters({
+              prompt: 'select_account',
+              login_hint: OWNER_EMAIL,
             });
+            const cred = await signInWithPopup(auth, provider);
+            await approveDeviceForUser(db, cred.user, rawDeviceId, 'Approved via Google');
+          } catch (err) {
+            const code = err && err.code ? err.code : '';
+            const msg =
+              code === 'auth/popup-blocked'
+                ? 'ব্রাউজার পপ-আপ ব্লক করেছে। লিংকটি Google Chrome-এ খুলে আবার চেষ্টা করুন।'
+                : 'অনুমোদন সম্পন্ন হয়নি: ' + (err && err.message ? err.message : 'অজানা ত্রুটি');
+            showStatus('error', 'অনুমোদন ব্যর্থ হয়েছে', msg);
+          } finally {
+            googleBtn.disabled = false;
+            googleBtn.textContent = 'Google দিয়ে অনুমোদন করুন';
           }
-
-          await updateDoc(adminRef, {
-            devices: updated,
-            updatedAt: new Date().toISOString(),
-          });
-
-          window.history.replaceState(null, '', window.location.pathname);
-          showStatus(
-            'success',
-            '✅ ডিভাইস অনুমোদিত হয়েছে!',
-            'নতুন ডিভাইসটি সফলভাবে অনুমোদন পেয়েছে। এখন NBDC অ্যাপে ফিরে যান—অ্যাডমিন প্যানেল নিজে থেকেই খুলে যাবে।'
-          );
-        } catch (err) {
-          const msg =
-            err && err.code === 'auth/invalid-action-code'
-              ? 'এই লিংকটি আগে ব্যবহার হয়েছে বা মেয়াদ শেষ হয়ে গেছে। NBDC অ্যাপ থেকে নতুন লিংক পাঠান।'
-              : 'অনুমোদন সম্পন্ন হয়নি: ' + (err && err.message ? err.message : 'অজানা ত্রুটি');
-          showStatus('error', 'অনুমোদন ব্যর্থ হয়েছে', msg);
-        }
+        };
       }
 
       run();

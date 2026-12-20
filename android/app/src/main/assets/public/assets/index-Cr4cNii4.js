@@ -61020,6 +61020,7 @@ var AdminPortal = ({ onExitAdmin }) => {
 	const [gmailApprovalSending, setGmailApprovalSending] = import_react.useState(false);
 	const [gmailApprovalSent, setGmailApprovalSent] = import_react.useState(false);
 	const [gmailApprovalError, setGmailApprovalError] = import_react.useState("");
+	const [gmailCooldown, setGmailCooldown] = import_react.useState(0);
 	const [donors, setDonors] = import_react.useState([]);
 	const [donationUpdates, setDonationUpdates] = import_react.useState([]);
 	const [bloodRequests, setBloodRequests] = import_react.useState([]);
@@ -61078,6 +61079,13 @@ var AdminPortal = ({ onExitAdmin }) => {
 		if (adminUser?.devices) setDevicesList(adminUser.devices);
 		else if (adminUser?.lastDeviceInfo) setDevicesList([adminUser.lastDeviceInfo]);
 	}, [adminUser?.devices, adminUser?.lastDeviceInfo]);
+	import_react.useEffect(() => {
+		if (gmailCooldown <= 0) return;
+		const timer = window.setTimeout(() => {
+			setGmailCooldown((prev) => Math.max(0, prev - 1));
+		}, 1e3);
+		return () => window.clearTimeout(timer);
+	}, [gmailCooldown]);
 	const hasHydratedUpdateConfigRef = import_react.useRef(false);
 	import_react.useEffect(() => {
 		if (appUpdateConfig && !hasHydratedUpdateConfigRef.current) {
@@ -61598,7 +61606,9 @@ var AdminPortal = ({ onExitAdmin }) => {
 	const currentDeviceRecord = devicesList.find((d) => d.deviceId === currentDeviceId);
 	const hasOtherApprovedDevice = devicesList.some((d) => d.deviceId !== currentDeviceId && d.approved !== false);
 	if (Boolean(currentDeviceRecord && currentDeviceRecord.approved === false && hasOtherApprovedDevice)) {
+		const unlimitedGoogleApprovalUrl = `${ADMIN_APPROVAL_CALLBACK_URL}?approveDevice=${encodeURIComponent(currentDeviceId)}&mode=google`;
 		const handleSendGmailApprovalLink = async () => {
+			if (gmailCooldown > 0) return;
 			setGmailApprovalSending(true);
 			setGmailApprovalError("");
 			try {
@@ -61607,14 +61617,35 @@ var AdminPortal = ({ onExitAdmin }) => {
 					handleCodeInApp: true
 				});
 				setGmailApprovalSent(true);
+				setGmailCooldown(30);
 				showToast("অনুমোদন লিংক পাঠানো হয়েছে", `${AUTHORIZED_OWNER_EMAIL} ইনবক্সে গিয়ে লিংকে ক্লিক করুন।`);
 			} catch (err) {
 				const code = err?.code || "";
-				if (code === "auth/operation-not-allowed") setGmailApprovalError("Firebase Console → Authentication → Sign-in method → Email/Password → \"Email link (passwordless sign-in)\" অপশনটি চালু (Enable) করুন।");
+				if (code === "auth/quota-exceeded") setGmailApprovalError("আজকের জন্য Firebase-এর ফ্রি ইমেইল লিংক লিমিট (দৈনিক সর্বোচ্চ ৫টি) শেষ হয়ে গেছে। এটি আমাদের অ্যাপের নয়, Google/Firebase-এর ফ্রি প্ল্যানের সীমা। এখন কোনো লিমিট ছাড়াই নিচের \"Google অনুমোদন লিংক শেয়ার/কপি করুন\" বাটন ব্যবহার করে সাথে সাথে অনুমোদন দিতে পারবেন।");
+				else if (code === "auth/too-many-requests") setGmailApprovalError("অল্প সময়ে অনেকবার ইমেইল পাঠানো হয়েছে। কয়েক মিনিট অপেক্ষা করুন অথবা নিচের লিমিট-মুক্ত Google অনুমোদন লিংক ব্যবহার করুন।");
+				else if (code === "auth/operation-not-allowed") setGmailApprovalError("Firebase Console → Authentication → Sign-in method → Email/Password → \"Email link (passwordless sign-in)\" অপশনটি চালু (Enable) করুন।");
 				else if (code === "auth/unauthorized-continue-uri") setGmailApprovalError("Firebase Console → Authentication → Settings → Authorized domains-এ \"zihadbro33-maker.github.io\" যুক্ত করুন।");
 				else setGmailApprovalError(err instanceof Error ? err.message : "জিমেইলে অনুমোদন লিংক পাঠানো যায়নি।");
 			} finally {
 				setGmailApprovalSending(false);
+			}
+		};
+		const handleShareGoogleApprovalLink = async () => {
+			try {
+				if (navigator.share) {
+					await navigator.share({
+						title: "NBDC ডিভাইস অনুমোদন",
+						text: `${AUTHORIZED_OWNER_EMAIL} দিয়ে নতুন NBDC অ্যাডমিন ডিভাইসটি অনুমোদন করুন:`,
+						url: unlimitedGoogleApprovalUrl
+					});
+					return;
+				}
+			} catch {}
+			try {
+				await navigator.clipboard.writeText(unlimitedGoogleApprovalUrl);
+				showToast("লিংক কপি হয়েছে", `যে ফোনে ${AUTHORIZED_OWNER_EMAIL} লগইন আছে সেখানে এই লিংকটি খুলে Google দিয়ে অনুমোদন দিন।`);
+			} catch {
+				showToast("কপি করা যায়নি", "অনুগ্রহ করে ব্রাউজারে আবার চেষ্টা করুন।");
 			}
 		};
 		return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
@@ -61663,27 +61694,44 @@ var AdminPortal = ({ onExitAdmin }) => {
 						children: "অনুমোদন লিংক পাঠানো হয়েছে! জিমেইলের লিংকে ক্লিক করলেই অটোমেটিক লগইন হয়ে যাবে।"
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex flex-col gap-3",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							type: "button",
-							disabled: gmailApprovalSending,
-							onClick: handleSendGmailApprovalLink,
-							className: "w-full min-h-[46px] rounded-xl bg-red-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer",
-							children: gmailApprovalSending ? "জিমেইলে পাঠানো হচ্ছে..." : gmailApprovalSent ? "লিংক আবার পাঠান" : "জিমেইলে অনুমোদন লিংক পাঠান"
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex items-center justify-between pt-1 text-xs",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						className: "flex flex-col gap-2.5",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
-								onClick: onExitAdmin,
-								className: "font-semibold text-slate-600 hover:text-slate-900 cursor-pointer",
-								children: "← পাবলিক অ্যাপে ফিরুন"
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								disabled: gmailApprovalSending || gmailCooldown > 0,
+								onClick: handleSendGmailApprovalLink,
+								className: "w-full min-h-[46px] rounded-xl bg-red-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer",
+								children: gmailApprovalSending ? "জিমেইলে পাঠানো হচ্ছে..." : gmailCooldown > 0 ? `আবার পাঠাতে ${gmailCooldown} সেকেন্ড অপেক্ষা করুন` : gmailApprovalSent ? "লিংক আবার পাঠান" : "জিমেইলে অনুমোদন লিংক পাঠান"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
-								onClick: logout,
-								className: "font-semibold text-red-700 hover:underline cursor-pointer",
-								children: "লগআউট করুন"
-							})]
-						})]
+								onClick: handleShareGoogleApprovalLink,
+								className: "w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 hover:bg-slate-50 cursor-pointer",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Share2, { className: "h-4 w-4 text-red-700 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "লিমিট ছাড়া Google অনুমোদন লিংক শেয়ার / কপি করুন" })]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+								className: "text-[11px] text-slate-500 leading-relaxed",
+								children: [
+									"ইমেইল লিমিট শেষ হলে এই লিংকটি যে ফোনে ",
+									AUTHORIZED_OWNER_EMAIL,
+									" লগইন আছে সেখানে খুলে যতবার খুশি অনুমোদন দিতে পারবেন।"
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center justify-between pt-1 text-xs",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: onExitAdmin,
+									className: "font-semibold text-slate-600 hover:text-slate-900 cursor-pointer",
+									children: "← পাবলিক অ্যাপে ফিরুন"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: logout,
+									className: "font-semibold text-red-700 hover:underline cursor-pointer",
+									children: "লগআউট করুন"
+								})]
+							})
+						]
 					})
 				]
 			})
