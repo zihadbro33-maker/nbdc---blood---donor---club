@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import { Copy, Download, QrCode, Share2 } from 'lucide-react';
+import { Copy, Download, QrCode, Share2, X } from 'lucide-react';
 import { useNBDC } from '../context/NBDCContext';
 import { NBDC_LOGO_PATH } from '../utils/nbdcHelpers';
+import { saveCanvasAsPng } from '../utils/saveImage';
 
 const STORAGE_KEY = 'nbdc_public_app_url';
 const FALLBACK_PUBLIC_URL =
@@ -36,6 +37,7 @@ export const AppQrCard: React.FC<{ editable?: boolean }> = ({ editable = false }
   const { showToast } = useNBDC();
   const [appUrl, setAppUrl] = useState<string>(getDefaultAppUrl);
   const [qrDataUrl, setQrDataUrl] = useState('');
+  const [posterPreviewUrl, setPosterPreviewUrl] = useState('');
 
   const cleanUrl = /^https?:\/\//i.test(appUrl.trim())
     ? appUrl.trim()
@@ -205,10 +207,17 @@ export const AppQrCard: React.FC<{ editable?: boolean }> = ({ editable = false }
     ctx.font = '16px monospace';
     ctx.fillText(cleanUrl.slice(0, 58), 450, 1044);
 
-    const link = document.createElement('a');
-    link.download = 'NBDC_App_QR_Code.png';
-    link.href = canvas.toDataURL('image/png');
-    link.click();
+    const result = await saveCanvasAsPng(canvas, 'NBDC_App_QR_Code.png');
+    if (result.ok) {
+      if (result.method === 'preview') {
+        setPosterPreviewUrl(result.dataUrl);
+        showToast('QR পোস্টার তৈরি হয়েছে', 'ছবির ওপর চেপে ধরে গ্যালারিতে সেভ করুন।');
+      } else if (result.method === 'download') {
+        showToast('ডাউনলোড শুরু হয়েছে', 'QR পোস্টার PNG হিসেবে সেভ হচ্ছে।');
+      }
+    } else {
+      showToast('ত্রুটি', result.error || 'QR পোস্টার ডাউনলোড করা যায়নি।');
+    }
   };
 
   return (
@@ -301,6 +310,33 @@ export const AppQrCard: React.FC<{ editable?: boolean }> = ({ editable = false }
           </div>
         </div>
       </div>
+
+      {posterPreviewUrl && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl bg-white p-4 sm:p-5 space-y-3 shadow-2xl">
+            <div className="flex items-center justify-between gap-2">
+              <h4 className="text-sm font-bold text-slate-900">
+                অ্যাপ QR পোস্টার (সেভ করতে চেপে ধরুন)
+              </h4>
+              <button
+                type="button"
+                onClick={() => setPosterPreviewUrl('')}
+                className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 cursor-pointer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <img
+              src={posterPreviewUrl}
+              alt="NBDC App QR Poster"
+              className="w-full rounded-xl border border-slate-200"
+            />
+            <p className="text-xs text-slate-600 text-center">
+              ছবির ওপর আঙুল চেপে ধরে (Long Press) <strong>Save / Download image</strong> করুন।
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

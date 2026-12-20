@@ -11,6 +11,7 @@ import {
   QrCode,
   ShieldAlert,
   UserCheck,
+  X,
 } from 'lucide-react';
 import { useNBDC } from '../context/NBDCContext';
 import {
@@ -25,6 +26,7 @@ import {
   getThreeMonthEligibility,
   NBDC_LOGO_PATH,
 } from '../utils/nbdcHelpers';
+import { saveCanvasAsPng } from '../utils/saveImage';
 import { AuthPage } from './AuthPage';
 
 export const DonorProfilePage: React.FC = () => {
@@ -40,6 +42,8 @@ export const DonorProfilePage: React.FC = () => {
   const [editName, setEditName] = useState('');
   const [editAddress, setEditAddress] = useState('');
   const [savingProfile, setSavingProfile] = useState(false);
+  const [downloadingCard, setDownloadingCard] = useState(false);
+  const [cardPreviewUrl, setCardPreviewUrl] = useState('');
 
   useEffect(() => {
     if (!donorProfile) return;
@@ -107,7 +111,9 @@ export const DonorProfilePage: React.FC = () => {
 
   const handleDownloadIdCardPng = async () => {
     if (donorProfile.status !== 'APPROVED') return;
-    const canvas = document.createElement('canvas');
+    setDownloadingCard(true);
+    try {
+      const canvas = document.createElement('canvas');
     canvas.width = 1000;
     canvas.height = 600;
     const ctx = canvas.getContext('2d');
@@ -376,10 +382,27 @@ export const DonorProfilePage: React.FC = () => {
     ctx.lineWidth = 4;
     ctx.stroke();
 
-    const link = document.createElement('a');
-    link.download = `${donorProfile.donorCode}_ID_Card.png`;
-    link.href = canvas.toDataURL('image/png');
-    link.click();
+      const result = await saveCanvasAsPng(canvas, `${donorProfile.donorCode}_ID_Card.png`);
+      if (result.ok) {
+        if (result.method === 'preview') {
+          setCardPreviewUrl(result.dataUrl);
+          showToast('কার্ড তৈরি হয়েছে', 'ছবির ওপর চেপে ধরে (Long Press) গ্যালারিতে সেভ করুন।');
+        } else if (result.method === 'download') {
+          showToast('ডাউনলোড শুরু হয়েছে', 'ডিজিটাল আইডি কার্ড PNG হিসেবে সেভ হচ্ছে।');
+        } else if (result.method === 'share') {
+          showToast('সম্পন্ন', 'কার্ডটি সেভ বা শেয়ার করার জন্য প্রস্তুত।');
+        }
+      } else {
+        showToast('ত্রুটি', result.error || 'আইডি কার্ড ডাউনলোড করা যায়নি।');
+      }
+    } catch (err) {
+      showToast(
+        'ত্রুটি',
+        err instanceof Error ? err.message : 'আইডি কার্ড তৈরি করা যায়নি।'
+      );
+    } finally {
+      setDownloadingCard(false);
+    }
   };
 
   const statusMeta = {
@@ -554,11 +577,12 @@ export const DonorProfilePage: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2 no-print">
               <button
                 type="button"
+                disabled={downloadingCard}
                 onClick={handleDownloadIdCardPng}
-                className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-red-700 px-4 py-2 text-xs font-semibold text-white hover:bg-red-800 cursor-pointer"
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-red-700 px-4 py-2 text-xs font-semibold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer"
               >
                 <Download className="h-4 w-4" />
-                <span>ছবি (PNG) ডাউনলোড</span>
+                <span>{downloadingCard ? 'তৈরি হচ্ছে...' : 'ছবি (PNG) ডাউনলোড'}</span>
               </button>
               <button
                 type="button"
@@ -809,6 +833,33 @@ export const DonorProfilePage: React.FC = () => {
           </div>
         )}
       </section>
+
+      {cardPreviewUrl && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-2xl rounded-2xl bg-white p-4 sm:p-5 space-y-3 shadow-2xl">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm sm:text-base font-bold text-slate-900">
+                ডিজিটাল আইডি কার্ড (সেভ করতে ছবির ওপর চেপে ধরুন)
+              </h3>
+              <button
+                type="button"
+                onClick={() => setCardPreviewUrl('')}
+                className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 cursor-pointer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <img
+              src={cardPreviewUrl}
+              alt="NBDC Digital Donor ID Card"
+              className="w-full rounded-xl border border-slate-200"
+            />
+            <p className="text-xs text-slate-600 text-center">
+              মোবাইলে ছবির ওপর আঙুল চেপে ধরে (Long Press) <strong>Save / Download image</strong> নির্বাচন করুন।
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

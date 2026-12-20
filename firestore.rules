@@ -106,7 +106,7 @@ service cloud.firestore {
           (isSignedIn()
             && request.auth.uid == donorId
             && incoming().uid == request.auth.uid
-            && incoming().status == 'PENDING'
+            && incoming().status in ['APPROVED', 'PENDING']
             && incoming().registeredBy == 'SELF'
             && incoming().consentAccepted == true)
           || hasPermission('donors')
@@ -148,7 +148,20 @@ service cloud.firestore {
     match /donor_id_cards/{donorCode} {
       allow get: if isValidId(donorCode);
       allow list: if false;
-      allow create, update: if isValidId(donorCode)
+      allow create: if isValidId(donorCode)
+        && incoming().keys().hasAll(['donorCode', 'donorId', 'fullName', 'bloodGroup', 'status', 'totalDonations'])
+        && incoming().keys().hasOnly(['donorCode', 'donorId', 'fullName', 'bloodGroup', 'status', 'totalDonations', 'updatedAt'])
+        && incoming().donorCode == donorCode
+        && incoming().bloodGroup in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
+        && incoming().fullName is string && incoming().fullName.size() >= 2 && incoming().fullName.size() <= 120
+        && incoming().totalDonations is number && incoming().totalDonations >= 0 && incoming().totalDonations <= 200
+        && (
+          hasPermission('donors')
+          || (isSignedIn()
+            && incoming().donorId == request.auth.uid
+            && incoming().status == 'APPROVED')
+        );
+      allow update: if isValidId(donorCode)
         && hasPermission('donors')
         && incoming().keys().hasAll(['donorCode', 'donorId', 'fullName', 'bloodGroup', 'status', 'totalDonations']);
       allow delete: if isOwnerAdmin();

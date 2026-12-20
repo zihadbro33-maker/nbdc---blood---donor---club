@@ -23594,7 +23594,7 @@ var ForceUpdateModal = ({ config, onDismissOptional, onOpenAdmin }) => {
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 						className: "mt-1.5 inline-flex items-center gap-2 rounded-full bg-red-50 px-3 py-1 text-xs font-bold text-red-800 border border-red-200",
 						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["বর্তমান: v", "1.2"] }),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["বর্তমান: v", "1.3"] }),
 							/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "→" }),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["নতুন: v", config.latestVersionName] })
 						]
@@ -58185,7 +58185,8 @@ async function createDonorProfile(params) {
 		address: params.address.trim(),
 		previousDonationsCount: params.previousDonationsCount,
 		lastDonationDate: params.lastDonationDate || "",
-		status: "PENDING",
+		status: "APPROVED",
+		approvedAt: now,
 		consentAccepted: params.consentAccepted,
 		consentText: params.consentText,
 		registeredBy: "SELF",
@@ -58198,6 +58199,15 @@ async function createDonorProfile(params) {
 			donorId: params.uid,
 			uid: params.uid,
 			createdAt: now
+		});
+		await setDoc(Ye(db, "donor_id_cards", donorCode), {
+			donorCode,
+			donorId: params.uid,
+			fullName: donorPayload.fullName,
+			bloodGroup: donorPayload.bloodGroup,
+			status: "APPROVED",
+			totalDonations: donorPayload.previousDonationsCount,
+			updatedAt: now
 		});
 		return {
 			id: params.uid,
@@ -59014,10 +59024,10 @@ function subscribeAppUpdateConfig(onData) {
 			return;
 		}
 		const data = snap.data();
-		const latestVersionCode = Number(data.latestVersionCode ?? 3);
+		const latestVersionCode = Number(data.latestVersionCode ?? 4);
 		onData({
-			latestVersionCode: Number.isFinite(latestVersionCode) ? latestVersionCode : 3,
-			latestVersionName: String(data.latestVersionName || "1.2"),
+			latestVersionCode: Number.isFinite(latestVersionCode) ? latestVersionCode : 4,
+			latestVersionName: String(data.latestVersionName || "1.3"),
 			apkUrl: safeExternalHttpUrl(data.apkUrl || "https://github.com/zihadbro33-maker/nbdc---blood---donor---club/releases/download/nbdc-latest/NBDC-Blood-Donor-Club.apk"),
 			forceUpdate: Boolean(data.forceUpdate),
 			title: String(data.title || "অ্যাপ আপডেট করুন"),
@@ -59032,8 +59042,8 @@ function subscribeAppUpdateConfig(onData) {
 async function saveAppUpdateConfig(config, logMeta) {
 	const now = (/* @__PURE__ */ new Date()).toISOString();
 	const payload = {
-		latestVersionCode: Math.max(1, Math.round(Number(config.latestVersionCode) || 3)),
-		latestVersionName: (config.latestVersionName || "1.2").trim(),
+		latestVersionCode: Math.max(1, Math.round(Number(config.latestVersionCode) || 4)),
+		latestVersionName: (config.latestVersionName || "1.3").trim(),
 		apkUrl: safeExternalHttpUrl(config.apkUrl),
 		forceUpdate: Boolean(config.forceUpdate),
 		title: (config.title || "অ্যাপ আপডেট করুন").trim(),
@@ -61664,7 +61674,7 @@ var require_svg_tag = /* @__PURE__ */ __commonJSMin(((exports) => {
 		return svgTag;
 	};
 }));
-// src/components/AppQrCard.tsx
+// src/utils/saveImage.ts
 var import_browser = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((exports) => {
 	var canPromise = require_can_promise();
 	var QRCode = require_qrcode();
@@ -61724,6 +61734,76 @@ var import_browser = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((ex
 		return SvgRenderer.render(data, opts);
 	});
 })))(), 1);
+function isCapacitorNative() {
+	if (typeof window === "undefined") return false;
+	return Boolean(window.Capacitor?.isNativePlatform?.());
+}
+function isMobileDevice() {
+	if (typeof navigator === "undefined") return false;
+	return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+}
+function canvasToPngBlob(canvas) {
+	return new Promise((resolve) => {
+		try {
+			canvas.toBlob((blob) => resolve(blob), "image/png", 1);
+		} catch {
+			resolve(null);
+		}
+	});
+}
+/**
+* Reliably saves/exports a canvas PNG across Desktop browsers, Mobile browsers,
+* and Capacitor Android WebView (where `<a download>` on data URLs silently fails).
+*/
+async function saveCanvasAsPng(canvas, filename) {
+	try {
+		const dataUrl = canvas.toDataURL("image/png");
+		const blob = await canvasToPngBlob(canvas);
+		if (blob && (isCapacitorNative() || isMobileDevice()) && typeof File !== "undefined") {
+			const file = new File([blob], filename, { type: "image/png" });
+			const nav = navigator;
+			if (nav.share && (!nav.canShare || nav.canShare({ files: [file] }))) try {
+				await nav.share({
+					files: [file],
+					title: filename
+				});
+				return {
+					ok: true,
+					method: "share"
+				};
+			} catch (err) {
+				if ((err?.name || "") === "AbortError") return {
+					ok: true,
+					method: "cancelled"
+				};
+			}
+		}
+		if (isCapacitorNative()) return {
+			ok: true,
+			method: "preview",
+			dataUrl
+		};
+		const objectUrl = blob ? URL.createObjectURL(blob) : dataUrl;
+		const link = document.createElement("a");
+		link.href = objectUrl;
+		link.download = filename;
+		link.rel = "noopener";
+		document.body.appendChild(link);
+		link.click();
+		document.body.removeChild(link);
+		if (blob) window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
+		return {
+			ok: true,
+			method: "download"
+		};
+	} catch (err) {
+		return {
+			ok: false,
+			error: err instanceof Error ? err.message : "ছবি তৈরি করা যায়নি।"
+		};
+	}
+}
+// src/components/AppQrCard.tsx
 var STORAGE_KEY = "nbdc_public_app_url";
 var FALLBACK_PUBLIC_URL = "https://ais-pre-4kvjo7vn7igxyojpeo2wdp-695481229896.asia-northeast1.run.app";
 function getDefaultAppUrl() {
@@ -61742,6 +61822,7 @@ var AppQrCard = ({ editable = false }) => {
 	const { showToast } = useNBDC();
 	const [appUrl, setAppUrl] = import_react.useState(getDefaultAppUrl);
 	const [qrDataUrl, setQrDataUrl] = import_react.useState("");
+	const [posterPreviewUrl, setPosterPreviewUrl] = import_react.useState("");
 	const cleanUrl = /^https?:\/\//i.test(appUrl.trim()) ? appUrl.trim() : FALLBACK_PUBLIC_URL;
 	import_react.useEffect(() => {
 		import_browser.toDataURL(cleanUrl, {
@@ -61874,10 +61955,13 @@ var AppQrCard = ({ editable = false }) => {
 		ctx.fillStyle = "#64748b";
 		ctx.font = "16px monospace";
 		ctx.fillText(cleanUrl.slice(0, 58), 450, 1044);
-		const link = document.createElement("a");
-		link.download = "NBDC_App_QR_Code.png";
-		link.href = canvas.toDataURL("image/png");
-		link.click();
+		const result = await saveCanvasAsPng(canvas, "NBDC_App_QR_Code.png");
+		if (result.ok) {
+			if (result.method === "preview") {
+				setPosterPreviewUrl(result.dataUrl);
+				showToast("QR পোস্টার তৈরি হয়েছে", "ছবির ওপর চেপে ধরে গ্যালারিতে সেভ করুন।");
+			} else if (result.method === "download") showToast("ডাউনলোড শুরু হয়েছে", "QR পোস্টার PNG হিসেবে সেভ হচ্ছে।");
+		} else showToast("ত্রুটি", result.error || "QR পোস্টার ডাউনলোড করা যায়নি।");
 	};
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		className: "rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-5",
@@ -61964,6 +62048,39 @@ var AppQrCard = ({ editable = false }) => {
 						]
 					})]
 				})]
+			}),
+			posterPreviewUrl && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs",
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "w-full max-w-md rounded-2xl bg-white p-4 sm:p-5 space-y-3 shadow-2xl",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center justify-between gap-2",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h4", {
+								className: "text-sm font-bold text-slate-900",
+								children: "অ্যাপ QR পোস্টার (সেভ করতে চেপে ধরুন)"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => setPosterPreviewUrl(""),
+								className: "rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 cursor-pointer",
+								children: /* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "h-5 w-5" })
+							})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("img", {
+							src: posterPreviewUrl,
+							alt: "NBDC App QR Poster",
+							className: "w-full rounded-xl border border-slate-200"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+							className: "text-xs text-slate-600 text-center",
+							children: [
+								"ছবির ওপর আঙুল চেপে ধরে (Long Press) ",
+								/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "Save / Download image" }),
+								" করুন।"
+							]
+						})
+					]
+				})
 			})
 		]
 	});
@@ -63667,7 +63784,7 @@ var AdminPortal = ({ onExitAdmin }) => {
 	const [deviceNameDraft, setDeviceNameDraft] = import_react.useState("");
 	const [savingDeviceId, setSavingDeviceId] = import_react.useState(null);
 	const [dataLoading, setDataLoading] = import_react.useState(false);
-	const [updVersionCode, setUpdVersionCode] = import_react.useState(String(4));
+	const [updVersionCode, setUpdVersionCode] = import_react.useState(String(5));
 	const [updVersionName, setUpdVersionName] = import_react.useState("1.2");
 	const [updApkUrl, setUpdApkUrl] = import_react.useState(DEFAULT_APK_DOWNLOAD_URL);
 	const [updForce, setUpdForce] = import_react.useState(true);
@@ -64313,7 +64430,7 @@ var AdminPortal = ({ onExitAdmin }) => {
 								" · ",
 								adminUser.role,
 								" · v",
-								"1.2"
+								"1.3"
 							]
 						})] })]
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -65464,8 +65581,8 @@ var AdminPortal = ({ onExitAdmin }) => {
 										]
 									})] })]
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: `rounded-full px-3 py-1 text-xs font-bold border ${appUpdateConfig && appUpdateConfig.latestVersionCode > 3 ? "border-red-200 bg-red-50 text-red-700" : "border-emerald-200 bg-emerald-50 text-emerald-700"}`,
-									children: appUpdateConfig && appUpdateConfig.latestVersionCode > 3 ? `আপডেট চালু (v${appUpdateConfig.latestVersionName})` : `বর্তমান v1.2 (Code 3)`
+									className: `rounded-full px-3 py-1 text-xs font-bold border ${appUpdateConfig && appUpdateConfig.latestVersionCode > 4 ? "border-red-200 bg-red-50 text-red-700" : "border-emerald-200 bg-emerald-50 text-emerald-700"}`,
+									children: appUpdateConfig && appUpdateConfig.latestVersionCode > 4 ? `আপডেট চালু (v${appUpdateConfig.latestVersionName})` : `বর্তমান v1.3 (Code 4)`
 								})]
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
 								onSubmit: async (e) => {
@@ -65488,7 +65605,7 @@ var AdminPortal = ({ onExitAdmin }) => {
 											adminId: adminUser.uid,
 											adminName: adminUser.displayName
 										});
-										showToast("সংরক্ষিত হয়েছে", parsedCode > 3 ? `সকল ইউজারের জন্য v${updVersionName} আপডেট নোটিশ চালু হয়েছে।` : "আপডেট নোটিশ বন্ধ রাখা হয়েছে।");
+										showToast("সংরক্ষিত হয়েছে", parsedCode > 4 ? `সকল ইউজারের জন্য v${updVersionName} আপডেট নোটিশ চালু হয়েছে।` : "আপডেট নোটিশ বন্ধ রাখা হয়েছে।");
 									} catch (err) {
 										showToast("ত্রুটি", err instanceof Error ? err.message : "আপডেট তথ্য সেভ করা যায়নি।");
 									} finally {
@@ -65506,7 +65623,7 @@ var AdminPortal = ({ onExitAdmin }) => {
 													className: "block text-xs font-semibold text-slate-700",
 													children: [
 														"নতুন ভার্সন কোড (বর্তমান: ",
-														3,
+														4,
 														")"
 													]
 												}),
@@ -65522,7 +65639,7 @@ var AdminPortal = ({ onExitAdmin }) => {
 													className: "text-[11px] text-slate-500",
 													children: [
 														"বর্তমানের (",
-														3,
+														4,
 														") চেয়ে বড় সংখ্যা দিলেই ইউজারদের স্ক্রিন লক হয়ে আপডেট চাইবে।"
 													]
 												})
@@ -65608,15 +65725,15 @@ var AdminPortal = ({ onExitAdmin }) => {
 											disabled: updSaving,
 											className: "inline-flex items-center gap-2 rounded-xl bg-red-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer",
 											children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleArrowUp, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: updSaving ? "সেভ হচ্ছে..." : "আপডেট প্রকাশ করুন" })]
-										}), appUpdateConfig && appUpdateConfig.latestVersionCode > 3 && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										}), appUpdateConfig && appUpdateConfig.latestVersionCode > 4 && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 											type: "button",
 											disabled: updSaving,
 											onClick: async () => {
 												setUpdSaving(true);
 												try {
 													await saveAppUpdateConfig({
-														latestVersionCode: 3,
-														latestVersionName: "1.2",
+														latestVersionCode: 4,
+														latestVersionName: "1.3",
 														apkUrl: updApkUrl.trim() || "https://github.com/zihadbro33-maker/nbdc---blood---donor---club/releases/download/nbdc-latest/NBDC-Blood-Donor-Club.apk",
 														forceUpdate: false,
 														title: "অ্যাপ আপডেট করুন",
@@ -66125,7 +66242,7 @@ var AuthPage = () => {
 				consentText: MANDATORY_CONSENT_TEXT
 			});
 			await signOut(auth);
-			setSuccessMsg("অভিনন্দন! আপনার রক্তদাতা নিবন্ধন সফলভাবে সম্পন্ন হয়েছে এবং অনুমোদনের (PENDING) জন্য পাঠানো হয়েছে। এখন আপনার নিবন্ধিত মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে লগইন করুন।");
+			setSuccessMsg("অভিনন্দন! আপনার রক্তদাতা নিবন্ধন সফল ও স্বয়ংক্রিয়ভাবে অনুমোদিত হয়েছে। এখন আপনার মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে লগইন করেই ডিজিটাল আইডি কার্ড ডাউনলোড করতে পারবেন।");
 			setLoginMobile(normalized);
 			setFullName("");
 			setMobile("");
@@ -66675,6 +66792,8 @@ var DonorProfilePage = () => {
 	const [editName, setEditName] = import_react.useState("");
 	const [editAddress, setEditAddress] = import_react.useState("");
 	const [savingProfile, setSavingProfile] = import_react.useState(false);
+	const [downloadingCard, setDownloadingCard] = import_react.useState(false);
+	const [cardPreviewUrl, setCardPreviewUrl] = import_react.useState("");
 	import_react.useEffect(() => {
 		if (!donorProfile) return;
 		const verifyUrl = `${window.location.origin}/?verify=${encodeURIComponent(donorProfile.donorCode)}`;
@@ -66727,225 +66846,236 @@ var DonorProfilePage = () => {
 	};
 	const handleDownloadIdCardPng = async () => {
 		if (donorProfile.status !== "APPROVED") return;
-		const canvas = document.createElement("canvas");
-		canvas.width = 1e3;
-		canvas.height = 600;
-		const ctx = canvas.getContext("2d");
-		if (!ctx) return;
-		const roundRect = (x, y, w, h, r) => {
-			ctx.beginPath();
-			ctx.moveTo(x + r, y);
-			ctx.lineTo(x + w - r, y);
-			ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-			ctx.lineTo(x + w, y + h - r);
-			ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-			ctx.lineTo(x + r, y + h);
-			ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-			ctx.lineTo(x, y + r);
-			ctx.quadraticCurveTo(x, y, x + r, y);
-			ctx.closePath();
-		};
-		ctx.save();
-		roundRect(8, 8, 984, 584, 34);
-		ctx.fillStyle = "#fffdfd";
-		ctx.fill();
-		ctx.clip();
-		const bodyGrad = ctx.createLinearGradient(0, 140, 1e3, 600);
-		bodyGrad.addColorStop(0, "#ffffff");
-		bodyGrad.addColorStop(1, "#fff5f5");
-		ctx.fillStyle = bodyGrad;
-		ctx.fillRect(0, 140, 1e3, 420);
-		ctx.save();
-		ctx.translate(545, 360);
-		ctx.scale(2.1, 2.1);
-		ctx.beginPath();
-		ctx.moveTo(0, -60);
-		ctx.bezierCurveTo(45, -5, 52, 26, 0, 60);
-		ctx.bezierCurveTo(-52, 26, -45, -5, 0, -60);
-		ctx.closePath();
-		ctx.fillStyle = "rgba(185, 28, 28, 0.045)";
-		ctx.fill();
-		ctx.restore();
-		const hdrGrad = ctx.createLinearGradient(0, 0, 1e3, 150);
-		hdrGrad.addColorStop(0, "#7f1d1d");
-		hdrGrad.addColorStop(.55, "#b91c1c");
-		hdrGrad.addColorStop(1, "#dc2626");
-		ctx.fillStyle = hdrGrad;
-		ctx.fillRect(0, 0, 1e3, 146);
-		ctx.save();
-		ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
-		ctx.beginPath();
-		ctx.moveTo(690, 0);
-		ctx.lineTo(840, 0);
-		ctx.lineTo(750, 146);
-		ctx.lineTo(600, 146);
-		ctx.closePath();
-		ctx.fill();
-		ctx.beginPath();
-		ctx.moveTo(860, 0);
-		ctx.lineTo(940, 0);
-		ctx.lineTo(850, 146);
-		ctx.lineTo(770, 146);
-		ctx.closePath();
-		ctx.fill();
-		ctx.restore();
-		const goldGrad = ctx.createLinearGradient(0, 146, 1e3, 146);
-		goldGrad.addColorStop(0, "#d97706");
-		goldGrad.addColorStop(.5, "#fbbf24");
-		goldGrad.addColorStop(1, "#d97706");
-		ctx.fillStyle = goldGrad;
-		ctx.fillRect(0, 146, 1e3, 7);
-		const loadImg = (src) => new Promise((resolve, reject) => {
-			const img = new Image();
-			img.crossOrigin = "anonymous";
-			img.onload = () => resolve(img);
-			img.onerror = reject;
-			img.src = src;
-		});
-		ctx.beginPath();
-		ctx.arc(84, 73, 49, 0, Math.PI * 2);
-		ctx.fillStyle = "#fbbf24";
-		ctx.fill();
-		ctx.beginPath();
-		ctx.arc(84, 73, 45, 0, Math.PI * 2);
-		ctx.fillStyle = "#ffffff";
-		ctx.fill();
+		setDownloadingCard(true);
 		try {
-			const logoImg = await loadImg(NBDC_LOGO_PATH);
+			const canvas = document.createElement("canvas");
+			canvas.width = 1e3;
+			canvas.height = 600;
+			const ctx = canvas.getContext("2d");
+			if (!ctx) return;
+			const roundRect = (x, y, w, h, r) => {
+				ctx.beginPath();
+				ctx.moveTo(x + r, y);
+				ctx.lineTo(x + w - r, y);
+				ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+				ctx.lineTo(x + w, y + h - r);
+				ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+				ctx.lineTo(x + r, y + h);
+				ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+				ctx.lineTo(x, y + r);
+				ctx.quadraticCurveTo(x, y, x + r, y);
+				ctx.closePath();
+			};
 			ctx.save();
-			ctx.beginPath();
-			ctx.arc(84, 73, 41, 0, Math.PI * 2);
-			ctx.closePath();
+			roundRect(8, 8, 984, 584, 34);
+			ctx.fillStyle = "#fffdfd";
+			ctx.fill();
 			ctx.clip();
-			ctx.drawImage(logoImg, 43, 32, 82, 82);
-			ctx.restore();
-		} catch {}
-		ctx.fillStyle = "#ffffff";
-		ctx.font = "bold 29px sans-serif";
-		ctx.fillText("NESARABAD BLOOD DONOR CLUB", 152, 66);
-		ctx.fillStyle = "#fef3c7";
-		ctx.font = "bold 17px sans-serif";
-		ctx.fillText("OFFICIAL VERIFIED DONOR IDENTITY CARD", 152, 96);
-		ctx.fillStyle = "#fecaca";
-		ctx.font = "15px sans-serif";
-		ctx.fillText("নেছারাবাদ ব্লাড ডোনার ক্লাব (NBDC)", 152, 122);
-		roundRect(822, 48, 134, 48, 24);
-		ctx.fillStyle = "rgba(255,255,255,0.16)";
-		ctx.fill();
-		ctx.lineWidth = 1.5;
-		ctx.strokeStyle = "rgba(254,243,199,0.7)";
-		ctx.stroke();
-		ctx.fillStyle = "#fef3c7";
-		ctx.font = "bold 17px sans-serif";
-		ctx.textAlign = "center";
-		ctx.fillText("EST. 2017", 889, 78);
-		ctx.textAlign = "left";
-		roundRect(46, 182, 232, 34, 17);
-		ctx.fillStyle = "#ecfdf5";
-		ctx.fill();
-		ctx.lineWidth = 1.5;
-		ctx.strokeStyle = "#6ee7b7";
-		ctx.stroke();
-		ctx.fillStyle = "#047857";
-		ctx.font = "bold 15px sans-serif";
-		ctx.fillText("✓  VERIFIED DONOR", 66, 204);
-		roundRect(46, 424, 166, 86, 20);
-		const bgGrad = ctx.createLinearGradient(46, 424, 212, 510);
-		bgGrad.addColorStop(0, "#991b1b");
-		bgGrad.addColorStop(1, "#dc2626");
-		ctx.fillStyle = bgGrad;
-		ctx.fill();
-		ctx.fillStyle = "#fecaca";
-		ctx.font = "bold 13px sans-serif";
-		ctx.textAlign = "center";
-		ctx.fillText("BLOOD GROUP", 129, 450);
-		ctx.fillStyle = "#ffffff";
-		ctx.font = "bold 42px sans-serif";
-		ctx.fillText(donorProfile.bloodGroup, 129, 495);
-		roundRect(228, 424, 180, 86, 20);
-		ctx.fillStyle = "#f8fafc";
-		ctx.fill();
-		ctx.lineWidth = 2;
-		ctx.strokeStyle = "#cbd5e1";
-		ctx.stroke();
-		ctx.fillStyle = "#64748b";
-		ctx.font = "bold 13px sans-serif";
-		ctx.fillText("TOTAL DONATIONS", 318, 450);
-		ctx.fillStyle = "#0f172a";
-		ctx.font = "bold 38px sans-serif";
-		ctx.fillText(`${donorProfile.previousDonationsCount}`, 318, 494);
-		ctx.textAlign = "left";
-		ctx.fillStyle = "#0f172a";
-		ctx.font = "bold 38px sans-serif";
-		ctx.fillText(donorProfile.fullName, 46, 266, 590);
-		ctx.fillStyle = "#e2e8f0";
-		ctx.fillRect(46, 282, 580, 2);
-		[
-			["DONOR ID", donorProfile.donorCode],
-			["MOBILE", donorProfile.mobile],
-			["ADDRESS", donorProfile.address.slice(0, 44)]
-		].forEach(([label, val], idx) => {
-			const y = 316 + idx * 34;
-			ctx.fillStyle = "#b91c1c";
-			ctx.font = "bold 14px sans-serif";
-			ctx.fillText(label, 46, y);
-			ctx.fillStyle = "#1e293b";
-			ctx.font = idx === 0 ? "bold 20px monospace" : "600 19px sans-serif";
-			ctx.fillText(val, 152, y, 475);
-		});
-		roundRect(682, 186, 264, 322, 24);
-		ctx.fillStyle = "#ffffff";
-		ctx.fill();
-		ctx.lineWidth = 2;
-		ctx.strokeStyle = "#fecaca";
-		ctx.stroke();
-		const bx = 702;
-		const by = 206;
-		const bl = 22;
-		ctx.strokeStyle = "#b91c1c";
-		ctx.lineWidth = 4;
-		const drawCorner = (x, y, dx, dy) => {
+			const bodyGrad = ctx.createLinearGradient(0, 140, 1e3, 600);
+			bodyGrad.addColorStop(0, "#ffffff");
+			bodyGrad.addColorStop(1, "#fff5f5");
+			ctx.fillStyle = bodyGrad;
+			ctx.fillRect(0, 140, 1e3, 420);
+			ctx.save();
+			ctx.translate(545, 360);
+			ctx.scale(2.1, 2.1);
 			ctx.beginPath();
-			ctx.moveTo(x, y + dy * bl);
-			ctx.lineTo(x, y);
-			ctx.lineTo(x + dx * bl, y);
+			ctx.moveTo(0, -60);
+			ctx.bezierCurveTo(45, -5, 52, 26, 0, 60);
+			ctx.bezierCurveTo(-52, 26, -45, -5, 0, -60);
+			ctx.closePath();
+			ctx.fillStyle = "rgba(185, 28, 28, 0.045)";
+			ctx.fill();
+			ctx.restore();
+			const hdrGrad = ctx.createLinearGradient(0, 0, 1e3, 150);
+			hdrGrad.addColorStop(0, "#7f1d1d");
+			hdrGrad.addColorStop(.55, "#b91c1c");
+			hdrGrad.addColorStop(1, "#dc2626");
+			ctx.fillStyle = hdrGrad;
+			ctx.fillRect(0, 0, 1e3, 146);
+			ctx.save();
+			ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+			ctx.beginPath();
+			ctx.moveTo(690, 0);
+			ctx.lineTo(840, 0);
+			ctx.lineTo(750, 146);
+			ctx.lineTo(600, 146);
+			ctx.closePath();
+			ctx.fill();
+			ctx.beginPath();
+			ctx.moveTo(860, 0);
+			ctx.lineTo(940, 0);
+			ctx.lineTo(850, 146);
+			ctx.lineTo(770, 146);
+			ctx.closePath();
+			ctx.fill();
+			ctx.restore();
+			const goldGrad = ctx.createLinearGradient(0, 146, 1e3, 146);
+			goldGrad.addColorStop(0, "#d97706");
+			goldGrad.addColorStop(.5, "#fbbf24");
+			goldGrad.addColorStop(1, "#d97706");
+			ctx.fillStyle = goldGrad;
+			ctx.fillRect(0, 146, 1e3, 7);
+			const loadImg = (src) => new Promise((resolve, reject) => {
+				const img = new Image();
+				img.crossOrigin = "anonymous";
+				img.onload = () => resolve(img);
+				img.onerror = reject;
+				img.src = src;
+			});
+			ctx.beginPath();
+			ctx.arc(84, 73, 49, 0, Math.PI * 2);
+			ctx.fillStyle = "#fbbf24";
+			ctx.fill();
+			ctx.beginPath();
+			ctx.arc(84, 73, 45, 0, Math.PI * 2);
+			ctx.fillStyle = "#ffffff";
+			ctx.fill();
+			try {
+				const logoImg = await loadImg(NBDC_LOGO_PATH);
+				ctx.save();
+				ctx.beginPath();
+				ctx.arc(84, 73, 41, 0, Math.PI * 2);
+				ctx.closePath();
+				ctx.clip();
+				ctx.drawImage(logoImg, 43, 32, 82, 82);
+				ctx.restore();
+			} catch {}
+			ctx.fillStyle = "#ffffff";
+			ctx.font = "bold 29px sans-serif";
+			ctx.fillText("NESARABAD BLOOD DONOR CLUB", 152, 66);
+			ctx.fillStyle = "#fef3c7";
+			ctx.font = "bold 17px sans-serif";
+			ctx.fillText("OFFICIAL VERIFIED DONOR IDENTITY CARD", 152, 96);
+			ctx.fillStyle = "#fecaca";
+			ctx.font = "15px sans-serif";
+			ctx.fillText("নেছারাবাদ ব্লাড ডোনার ক্লাব (NBDC)", 152, 122);
+			roundRect(822, 48, 134, 48, 24);
+			ctx.fillStyle = "rgba(255,255,255,0.16)";
+			ctx.fill();
+			ctx.lineWidth = 1.5;
+			ctx.strokeStyle = "rgba(254,243,199,0.7)";
 			ctx.stroke();
-		};
-		drawCorner(bx, by, 1, 1);
-		drawCorner(926, by, -1, 1);
-		drawCorner(bx, 430, 1, -1);
-		drawCorner(926, 430, -1, -1);
-		if (qrDataUrl) try {
-			const qrImg = await loadImg(qrDataUrl);
-			ctx.drawImage(qrImg, 712, 216, 204, 204);
-		} catch {}
-		ctx.textAlign = "center";
-		ctx.fillStyle = "#334155";
-		ctx.font = "bold 15px sans-serif";
-		ctx.fillText("SCAN TO VERIFY ID", 814, 462);
-		ctx.fillStyle = "#94a3b8";
-		ctx.font = "13px sans-serif";
-		ctx.fillText("আইডি যাচাইয়ে স্ক্যান করুন", 814, 486);
-		ctx.fillStyle = "#7f1d1d";
-		ctx.fillRect(0, 536, 1e3, 64);
-		ctx.fillStyle = "#fef3c7";
-		ctx.textAlign = "left";
-		ctx.font = "bold 18px sans-serif";
-		ctx.fillText("স্বেচ্ছায় করি রক্তদান, গাই মানবতার জয়গান", 46, 572);
-		ctx.textAlign = "right";
-		ctx.fillStyle = "#fecaca";
-		ctx.font = "600 14px monospace";
-		ctx.fillText("OFFICIAL DIGITAL PASS · NBDC", 954, 572);
-		ctx.textAlign = "left";
-		ctx.restore();
-		roundRect(8, 8, 984, 584, 34);
-		ctx.strokeStyle = "#dc2626";
-		ctx.lineWidth = 4;
-		ctx.stroke();
-		const link = document.createElement("a");
-		link.download = `${donorProfile.donorCode}_ID_Card.png`;
-		link.href = canvas.toDataURL("image/png");
-		link.click();
+			ctx.fillStyle = "#fef3c7";
+			ctx.font = "bold 17px sans-serif";
+			ctx.textAlign = "center";
+			ctx.fillText("EST. 2017", 889, 78);
+			ctx.textAlign = "left";
+			roundRect(46, 182, 232, 34, 17);
+			ctx.fillStyle = "#ecfdf5";
+			ctx.fill();
+			ctx.lineWidth = 1.5;
+			ctx.strokeStyle = "#6ee7b7";
+			ctx.stroke();
+			ctx.fillStyle = "#047857";
+			ctx.font = "bold 15px sans-serif";
+			ctx.fillText("✓  VERIFIED DONOR", 66, 204);
+			roundRect(46, 424, 166, 86, 20);
+			const bgGrad = ctx.createLinearGradient(46, 424, 212, 510);
+			bgGrad.addColorStop(0, "#991b1b");
+			bgGrad.addColorStop(1, "#dc2626");
+			ctx.fillStyle = bgGrad;
+			ctx.fill();
+			ctx.fillStyle = "#fecaca";
+			ctx.font = "bold 13px sans-serif";
+			ctx.textAlign = "center";
+			ctx.fillText("BLOOD GROUP", 129, 450);
+			ctx.fillStyle = "#ffffff";
+			ctx.font = "bold 42px sans-serif";
+			ctx.fillText(donorProfile.bloodGroup, 129, 495);
+			roundRect(228, 424, 180, 86, 20);
+			ctx.fillStyle = "#f8fafc";
+			ctx.fill();
+			ctx.lineWidth = 2;
+			ctx.strokeStyle = "#cbd5e1";
+			ctx.stroke();
+			ctx.fillStyle = "#64748b";
+			ctx.font = "bold 13px sans-serif";
+			ctx.fillText("TOTAL DONATIONS", 318, 450);
+			ctx.fillStyle = "#0f172a";
+			ctx.font = "bold 38px sans-serif";
+			ctx.fillText(`${donorProfile.previousDonationsCount}`, 318, 494);
+			ctx.textAlign = "left";
+			ctx.fillStyle = "#0f172a";
+			ctx.font = "bold 38px sans-serif";
+			ctx.fillText(donorProfile.fullName, 46, 266, 590);
+			ctx.fillStyle = "#e2e8f0";
+			ctx.fillRect(46, 282, 580, 2);
+			[
+				["DONOR ID", donorProfile.donorCode],
+				["MOBILE", donorProfile.mobile],
+				["ADDRESS", donorProfile.address.slice(0, 44)]
+			].forEach(([label, val], idx) => {
+				const y = 316 + idx * 34;
+				ctx.fillStyle = "#b91c1c";
+				ctx.font = "bold 14px sans-serif";
+				ctx.fillText(label, 46, y);
+				ctx.fillStyle = "#1e293b";
+				ctx.font = idx === 0 ? "bold 20px monospace" : "600 19px sans-serif";
+				ctx.fillText(val, 152, y, 475);
+			});
+			roundRect(682, 186, 264, 322, 24);
+			ctx.fillStyle = "#ffffff";
+			ctx.fill();
+			ctx.lineWidth = 2;
+			ctx.strokeStyle = "#fecaca";
+			ctx.stroke();
+			const bx = 702;
+			const by = 206;
+			const bl = 22;
+			ctx.strokeStyle = "#b91c1c";
+			ctx.lineWidth = 4;
+			const drawCorner = (x, y, dx, dy) => {
+				ctx.beginPath();
+				ctx.moveTo(x, y + dy * bl);
+				ctx.lineTo(x, y);
+				ctx.lineTo(x + dx * bl, y);
+				ctx.stroke();
+			};
+			drawCorner(bx, by, 1, 1);
+			drawCorner(926, by, -1, 1);
+			drawCorner(bx, 430, 1, -1);
+			drawCorner(926, 430, -1, -1);
+			if (qrDataUrl) try {
+				const qrImg = await loadImg(qrDataUrl);
+				ctx.drawImage(qrImg, 712, 216, 204, 204);
+			} catch {}
+			ctx.textAlign = "center";
+			ctx.fillStyle = "#334155";
+			ctx.font = "bold 15px sans-serif";
+			ctx.fillText("SCAN TO VERIFY ID", 814, 462);
+			ctx.fillStyle = "#94a3b8";
+			ctx.font = "13px sans-serif";
+			ctx.fillText("আইডি যাচাইয়ে স্ক্যান করুন", 814, 486);
+			ctx.fillStyle = "#7f1d1d";
+			ctx.fillRect(0, 536, 1e3, 64);
+			ctx.fillStyle = "#fef3c7";
+			ctx.textAlign = "left";
+			ctx.font = "bold 18px sans-serif";
+			ctx.fillText("স্বেচ্ছায় করি রক্তদান, গাই মানবতার জয়গান", 46, 572);
+			ctx.textAlign = "right";
+			ctx.fillStyle = "#fecaca";
+			ctx.font = "600 14px monospace";
+			ctx.fillText("OFFICIAL DIGITAL PASS · NBDC", 954, 572);
+			ctx.textAlign = "left";
+			ctx.restore();
+			roundRect(8, 8, 984, 584, 34);
+			ctx.strokeStyle = "#dc2626";
+			ctx.lineWidth = 4;
+			ctx.stroke();
+			const result = await saveCanvasAsPng(canvas, `${donorProfile.donorCode}_ID_Card.png`);
+			if (result.ok) {
+				if (result.method === "preview") {
+					setCardPreviewUrl(result.dataUrl);
+					showToast("কার্ড তৈরি হয়েছে", "ছবির ওপর চেপে ধরে (Long Press) গ্যালারিতে সেভ করুন।");
+				} else if (result.method === "download") showToast("ডাউনলোড শুরু হয়েছে", "ডিজিটাল আইডি কার্ড PNG হিসেবে সেভ হচ্ছে।");
+				else if (result.method === "share") showToast("সম্পন্ন", "কার্ডটি সেভ বা শেয়ার করার জন্য প্রস্তুত।");
+			} else showToast("ত্রুটি", result.error || "আইডি কার্ড ডাউনলোড করা যায়নি।");
+		} catch (err) {
+			showToast("ত্রুটি", err instanceof Error ? err.message : "আইডি কার্ড তৈরি করা যায়নি।");
+		} finally {
+			setDownloadingCard(false);
+		}
 	};
 	const statusMeta = {
 		PENDING: {
@@ -67133,9 +67263,10 @@ var DonorProfilePage = () => {
 						className: "flex flex-wrap items-center gap-2 no-print",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
+							disabled: downloadingCard,
 							onClick: handleDownloadIdCardPng,
-							className: "inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-red-700 px-4 py-2 text-xs font-semibold text-white hover:bg-red-800 cursor-pointer",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "ছবি (PNG) ডাউনলোড" })]
+							className: "inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-red-700 px-4 py-2 text-xs font-semibold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: downloadingCard ? "তৈরি হচ্ছে..." : "ছবি (PNG) ডাউনলোড" })]
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: () => window.print(),
@@ -67394,6 +67525,39 @@ var DonorProfilePage = () => {
 						})]
 					})
 				]
+			}),
+			cardPreviewUrl && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs",
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "w-full max-w-2xl rounded-2xl bg-white p-4 sm:p-5 space-y-3 shadow-2xl",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center justify-between gap-2",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+								className: "text-sm sm:text-base font-bold text-slate-900",
+								children: "ডিজিটাল আইডি কার্ড (সেভ করতে ছবির ওপর চেপে ধরুন)"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => setCardPreviewUrl(""),
+								className: "rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 cursor-pointer",
+								children: /* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "h-5 w-5" })
+							})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("img", {
+							src: cardPreviewUrl,
+							alt: "NBDC Digital Donor ID Card",
+							className: "w-full rounded-xl border border-slate-200"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+							className: "text-xs text-slate-600 text-center",
+							children: [
+								"মোবাইলে ছবির ওপর আঙুল চেপে ধরে (Long Press) ",
+								/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "Save / Download image" }),
+								" নির্বাচন করুন।"
+							]
+						})
+					]
+				})
 			})
 		]
 	});
@@ -68287,7 +68451,7 @@ var NBDCAppShell = () => {
 	const [verifyMsg, setVerifyMsg] = import_react.useState("");
 	const [gmailLinkState, setGmailLinkState] = import_react.useState(null);
 	const [dismissedUpdateCode, setDismissedUpdateCode] = import_react.useState(null);
-	const hasNewerAppVersion = Boolean(appUpdateConfig && appUpdateConfig.latestVersionCode > 3);
+	const hasNewerAppVersion = Boolean(appUpdateConfig && appUpdateConfig.latestVersionCode > 4);
 	const isUpdateModalVisible = Boolean(!adminMode && hasNewerAppVersion && appUpdateConfig && (appUpdateConfig.forceUpdate || dismissedUpdateCode !== appUpdateConfig.latestVersionCode));
 	const isForceUpdateBlocked = Boolean(isUpdateModalVisible && appUpdateConfig?.forceUpdate);
 	const forceUpdateRef = import_react.useRef(isForceUpdateBlocked);

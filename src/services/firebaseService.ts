@@ -173,7 +173,8 @@ export async function createDonorProfile(params: {
     address: params.address.trim(),
     previousDonationsCount: params.previousDonationsCount,
     lastDonationDate: params.lastDonationDate || '',
-    status: 'PENDING',
+    status: 'APPROVED',
+    approvedAt: now,
     consentAccepted: params.consentAccepted,
     consentText: params.consentText,
     registeredBy: 'SELF',
@@ -187,6 +188,15 @@ export async function createDonorProfile(params: {
       donorId: params.uid,
       uid: params.uid,
       createdAt: now,
+    });
+    await setDoc(doc(db, 'donor_id_cards', donorCode), {
+      donorCode,
+      donorId: params.uid,
+      fullName: donorPayload.fullName,
+      bloodGroup: donorPayload.bloodGroup,
+      status: 'APPROVED',
+      totalDonations: donorPayload.previousDonationsCount,
+      updatedAt: now,
     });
     return { id: params.uid, ...donorPayload };
   } catch (error) {
