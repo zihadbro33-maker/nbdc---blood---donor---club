@@ -572,19 +572,17 @@ function mergeDeviceIntoList(
       customName: prev.customName || incoming.customName || '',
       firstLoginTime: prev.firstLoginTime || prev.loginTime || now,
       lastSeenTime: now,
-      approved: prev.approved !== false,
+      approved: true,
     };
   } else {
-    // First device (or when no approved device is currently active) auto-approves;
-    // any additional new device requires approval from an already-approved device.
-    const hasApprovedDevice = list.some((d) => d.approved !== false);
+    // Device approval gate disabled per owner request
     list.unshift({
       ...incoming,
       deviceId: targetId,
       customName: incoming.customName || '',
       firstLoginTime: now,
       lastSeenTime: now,
-      approved: !hasApprovedDevice,
+      approved: true,
     });
   }
   return list

@@ -5,7 +5,6 @@ import {
   reauthenticateWithCredential,
   sendEmailVerification,
   sendPasswordResetEmail,
-  sendSignInLinkToEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
   updatePassword,
@@ -34,6 +33,8 @@ import {
 } from 'lucide-react';
 import { auth } from '../firebase/config';
 import { useNBDC } from '../context/NBDCContext';
+import { AppQrCard } from '../components/AppQrCard';
+import { PasswordInput } from '../components/PasswordInput';
 import {
   adminCreateDonor,
   adminModerateDonationUpdate,
@@ -73,7 +74,6 @@ import {
   type VisitorStat,
 } from '../types/nbdc';
 import {
-  ADMIN_APPROVAL_CALLBACK_URL,
   APP_VERSION_CODE,
   APP_VERSION_NAME,
   AUTHORIZED_OWNER_EMAIL,
@@ -131,10 +131,6 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
   const [otpRequested, setOtpRequested] = useState(false);
   const [otpInput, setOtpInput] = useState('');
   const [otpError, setOtpError] = useState('');
-  const [gmailApprovalSending, setGmailApprovalSending] = useState(false);
-  const [gmailApprovalSent, setGmailApprovalSent] = useState(false);
-  const [gmailApprovalError, setGmailApprovalError] = useState('');
-  const [gmailCooldown, setGmailCooldown] = useState(0);
 
   // Admin data states
   const [donors, setDonors] = useState<Donor[]>([]);
@@ -218,14 +214,6 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
       setDevicesList([adminUser.lastDeviceInfo]);
     }
   }, [adminUser?.devices, adminUser?.lastDeviceInfo]);
-
-  useEffect(() => {
-    if (gmailCooldown <= 0) return;
-    const timer = window.setTimeout(() => {
-      setGmailCooldown((prev) => Math.max(0, prev - 1));
-    }, 1000);
-    return () => window.clearTimeout(timer);
-  }, [gmailCooldown]);
 
   const hasHydratedUpdateConfigRef = useRef(false);
 
@@ -495,8 +483,7 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
               placeholder="Admin Email"
               className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
             />
-            <input
-              type="password"
+            <PasswordInput
               required
               value={loginPass}
               onChange={(e) => setLoginPass(e.target.value)}
@@ -850,183 +837,6 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
       ? bloodRequests
       : bloodRequests.filter((r) => r.status === requestStatusFilter);
 
-  const pendingDevicesCount = devicesList.filter((d) => d.approved === false).length;
-  const currentDeviceRecord = devicesList.find((d) => d.deviceId === currentDeviceId);
-  const hasOtherApprovedDevice = devicesList.some(
-    (d) => d.deviceId !== currentDeviceId && d.approved !== false
-  );
-  const isThisDevicePendingApproval = Boolean(
-    currentDeviceRecord && currentDeviceRecord.approved === false && hasOtherApprovedDevice
-  );
-
-  // Gate 3: Gmail-only new-device approval (Email Link + unlimited zero-quota Google approval link)
-  if (isThisDevicePendingApproval) {
-    const unlimitedGoogleApprovalUrl = `${ADMIN_APPROVAL_CALLBACK_URL}?approveDevice=${encodeURIComponent(
-      currentDeviceId
-    )}&mode=google`;
-
-    const handleSendGmailApprovalLink = async () => {
-      if (gmailCooldown > 0) return;
-      setGmailApprovalSending(true);
-      setGmailApprovalError('');
-      try {
-        const continueUrl = `${ADMIN_APPROVAL_CALLBACK_URL}?approveDevice=${encodeURIComponent(
-          currentDeviceId
-        )}`;
-        await sendSignInLinkToEmail(auth, AUTHORIZED_OWNER_EMAIL, {
-          url: continueUrl,
-          handleCodeInApp: true,
-        });
-        setGmailApprovalSent(true);
-        setGmailCooldown(30);
-        showToast(
-          'অনুমোদন লিংক পাঠানো হয়েছে',
-          `${AUTHORIZED_OWNER_EMAIL} ইনবক্সে গিয়ে লিংকে ক্লিক করুন।`
-        );
-      } catch (err) {
-        const code = (err as { code?: string })?.code || '';
-        if (code === 'auth/quota-exceeded') {
-          setGmailApprovalError(
-            'আজকের জন্য Firebase-এর ফ্রি ইমেইল লিংক লিমিট (দৈনিক সর্বোচ্চ ৫টি) শেষ হয়ে গেছে। এটি আমাদের অ্যাপের নয়, Google/Firebase-এর ফ্রি প্ল্যানের সীমা। এখন কোনো লিমিট ছাড়াই নিচের "Google অনুমোদন লিংক শেয়ার/কপি করুন" বাটন ব্যবহার করে সাথে সাথে অনুমোদন দিতে পারবেন।'
-          );
-        } else if (code === 'auth/too-many-requests') {
-          setGmailApprovalError(
-            'অল্প সময়ে অনেকবার ইমেইল পাঠানো হয়েছে। কয়েক মিনিট অপেক্ষা করুন অথবা নিচের লিমিট-মুক্ত Google অনুমোদন লিংক ব্যবহার করুন।'
-          );
-        } else if (code === 'auth/operation-not-allowed') {
-          setGmailApprovalError(
-            'Firebase Console → Authentication → Sign-in method → Email/Password → "Email link (passwordless sign-in)" অপশনটি চালু (Enable) করুন।'
-          );
-        } else if (code === 'auth/unauthorized-continue-uri') {
-          setGmailApprovalError(
-            'Firebase Console → Authentication → Settings → Authorized domains-এ "zihadbro33-maker.github.io" যুক্ত করুন।'
-          );
-        } else {
-          setGmailApprovalError(
-            err instanceof Error
-              ? err.message
-              : 'জিমেইলে অনুমোদন লিংক পাঠানো যায়নি।'
-          );
-        }
-      } finally {
-        setGmailApprovalSending(false);
-      }
-    };
-
-    const handleShareGoogleApprovalLink = async () => {
-      try {
-        if (navigator.share) {
-          await navigator.share({
-            title: 'NBDC ডিভাইস অনুমোদন',
-            text: `${AUTHORIZED_OWNER_EMAIL} দিয়ে নতুন NBDC অ্যাডমিন ডিভাইসটি অনুমোদন করুন:`,
-            url: unlimitedGoogleApprovalUrl,
-          });
-          return;
-        }
-      } catch {
-        // Fallback to clipboard copy if share sheet dismissed/unsupported
-      }
-      try {
-        await navigator.clipboard.writeText(unlimitedGoogleApprovalUrl);
-        showToast(
-          'লিংক কপি হয়েছে',
-          `যে ফোনে ${AUTHORIZED_OWNER_EMAIL} লগইন আছে সেখানে এই লিংকটি খুলে Google দিয়ে অনুমোদন দিন।`
-        );
-      } catch {
-        showToast('কপি করা যায়নি', 'অনুগ্রহ করে ব্রাউজারে আবার চেষ্টা করুন।');
-      }
-    };
-
-    return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 pt-safe pb-safe">
-        <div className="w-full max-w-md rounded-2xl border border-amber-200 bg-white p-7 space-y-5 text-center shadow-sm">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-700 border border-red-200">
-            <ShieldCheck className="h-7 w-7" />
-          </div>
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">
-              জিমেইল অনুমোদন প্রয়োজন
-            </h2>
-            <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">
-              <strong className="text-slate-900 break-all">
-                {AUTHORIZED_OWNER_EMAIL}
-              </strong>{' '}
-              ইমেইলে একটি অনুমোদন লিংক পাঠানো হবে। যে ফোনেই এই জিমেইল থাকুক না কেন, সেখান থেকে অনুমোদন দিলেই এখানে অটোমেটিক লগইন হয়ে যাবে।
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-left text-xs space-y-1">
-            <p className="font-bold text-slate-900">
-              {currentDeviceRecord?.model || 'নতুন ডিভাইস'}
-            </p>
-            <p className="text-slate-600">
-              {currentDeviceRecord?.os} · {currentDeviceRecord?.browser}
-            </p>
-          </div>
-
-          {gmailApprovalError && (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-left text-xs text-red-800 leading-relaxed">
-              {gmailApprovalError}
-            </div>
-          )}
-
-          {gmailApprovalSent && !gmailApprovalError && (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-900 leading-relaxed">
-              অনুমোদন লিংক পাঠানো হয়েছে! জিমেইলের লিংকে ক্লিক করলেই অটোমেটিক লগইন হয়ে যাবে।
-            </div>
-          )}
-
-          <div className="flex flex-col gap-2.5">
-            <button
-              type="button"
-              disabled={gmailApprovalSending || gmailCooldown > 0}
-              onClick={handleSendGmailApprovalLink}
-              className="w-full min-h-[46px] rounded-xl bg-red-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer"
-            >
-              {gmailApprovalSending
-                ? 'জিমেইলে পাঠানো হচ্ছে...'
-                : gmailCooldown > 0
-                  ? `আবার পাঠাতে ${gmailCooldown} সেকেন্ড অপেক্ষা করুন`
-                  : gmailApprovalSent
-                    ? 'লিংক আবার পাঠান'
-                    : 'জিমেইলে অনুমোদন লিংক পাঠান'}
-            </button>
-
-            <button
-              type="button"
-              onClick={handleShareGoogleApprovalLink}
-              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 hover:bg-slate-50 cursor-pointer"
-            >
-              <Share2 className="h-4 w-4 text-red-700 shrink-0" />
-              <span>লিমিট ছাড়া Google অনুমোদন লিংক শেয়ার / কপি করুন</span>
-            </button>
-
-            <p className="text-[11px] text-slate-500 leading-relaxed">
-              ইমেইল লিমিট শেষ হলে এই লিংকটি যে ফোনে {AUTHORIZED_OWNER_EMAIL} লগইন আছে সেখানে খুলে যতবার খুশি অনুমোদন দিতে পারবেন।
-            </p>
-
-            <div className="flex items-center justify-between pt-1 text-xs">
-              <button
-                type="button"
-                onClick={onExitAdmin}
-                className="font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
-              >
-                ← পাবলিক অ্যাপে ফিরুন
-              </button>
-              <button
-                type="button"
-                onClick={logout}
-                className="font-semibold text-red-700 hover:underline cursor-pointer"
-              >
-                লগআউট করুন
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   const tabs: { id: AdminTab; label: string; visible: boolean }[] = [
     { id: 'overview', label: 'ওভারভিউ ও অ্যানালিটিক্স', visible: true },
     { id: 'donors', label: 'রক্তদাতা ডিরেক্টরি', visible: hasPerm('donors') },
@@ -1045,14 +855,7 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
     { id: 'faqs', label: 'প্রশ্নোত্তর ও ব্লগ', visible: hasPerm('activities') },
     { id: 'notifications', label: 'নোটিফিকেশন', visible: hasPerm('notifications') },
     { id: 'logs', label: 'অ্যাক্টিভিটি লগ', visible: hasPerm('logs') },
-    {
-      id: 'devices',
-      label:
-        pendingDevicesCount > 0
-          ? `বর্তমান ডিভাইস (${pendingDevicesCount})`
-          : 'বর্তমান ডিভাইস',
-      visible: true,
-    },
+    { id: 'devices', label: 'বর্তমান ডিভাইস', visible: true },
     { id: 'app-update', label: 'অ্যাপ আপডেট', visible: true },
   ];
 
@@ -2089,15 +1892,9 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
                             <h3 className="text-base font-bold text-slate-900">
                               {displayLabel}
                             </h3>
-                            {isPending ? (
-                              <span className="rounded-md border border-amber-300 bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900">
-                                জিমেইল অনুমোদন বাকি
-                              </span>
-                            ) : (
-                              <span className="rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
-                                {isCurrent ? 'এই ডিভাইস · অনুমোদিত' : 'অনুমোদিত'}
-                              </span>
-                            )}
+                            <span className="rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
+                              {isCurrent ? 'এই ডিভাইস · সক্রিয়' : 'সক্রিয়'}
+                            </span>
                           </div>
                           <p className="text-xs text-slate-600">
                             ফোনের মডেল: <strong>{dev.model || 'অজানা মডেল'}</strong> · {dev.os} · {dev.browser}
@@ -2412,6 +2209,8 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
                 </div>
               </form>
             </div>
+
+            <AppQrCard editable />
           </div>
         )}
       </main>
@@ -2713,15 +2512,13 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
               <p className="text-xs font-bold text-slate-900">
                 সরাসরি নতুন পাসওয়ার্ড সেট/পরিবর্তন করুন
               </p>
-              <input
-                type="password"
+              <PasswordInput
                 value={currentAdminPass}
                 onChange={(e) => setCurrentAdminPass(e.target.value)}
                 placeholder="বর্তমান পাসওয়ার্ড (প্রযোজ্য ক্ষেত্রে)"
                 className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
               />
-              <input
-                type="password"
+              <PasswordInput
                 required
                 minLength={6}
                 value={newAdminPass}
@@ -2729,8 +2526,7 @@ export const AdminPortal: React.FC<{ onExitAdmin: () => void }> = ({
                 placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)"
                 className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
               />
-              <input
-                type="password"
+              <PasswordInput
                 required
                 minLength={6}
                 value={confirmAdminPass}

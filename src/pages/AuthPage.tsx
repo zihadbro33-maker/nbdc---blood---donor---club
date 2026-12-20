@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { auth } from '../firebase/config';
 import { useNBDC } from '../context/NBDCContext';
+import { PasswordInput } from '../components/PasswordInput';
 import {
   createDonorProfile,
   fetchAdminProfile,
@@ -565,8 +566,7 @@ export const AuthPage: React.FC = () => {
             <label className="block text-sm font-semibold text-slate-800 mb-1.5">
               পাসওয়ার্ড তৈরি করুন (Create Password — ন্যূনতম ৬ অক্ষর) *
             </label>
-            <input
-              type="password"
+            <PasswordInput
               required
               minLength={6}
               value={password}
@@ -625,8 +625,7 @@ export const AuthPage: React.FC = () => {
             <label className="block text-sm font-semibold text-slate-800 mb-1.5">
               পাসওয়ার্ড (Password)
             </label>
-            <input
-              type="password"
+            <PasswordInput
               required
               value={loginPassword}
               onChange={(e) => setLoginPassword(e.target.value)}
@@ -739,8 +738,7 @@ export const AuthPage: React.FC = () => {
                 <label className="block text-sm font-semibold text-slate-800 mb-1.5">
                   নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)
                 </label>
-                <input
-                  type="password"
+                <PasswordInput
                   required
                   minLength={6}
                   value={newPassword}
@@ -753,8 +751,7 @@ export const AuthPage: React.FC = () => {
                 <label className="block text-sm font-semibold text-slate-800 mb-1.5">
                   পাসওয়ার্ড নিশ্চিত করুন
                 </label>
-                <input
-                  type="password"
+                <PasswordInput
                   required
                   minLength={6}
                   value={confirmNewPassword}

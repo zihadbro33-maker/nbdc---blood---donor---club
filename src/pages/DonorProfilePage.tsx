@@ -108,33 +108,88 @@ export const DonorProfilePage: React.FC = () => {
   const handleDownloadIdCardPng = async () => {
     if (donorProfile.status !== 'APPROVED') return;
     const canvas = document.createElement('canvas');
-    canvas.width = 960;
-    canvas.height = 560;
+    canvas.width = 1000;
+    canvas.height = 600;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Background
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, 960, 560);
+    const roundRect = (x: number, y: number, w: number, h: number, r: number) => {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    };
 
-    // Header bar
-    ctx.fillStyle = '#b91c1c';
-    ctx.fillRect(0, 0, 960, 128);
+    // Clip whole card to rounded rectangle
+    ctx.save();
+    roundRect(8, 8, 984, 584, 34);
+    ctx.fillStyle = '#fffdfd';
+    ctx.fill();
+    ctx.clip();
 
-    // Border
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(2, 2, 956, 556);
+    // Subtle soft diagonal sheen & faint blood-drop watermark
+    const bodyGrad = ctx.createLinearGradient(0, 140, 1000, 600);
+    bodyGrad.addColorStop(0, '#ffffff');
+    bodyGrad.addColorStop(1, '#fff5f5');
+    ctx.fillStyle = bodyGrad;
+    ctx.fillRect(0, 140, 1000, 420);
 
-    // Title
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 30px sans-serif';
-    ctx.fillText('NESARABAD BLOOD DONOR CLUB (NBDC)', 135, 58);
-    ctx.font = '20px sans-serif';
-    ctx.fillStyle = '#fecaca';
-    ctx.fillText('OFFICIAL VERIFIED DONOR ID CARD', 135, 94);
+    // Faint blood drop watermark
+    ctx.save();
+    ctx.translate(545, 360);
+    ctx.scale(2.1, 2.1);
+    ctx.beginPath();
+    ctx.moveTo(0, -60);
+    ctx.bezierCurveTo(45, -5, 52, 26, 0, 60);
+    ctx.bezierCurveTo(-52, 26, -45, -5, 0, -60);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(185, 28, 28, 0.045)';
+    ctx.fill();
+    ctx.restore();
 
-    // Load NBDC Logo
+    // Top crimson gradient header
+    const hdrGrad = ctx.createLinearGradient(0, 0, 1000, 150);
+    hdrGrad.addColorStop(0, '#7f1d1d');
+    hdrGrad.addColorStop(0.55, '#b91c1c');
+    hdrGrad.addColorStop(1, '#dc2626');
+    ctx.fillStyle = hdrGrad;
+    ctx.fillRect(0, 0, 1000, 146);
+
+    // Decorative diagonal accent ribbon inside header
+    ctx.save();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.beginPath();
+    ctx.moveTo(690, 0);
+    ctx.lineTo(840, 0);
+    ctx.lineTo(750, 146);
+    ctx.lineTo(600, 146);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(860, 0);
+    ctx.lineTo(940, 0);
+    ctx.lineTo(850, 146);
+    ctx.lineTo(770, 146);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Golden accent stripe beneath header
+    const goldGrad = ctx.createLinearGradient(0, 146, 1000, 146);
+    goldGrad.addColorStop(0, '#d97706');
+    goldGrad.addColorStop(0.5, '#fbbf24');
+    goldGrad.addColorStop(1, '#d97706');
+    ctx.fillStyle = goldGrad;
+    ctx.fillRect(0, 146, 1000, 7);
+
+    // Load helper
     const loadImg = (src: string) =>
       new Promise<HTMLImageElement>((resolve, reject) => {
         const img = new Image();
@@ -144,58 +199,182 @@ export const DonorProfilePage: React.FC = () => {
         img.src = src;
       });
 
+    // NBDC Logo with white + gold ring
+    ctx.beginPath();
+    ctx.arc(84, 73, 49, 0, Math.PI * 2);
+    ctx.fillStyle = '#fbbf24';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(84, 73, 45, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
     try {
       const logoImg = await loadImg(NBDC_LOGO_PATH);
       ctx.save();
       ctx.beginPath();
-      ctx.arc(72, 64, 42, 0, Math.PI * 2);
+      ctx.arc(84, 73, 41, 0, Math.PI * 2);
       ctx.closePath();
       ctx.clip();
-      ctx.drawImage(logoImg, 30, 22, 84, 84);
+      ctx.drawImage(logoImg, 43, 32, 82, 82);
       ctx.restore();
     } catch {
       // Skip logo draw if unavailable
     }
 
-    // Body details
-    ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 34px sans-serif';
-    ctx.fillText(donorProfile.fullName, 48, 200);
+    // Header Titles
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 29px sans-serif';
+    ctx.fillText('NESARABAD BLOOD DONOR CLUB', 152, 66);
+    ctx.fillStyle = '#fef3c7';
+    ctx.font = 'bold 17px sans-serif';
+    ctx.fillText('OFFICIAL VERIFIED DONOR IDENTITY CARD', 152, 96);
+    ctx.fillStyle = '#fecaca';
+    ctx.font = '15px sans-serif';
+    ctx.fillText('নেছারাবাদ ব্লাড ডোনার ক্লাব (NBDC)', 152, 122);
 
-    ctx.fillStyle = '#475569';
-    ctx.font = '22px sans-serif';
-    ctx.fillText(`Donor ID: ${donorProfile.donorCode}`, 48, 246);
-    ctx.fillText(`Mobile: ${donorProfile.mobile}`, 48, 286);
-    ctx.fillText(`Address: ${donorProfile.address.slice(0, 42)}`, 48, 326);
-    ctx.fillText(
-      `Total Donations: ${donorProfile.previousDonationsCount}`,
-      48,
-      366
-    );
-    ctx.fillText(`Status: APPROVED DONOR`, 48, 406);
+    // Right EST. 2017 Pill
+    roundRect(822, 48, 134, 48, 24);
+    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(254,243,199,0.7)';
+    ctx.stroke();
+    ctx.fillStyle = '#fef3c7';
+    ctx.font = 'bold 17px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('EST. 2017', 889, 78);
+    ctx.textAlign = 'left';
 
-    // Blood Group Badge
-    ctx.fillStyle = '#fef2f2';
-    ctx.fillRect(48, 440, 170, 74);
-    ctx.strokeStyle = '#ef4444';
+    // Verified donor status pill
+    roundRect(46, 182, 232, 34, 17);
+    ctx.fillStyle = '#ecfdf5';
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#6ee7b7';
+    ctx.stroke();
+    ctx.fillStyle = '#047857';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillText('✓  VERIFIED DONOR', 66, 204);
+
+    // Blood Group prominent crimson shield badge (between info & QR)
+    roundRect(46, 424, 166, 86, 20);
+    const bgGrad = ctx.createLinearGradient(46, 424, 212, 510);
+    bgGrad.addColorStop(0, '#991b1b');
+    bgGrad.addColorStop(1, '#dc2626');
+    ctx.fillStyle = bgGrad;
+    ctx.fill();
+    ctx.fillStyle = '#fecaca';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('BLOOD GROUP', 129, 450);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 42px sans-serif';
+    ctx.fillText(donorProfile.bloodGroup, 129, 495);
+
+    // Total Donations badge next to Blood Group
+    roundRect(228, 424, 180, 86, 20);
+    ctx.fillStyle = '#f8fafc';
+    ctx.fill();
     ctx.lineWidth = 2;
-    ctx.strokeRect(48, 440, 170, 74);
-    ctx.fillStyle = '#b91c1c';
-    ctx.font = 'bold 36px sans-serif';
-    ctx.fillText(donorProfile.bloodGroup, 102, 490);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.stroke();
+    ctx.fillStyle = '#64748b';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('TOTAL DONATIONS', 318, 450);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 38px sans-serif';
+    ctx.fillText(`${donorProfile.previousDonationsCount}`, 318, 494);
+    ctx.textAlign = 'left';
 
-    // QR Code
+    // Donor Name
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 38px sans-serif';
+    ctx.fillText(donorProfile.fullName, 46, 266, 590);
+
+    // Subtle divider under name
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(46, 282, 580, 2);
+
+    // Info Rows
+    const rows: [string, string][] = [
+      ['DONOR ID', donorProfile.donorCode],
+      ['MOBILE', donorProfile.mobile],
+      ['ADDRESS', donorProfile.address.slice(0, 44)],
+    ];
+    rows.forEach(([label, val], idx) => {
+      const y = 316 + idx * 34;
+      ctx.fillStyle = '#b91c1c';
+      ctx.font = 'bold 14px sans-serif';
+      ctx.fillText(label, 46, y);
+      ctx.fillStyle = '#1e293b';
+      ctx.font = idx === 0 ? 'bold 20px monospace' : '600 19px sans-serif';
+      ctx.fillText(val, 152, y, 475);
+    });
+
+    // QR Code framed card with corner brackets
+    roundRect(682, 186, 264, 322, 24);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#fecaca';
+    ctx.stroke();
+
+    // Corner brackets inside QR box
+    const bx = 702;
+    const by = 206;
+    const bs = 224;
+    const bl = 22;
+    ctx.strokeStyle = '#b91c1c';
+    ctx.lineWidth = 4;
+    const drawCorner = (x: number, y: number, dx: number, dy: number) => {
+      ctx.beginPath();
+      ctx.moveTo(x, y + dy * bl);
+      ctx.lineTo(x, y);
+      ctx.lineTo(x + dx * bl, y);
+      ctx.stroke();
+    };
+    drawCorner(bx, by, 1, 1);
+    drawCorner(bx + bs, by, -1, 1);
+    drawCorner(bx, by + bs, 1, -1);
+    drawCorner(bx + bs, by + bs, -1, -1);
+
     if (qrDataUrl) {
       try {
         const qrImg = await loadImg(qrDataUrl);
-        ctx.drawImage(qrImg, 690, 180, 210, 210);
-        ctx.fillStyle = '#64748b';
-        ctx.font = '16px sans-serif';
-        ctx.fillText('Scan to Verify Donor ID', 705, 420);
+        ctx.drawImage(qrImg, bx + 10, by + 10, bs - 20, bs - 20);
       } catch {
         // Skip QR draw
       }
     }
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#334155';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillText('SCAN TO VERIFY ID', 814, 462);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '13px sans-serif';
+    ctx.fillText('আইডি যাচাইয়ে স্ক্যান করুন', 814, 486);
+
+    // Bottom dark-crimson security footer strip
+    ctx.fillStyle = '#7f1d1d';
+    ctx.fillRect(0, 536, 1000, 64);
+    ctx.fillStyle = '#fef3c7';
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.fillText('স্বেচ্ছায় করি রক্তদান, গাই মানবতার জয়গান', 46, 572);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#fecaca';
+    ctx.font = '600 14px monospace';
+    ctx.fillText('OFFICIAL DIGITAL PASS · NBDC', 954, 572);
+    ctx.textAlign = 'left';
+
+    ctx.restore();
+
+    // Outer subtle gold-tinted border stroke
+    roundRect(8, 8, 984, 584, 34);
+    ctx.strokeStyle = '#dc2626';
+    ctx.lineWidth = 4;
+    ctx.stroke();
 
     const link = document.createElement('a');
     link.download = `${donorProfile.donorCode}_ID_Card.png`;
@@ -401,63 +580,129 @@ export const DonorProfilePage: React.FC = () => {
             </p>
           </div>
         ) : (
-          <div className="print-only-card mx-auto max-w-xl overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-sm">
-            <div className="bg-red-700 px-6 py-4 text-white flex items-center gap-4">
-              <img
-                src={NBDC_LOGO_PATH}
-                alt="NBDC Logo"
-                className="h-14 w-14 rounded-full border-2 border-white object-cover shrink-0"
+          <div className="print-only-card mx-auto max-w-2xl overflow-hidden rounded-3xl border-2 border-red-600/80 bg-gradient-to-br from-white via-white to-red-50/70 shadow-xl shadow-red-900/10">
+            {/* Gradient Header with Gold Accent */}
+            <div className="relative bg-gradient-to-r from-red-900 via-red-700 to-red-600 px-5 sm:px-6 py-4 text-white overflow-hidden">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute right-14 -top-6 h-32 w-16 rotate-24 bg-white/10"
               />
-              <div>
-                <p className="text-xs font-medium text-red-100">
-                  NESARABAD BLOOD DONOR CLUB (NBDC)
-                </p>
-                <h3 className="text-lg font-bold">নেছারাবাদ ব্লাড ডোনার ক্লাব</h3>
-                <p className="text-xs text-red-100">স্বেচ্ছায় করি রক্তদান, গাই মানবতার জয়গান</p>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute right-2 -top-6 h-32 w-8 rotate-24 bg-white/10"
+              />
+              <div className="relative flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="h-14 w-14 rounded-full bg-amber-400 p-0.5 shrink-0 shadow-md">
+                    <div className="h-full w-full rounded-full bg-white p-0.5">
+                      <img
+                        src={NBDC_LOGO_PATH}
+                        alt="NBDC Logo"
+                        className="h-full w-full rounded-full object-cover"
+                      />
+                    </div>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold tracking-wider text-amber-200 truncate">
+                      OFFICIAL VERIFIED DONOR ID
+                    </p>
+                    <h3 className="text-base sm:text-lg font-extrabold leading-tight truncate">
+                      নেছারাবাদ ব্লাড ডোনার ক্লাব
+                    </h3>
+                    <p className="text-[11px] text-red-100 truncate">
+                      NESARABAD BLOOD DONOR CLUB (NBDC)
+                    </p>
+                  </div>
+                </div>
+                <span className="hidden sm:inline-flex rounded-full border border-amber-200/70 bg-white/15 px-3 py-1 text-[11px] font-bold text-amber-100 shrink-0">
+                  EST. 2017
+                </span>
               </div>
             </div>
+            <div className="h-1.5 bg-gradient-to-r from-amber-600 via-amber-400 to-amber-600" />
 
-            <div className="p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 text-emerald-700 text-xs font-bold">
-                  <UserCheck className="h-4 w-4" />
-                  <span>যাচাইকৃত রক্তদাতা · VERIFIED DONOR</span>
-                </div>
-                <h4 className="text-xl font-bold text-slate-900">
+            {/* Card Body */}
+            <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+              <div className="space-y-3 min-w-0 flex-1">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-800">
+                  <UserCheck className="h-3.5 w-3.5" />
+                  <span>VERIFIED DONOR</span>
+                </span>
+
+                <h4 className="text-2xl font-extrabold text-slate-900 leading-tight break-words">
                   {donorProfile.fullName}
                 </h4>
-                <p className="text-sm font-mono font-semibold text-slate-700">
-                  ID: {donorProfile.donorCode}
-                </p>
-                <p className="text-sm text-slate-600">ঠিকানা: {donorProfile.address}</p>
-                <div className="pt-2 flex items-center gap-4">
-                  <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-center">
-                    <p className="text-[11px] text-red-700 font-semibold">রক্তের গ্রুপ</p>
-                    <p className="text-xl font-bold text-red-800">
+
+                <div className="space-y-1.5 text-sm border-t border-slate-200/80 pt-2.5">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-bold text-red-700 w-16 shrink-0">আইডি</span>
+                    <span className="font-mono font-bold text-slate-900">
+                      {donorProfile.donorCode}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-bold text-red-700 w-16 shrink-0">মোবাইল</span>
+                    <span className="font-semibold text-slate-800 tabular-nums">
+                      {donorProfile.mobile}
+                    </span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <span className="text-[11px] font-bold text-red-700 w-16 shrink-0 mt-0.5">ঠিকানা</span>
+                    <span className="text-slate-700 break-words">
+                      {donorProfile.address}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="pt-1 flex flex-wrap items-center gap-3">
+                  <div className="rounded-2xl bg-gradient-to-br from-red-800 to-red-600 px-5 py-2.5 text-center text-white shadow-md shadow-red-900/15">
+                    <p className="text-[10px] font-bold tracking-wider text-red-100">
+                      রক্তের গ্রুপ
+                    </p>
+                    <p className="text-2xl font-extrabold leading-none mt-1">
                       {donorProfile.bloodGroup}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-center">
-                    <p className="text-[11px] text-slate-600 font-semibold">মোট রক্তদান</p>
-                    <p className="text-xl font-bold text-slate-900 tabular-nums">
+                  <div className="rounded-2xl border border-slate-200 bg-white px-5 py-2.5 text-center shadow-xs">
+                    <p className="text-[10px] font-bold tracking-wider text-slate-500">
+                      মোট রক্তদান
+                    </p>
+                    <p className="text-2xl font-extrabold text-slate-900 tabular-nums leading-none mt-1">
                       {donorProfile.previousDonationsCount}
                     </p>
                   </div>
                 </div>
               </div>
 
+              {/* Framed QR Box */}
               <div className="flex flex-col items-center shrink-0">
-                {qrDataUrl && (
-                  <img
-                    src={qrDataUrl}
-                    alt="Donor QR Verification"
-                    className="h-32 w-32 rounded-xl border border-slate-200 p-1.5"
-                  />
-                )}
-                <span className="mt-1.5 text-[11px] text-slate-500">
+                <div className="relative rounded-2xl border-2 border-red-200 bg-white p-3 shadow-sm">
+                  <span className="pointer-events-none absolute top-1.5 left-1.5 h-3.5 w-3.5 border-t-2 border-l-2 border-red-700 rounded-tl-md" />
+                  <span className="pointer-events-none absolute top-1.5 right-1.5 h-3.5 w-3.5 border-t-2 border-r-2 border-red-700 rounded-tr-md" />
+                  <span className="pointer-events-none absolute bottom-1.5 left-1.5 h-3.5 w-3.5 border-b-2 border-l-2 border-red-700 rounded-bl-md" />
+                  <span className="pointer-events-none absolute bottom-1.5 right-1.5 h-3.5 w-3.5 border-b-2 border-r-2 border-red-700 rounded-br-md" />
+                  {qrDataUrl && (
+                    <img
+                      src={qrDataUrl}
+                      alt="Donor QR Verification"
+                      className="h-32 w-32 object-contain"
+                    />
+                  )}
+                </div>
+                <span className="mt-2 text-[11px] font-bold text-slate-600">
                   আইডি যাচাইয়ে স্ক্যান করুন
                 </span>
               </div>
+            </div>
+
+            {/* Bottom Security Footer */}
+            <div className="bg-red-900 px-5 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-semibold text-amber-200">
+                স্বেচ্ছায় করি রক্তদান, গাই মানবতার জয়গান
+              </span>
+              <span className="font-mono text-[11px] text-red-200">
+                OFFICIAL DIGITAL PASS · NBDC
+              </span>
             </div>
           </div>
         )}

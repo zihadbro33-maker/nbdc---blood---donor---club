@@ -17077,9 +17077,6 @@ async function sendEmailVerification$1(auth, request) {
 async function sendPasswordResetEmail$1(auth, request) {
 	return sendOobCode(auth, request);
 }
-async function sendSignInLinkToEmail$1(auth, request) {
-	return sendOobCode(auth, request);
-}
 /**
 * @license
 * Copyright 2020 Google LLC
@@ -18706,58 +18703,6 @@ function signInWithEmailAndPassword(auth, email, password) {
 * See the License for the specific language governing permissions and
 * limitations under the License.
 */
-/**
-* Sends a sign-in email link to the user with the specified email.
-*
-* @remarks
-* The sign-in operation has to always be completed in the app unlike other out of band email
-* actions (password reset and email verifications). This is because, at the end of the flow,
-* the user is expected to be signed in and their Auth state persisted within the app.
-*
-* To complete sign in with the email link, call {@link signInWithEmailLink} with the email
-* address and the email link supplied in the email sent to the user.
-*
-* @example
-* ```javascript
-* const actionCodeSettings = {
-*   url: 'https://www.example.com/?email=user@example.com',
-*   iOS: {
-*      bundleId: 'com.example.ios'
-*   },
-*   android: {
-*     packageName: 'com.example.android',
-*     installApp: true,
-*     minimumVersion: '12'
-*   },
-*   handleCodeInApp: true
-* };
-* await sendSignInLinkToEmail(auth, 'user@example.com', actionCodeSettings);
-* // Obtain emailLink from the user.
-* if(isSignInWithEmailLink(auth, emailLink)) {
-*   await signInWithEmailLink(auth, 'user@example.com', emailLink);
-* }
-* ```
-*
-* @param authInternal - The {@link Auth} instance.
-* @param email - The user's email address.
-* @param actionCodeSettings - The {@link ActionCodeSettings}.
-*
-* @public
-*/
-async function sendSignInLinkToEmail(auth, email, actionCodeSettings) {
-	const authInternal = _castAuth(auth);
-	const request = {
-		requestType: "EMAIL_SIGNIN",
-		email,
-		clientType: "CLIENT_TYPE_WEB"
-	};
-	function setActionCodeSettings(request, actionCodeSettings) {
-		_assert(actionCodeSettings.handleCodeInApp, authInternal, "argument-error");
-		if (actionCodeSettings) _setActionCodeSettingsOnRequest(authInternal, request, actionCodeSettings);
-	}
-	setActionCodeSettings(request, actionCodeSettings);
-	await handleRecaptchaFlow(authInternal, request, "getOobCode", sendSignInLinkToEmail$1, "EMAIL_PASSWORD_PROVIDER");
-}
 /**
 * Checks if an incoming link is a sign-in with email link suitable for {@link signInWithEmailLink}.
 *
@@ -22454,6 +22399,24 @@ var Clock = createLucideIcon("clock", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Copy = createLucideIcon("copy", [["rect", {
+	width: "14",
+	height: "14",
+	x: "8",
+	y: "8",
+	rx: "2",
+	ry: "2",
+	key: "17jyea"
+}], ["path", {
+	d: "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2",
+	key: "zix9uf"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Download = createLucideIcon("download", [
 	["path", {
 		d: "M12 15V3",
@@ -22501,6 +22464,45 @@ var ExternalLink = createLucideIcon("external-link", [
 		key: "a6xqqp"
 	}]
 ]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var EyeOff = createLucideIcon("eye-off", [
+	["path", {
+		d: "M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49",
+		key: "ct8e1f"
+	}],
+	["path", {
+		d: "M14.084 14.158a3 3 0 0 1-4.242-4.242",
+		key: "151rxh"
+	}],
+	["path", {
+		d: "M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143",
+		key: "13bj9a"
+	}],
+	["path", {
+		d: "m2 2 20 20",
+		key: "1ooewy"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Eye = createLucideIcon("eye", [["path", {
+	d: "M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0",
+	key: "1nclc0"
+}], ["circle", {
+	cx: "12",
+	cy: "12",
+	r: "3",
+	key: "1v7zrd"
+}]]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -23322,7 +23324,6 @@ var DEV_WHATSAPP_URL = "https://wa.me/8801718287691";
 var DEV_FACEBOOK_URL = "https://www.facebook.com/share/1GqwHX7yzT/";
 var APP_UPDATE_DOC_ID = "app_update_config";
 var DEFAULT_APK_DOWNLOAD_URL = "https://github.com/zihadbro33-maker/nbdc---blood---donor---club/releases/download/nbdc-latest/NBDC-Blood-Donor-Club.apk";
-var ADMIN_APPROVAL_CALLBACK_URL = "https://zihadbro33-maker.github.io/nbdc---blood---donor---club/approve.html";
 function safeExternalHttpUrl(raw) {
 	if (!raw) return DEFAULT_APK_DOWNLOAD_URL;
 	const trimmed = raw.trim();
@@ -58461,19 +58462,16 @@ function mergeDeviceIntoList(existingDevices, incoming) {
 			customName: prev.customName || incoming.customName || "",
 			firstLoginTime: prev.firstLoginTime || prev.loginTime || now,
 			lastSeenTime: now,
-			approved: prev.approved !== false
+			approved: true
 		};
-	} else {
-		const hasApprovedDevice = list.some((d) => d.approved !== false);
-		list.unshift({
-			...incoming,
-			deviceId: targetId,
-			customName: incoming.customName || "",
-			firstLoginTime: now,
-			lastSeenTime: now,
-			approved: !hasApprovedDevice
-		});
-	}
+	} else list.unshift({
+		...incoming,
+		deviceId: targetId,
+		customName: incoming.customName || "",
+		firstLoginTime: now,
+		lastSeenTime: now,
+		approved: true
+	});
 	return list.sort((a, b) => {
 		const aPending = a.approved === false ? 1 : 0;
 		const bPending = b.approved === false ? 1 : 0;
@@ -59351,4244 +59349,6 @@ function useNBDC() {
 	if (!ctx) throw new Error("useNBDC must be used inside NBDCProvider");
 	return ctx;
 }
-// src/pages/AboutPage.tsx
-var AboutPage = () => {
-	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "space-y-8",
-		children: [
-			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
-				className: "rounded-2xl border border-slate-200 bg-white p-6 sm:p-8",
-				children: [
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex flex-col sm:flex-row sm:items-center gap-5",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("img", {
-							src: NBDC_LOGO_PATH,
-							alt: "নেছারাবাদ ব্লাড ডোনার ক্লাব লোগো",
-							className: "h-20 w-20 rounded-full border border-slate-200 object-cover shrink-0"
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [
-							/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
-								className: "text-2xl sm:text-3xl font-bold text-slate-900",
-								children: "নেছারাবাদ ব্লাড ডোনার ক্লাব"
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "mt-1 text-base font-medium text-red-700",
-								children: "সম্পূর্ণ অরাজনৈতিক ও সামাজিক স্বেচ্ছাসেবী সংগঠন।"
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "mt-2 flex flex-wrap items-center gap-3 text-sm text-slate-600",
-								children: [
-									/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "স্থাপিত: ২২শে এপ্রিল ২০১৭ ইং।" }),
-									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										"aria-hidden": "true",
-										children: "·"
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "প্রতিষ্ঠাতা: ফজলে রাব্বি নাভেল।" })
-								]
-							})
-						] })]
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "mt-8 pt-6 border-t border-slate-100",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
-							className: "text-lg font-bold text-slate-900 flex items-center gap-2",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(HeartHandshake, { className: "h-5 w-5 text-red-700" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "লক্ষ্য ও উদ্দেশ্য" })]
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("ul", {
-							className: "mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3",
-							children: [
-								"বিনামূল্যে নিরাপদ রক্তদান নিশ্চিত করা।",
-								"রক্তদান সম্পর্কে সচেতনতা বৃদ্ধি।",
-								"স্বেচ্ছাসেবক ও রক্তদাতা তৈরি করা।",
-								"মানবসেবা।"
-							].map((goal) => /* @__PURE__ */ import_jsx_runtime.jsxs("li", {
-								className: "flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm font-medium text-slate-800",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "h-5 w-5 text-emerald-700 shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: goal })]
-							}, goal))
-						})]
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "mt-6 pt-6 border-t border-slate-100 flex flex-wrap items-center gap-3",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
-							href: FB_GROUP_URL,
-							target: "_blank",
-							rel: "noopener noreferrer",
-							className: "inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "h-4 w-4 text-blue-600" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "অফিসিয়াল ফেসবুক গ্রুপ" })]
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
-							href: FB_PAGE_URL,
-							target: "_blank",
-							rel: "noopener noreferrer",
-							className: "inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "h-4 w-4 text-blue-600" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "অফিসিয়াল ফেসবুক পেজ" })]
-						})]
-					})
-				]
-			}),
-			/* @__PURE__ */ import_jsx_runtime.jsx("section", {
-				className: "rounded-2xl border border-slate-200 bg-white p-6",
-				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex items-start gap-3",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx(ShieldCheck, { className: "h-6 w-6 text-emerald-700 shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-						className: "text-base font-bold text-slate-900",
-						children: "গোপনীয়তা ও স্বেচ্ছাসেবী নীতিমালা"
-					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-						className: "mt-1 text-sm text-slate-600 leading-relaxed",
-						children: "রক্তদাতাদের ব্যক্তিগত নিরাপত্তার স্বার্থে সাধারণ ব্যবহারকারীদের জন্য সম্পূর্ণ ডোনার ডিরেক্টরি গোপন রাখা হয়। জরুরি রক্তের চাহিদা ফর্ম জমা দেওয়ার পর কেবল অনুমোদিত ক্লাব প্রতিনিধিরাই উপযুক্ত রক্তদাতার সাথে যোগাযোগের সমন্বয় করেন।"
-					})] })]
-				})
-			}),
-			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
-				className: "rounded-2xl border border-slate-200 bg-white p-6 sm:p-8",
-				children: [
-					/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-						className: "text-xs font-medium text-slate-500",
-						children: "অ্যাপ্লিকেশন ডেভেলপার তথ্য"
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-						className: "mt-1 text-xl font-bold text-slate-900",
-						children: "Developer Information"
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "mt-5 flex flex-col sm:flex-row sm:items-center gap-6",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("img", {
-							src: DEVELOPER_PHOTO_PATH,
-							alt: "Mohammed Jihad",
-							className: "h-28 w-28 rounded-2xl border border-slate-200 object-cover object-top shrink-0"
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "space-y-3",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex items-center gap-2",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(UserCheck, { className: "h-4 w-4 text-red-700" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: "text-sm text-slate-500",
-										children: "ডেভেলপার"
-									})]
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-									className: "mt-0.5 text-xl font-bold text-slate-900",
-									children: "Mohammed Jihad"
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-sm text-slate-600",
-									children: "নেছারাবাদ ব্লাড ডোনার ক্লাব (NBDC) অফিসিয়াল ওয়েব ও PWA অ্যাপ্লিকেশন নির্মাতা"
-								})
-							] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex flex-wrap items-center gap-3 pt-1",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
-									href: DEV_WHATSAPP_URL,
-									target: "_blank",
-									rel: "noopener noreferrer",
-									className: "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 whitespace-nowrap",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(MessageCircle, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "WhatsApp: 01718287691" })]
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
-									href: DEV_FACEBOOK_URL,
-									target: "_blank",
-									rel: "noopener noreferrer",
-									className: "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 whitespace-nowrap",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Facebook Profile" })]
-								})]
-							})]
-						})]
-					})
-				]
-			})
-		]
-	});
-};
-// src/pages/ActivitiesAndGalleryPage.tsx
-var CATEGORIES$2 = [
-	"FREE_BLOOD_GROUP_TESTING",
-	"BLOOD_DONATION_CAMPAIGN",
-	"AWARENESS_RALLY",
-	"ANNUAL_TOUR",
-	"FLOOD_RELIEF",
-	"WINTER_CLOTHES",
-	"HUMANITARIAN"
-];
-var ActivitiesAndGalleryPage = ({ mode }) => {
-	const { activities } = useNBDC();
-	const [selectedCat, setSelectedCat] = import_react.useState("ALL");
-	const [lightboxImg, setLightboxImg] = import_react.useState(null);
-	const filtered = selectedCat === "ALL" ? activities : activities.filter((a) => a.category === selectedCat);
-	const allImages = filtered.flatMap((act) => (act.images || []).map((url) => ({
-		url,
-		title: act.title,
-		date: act.date,
-		category: ACTIVITY_CATEGORY_LABELS[act.category]
-	})));
-	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "space-y-6",
-		children: [
-			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "rounded-2xl border border-slate-200 bg-white p-6 sm:p-8",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex items-center gap-3",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "flex h-11 w-11 items-center justify-center rounded-xl bg-red-50 text-red-700 shrink-0",
-						children: mode === "activities" ? /* @__PURE__ */ import_jsx_runtime.jsx(CalendarDays, { className: "h-6 w-6" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Image$1, { className: "h-6 w-6" })
-					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
-						className: "text-xl sm:text-2xl font-bold text-slate-900",
-						children: mode === "activities" ? "সামাজিক ও মানবিক কার্যক্রম" : "ক্লাব ফটো গ্যালারি"
-					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-						className: "text-sm text-slate-600",
-						children: "বিনামূল্যে রক্তের গ্রুপ নির্ণয়, রক্তদান ক্যাম্পেইন, ত্রাণ ও মানবিক সেবার বিবরণ।"
-					})] })]
-				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "mt-5 flex flex-wrap gap-2",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-						type: "button",
-						onClick: () => setSelectedCat("ALL"),
-						className: `rounded-xl px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${selectedCat === "ALL" ? "bg-red-700 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`,
-						children: "সকল ক্যাটাগরি"
-					}), CATEGORIES$2.map((cat) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-						type: "button",
-						onClick: () => setSelectedCat(cat),
-						className: `rounded-xl px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${selectedCat === cat ? "bg-red-700 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`,
-						children: ACTIVITY_CATEGORY_LABELS[cat]
-					}, cat))]
-				})]
-			}),
-			mode === "activities" ? filtered.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "rounded-2xl border border-slate-200 bg-white p-10 text-center",
-				children: [
-					/* @__PURE__ */ import_jsx_runtime.jsx(CalendarDays, { className: "mx-auto h-10 w-10 text-slate-300" }),
-					/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-						className: "mt-3 text-base font-bold text-slate-900",
-						children: "কোনো কার্যক্রম এখনো যুক্ত করা হয়নি"
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-						className: "mt-1 text-sm text-slate-600",
-						children: "অ্যাডমিন প্যানেল থেকে নতুন কার্যক্রম ও ছবি আপলোড করলে তা রিয়েল-টাইমে এখানে দেখা যাবে।"
-					})
-				]
-			}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-				className: "space-y-5",
-				children: filtered.map((act) => /* @__PURE__ */ import_jsx_runtime.jsxs("article", {
-					className: "rounded-2xl border border-slate-200 bg-white p-6 space-y-4",
-					children: [
-						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "text-xs text-slate-500 flex flex-wrap items-center gap-2",
-							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: ACTIVITY_CATEGORY_LABELS[act.category] }),
-								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									"aria-hidden": "true",
-									children: "·"
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "tabular-nums",
-									children: act.date
-								})
-							]
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-							className: "text-xl font-bold text-slate-900",
-							children: act.title
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "text-sm text-slate-700 leading-relaxed whitespace-pre-line",
-							children: act.description
-						}),
-						act.images && act.images.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 pt-2",
-							children: act.images.map((url, idx) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-								type: "button",
-								onClick: () => setLightboxImg(url),
-								className: "overflow-hidden rounded-xl border border-slate-200 aspect-[4/3] cursor-pointer",
-								children: /* @__PURE__ */ import_jsx_runtime.jsx("img", {
-									src: url,
-									alt: `${act.title} ${idx + 1}`,
-									referrerPolicy: "no-referrer",
-									className: "h-full w-full object-cover transition hover:scale-105"
-								})
-							}, idx))
-						})
-					]
-				}, act.id))
-			}) : allImages.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "rounded-2xl border border-slate-200 bg-white p-10 text-center",
-				children: [
-					/* @__PURE__ */ import_jsx_runtime.jsx(Image$1, { className: "mx-auto h-10 w-10 text-slate-300" }),
-					/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-						className: "mt-3 text-base font-bold text-slate-900",
-						children: "গ্যালারিতে কোনো ছবি নেই"
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-						className: "mt-1 text-sm text-slate-600",
-						children: "অ্যাডমিন প্যানেল থেকে কার্যক্রম ও গ্যালারির ছবি যুক্ত করলে এখানে প্রদর্শিত হবে।"
-					})
-				]
-			}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-				className: "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4",
-				children: allImages.map((img, i) => /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-					type: "button",
-					onClick: () => setLightboxImg(img.url),
-					className: "group relative overflow-hidden rounded-2xl border border-slate-200 bg-white text-left cursor-pointer",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "aspect-[4/3] w-full overflow-hidden",
-						children: /* @__PURE__ */ import_jsx_runtime.jsx("img", {
-							src: img.url,
-							alt: img.title,
-							referrerPolicy: "no-referrer",
-							className: "h-full w-full object-cover transition group-hover:scale-105"
-						})
-					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "p-3",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "text-xs font-bold text-slate-900 truncate",
-							children: img.title
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-							className: "text-[11px] text-slate-500 truncate mt-0.5",
-							children: [
-								img.category,
-								" · ",
-								img.date
-							]
-						})]
-					})]
-				}, i))
-			}),
-			lightboxImg && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4",
-				onClick: () => setLightboxImg(null),
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-					type: "button",
-					onClick: () => setLightboxImg(null),
-					className: "absolute top-4 right-4 rounded-full bg-white/15 p-2.5 text-white hover:bg-white/25 cursor-pointer",
-					children: /* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "h-6 w-6" })
-				}), /* @__PURE__ */ import_jsx_runtime.jsx("img", {
-					src: lightboxImg,
-					alt: "গ্যালারি ছবি",
-					referrerPolicy: "no-referrer",
-					className: "max-h-[88vh] max-w-full rounded-xl object-contain"
-				})]
-			})
-		]
-	});
-};
-// src/types/nbdc.ts
-var BLOOD_GROUPS = [
-	"A+",
-	"A-",
-	"B+",
-	"B-",
-	"AB+",
-	"AB-",
-	"O+",
-	"O-"
-];
-// src/components/admin/AdminContentManagers.tsx
-var AdminContentManagers = ({ tab }) => {
-	const { adminUser, sliders, committee, activities, emergencyContacts, faqs, announcements, notifications, showToast } = useNBDC();
-	const [busy, setBusy] = import_react.useState(false);
-	const [formError, setFormError] = import_react.useState("");
-	const [confirmDeleteKey, setConfirmDeleteKey] = import_react.useState(null);
-	const formRef = import_react.useRef(null);
-	const sliderInputRef = import_react.useRef(null);
-	const memberInputRef = import_react.useRef(null);
-	const activityInputRef = import_react.useRef(null);
-	const notifInputRef = import_react.useRef(null);
-	const scrollToForm = () => {
-		window.setTimeout(() => {
-			formRef.current?.scrollIntoView({
-				behavior: "smooth",
-				block: "start"
-			});
-		}, 30);
-	};
-	const [sliderTitle, setSliderTitle] = import_react.useState("");
-	const [sliderCaption, setSliderCaption] = import_react.useState("");
-	const [sliderFile, setSliderFile] = import_react.useState(null);
-	const [sliderPreview, setSliderPreview] = import_react.useState("");
-	const [editingMember, setEditingMember] = import_react.useState(null);
-	const [memberName, setMemberName] = import_react.useState("");
-	const [memberPosition, setMemberPosition] = import_react.useState("");
-	const [memberCat, setMemberCat] = import_react.useState("CURRENT");
-	const [memberBlood, setMemberBlood] = import_react.useState("");
-	const [memberContact, setMemberContact] = import_react.useState("");
-	const [memberFile, setMemberFile] = import_react.useState(null);
-	const [memberPreview, setMemberPreview] = import_react.useState("");
-	const [editingActivity, setEditingActivity] = import_react.useState(null);
-	const [actTitle, setActTitle] = import_react.useState("");
-	const [actCat, setActCat] = import_react.useState("BLOOD_DONATION_CAMPAIGN");
-	const [actDate, setActDate] = import_react.useState("");
-	const [actDesc, setActDesc] = import_react.useState("");
-	const [actFiles, setActFiles] = import_react.useState(null);
-	const [editingEmergency, setEditingEmergency] = import_react.useState(null);
-	const [emCat, setEmCat] = import_react.useState("HOSPITALS");
-	const [emName, setEmName] = import_react.useState("");
-	const [emNumber, setEmNumber] = import_react.useState("");
-	const [emAddress, setEmAddress] = import_react.useState("");
-	const [editingFaq, setEditingFaq] = import_react.useState(null);
-	const [faqTopic, setFaqTopic] = import_react.useState("FAQ");
-	const [faqQuestion, setFaqQuestion] = import_react.useState("");
-	const [faqAnswer, setFaqAnswer] = import_react.useState("");
-	const [faqNote, setFaqNote] = import_react.useState("চিকিৎসক ও স্বাস্থ্যকর্মী দ্বারা পর্যালোচিত");
-	const [annTitle, setAnnTitle] = import_react.useState("");
-	const [annMessage, setAnnMessage] = import_react.useState("");
-	const [notifTitle, setNotifTitle] = import_react.useState("");
-	const [notifMessage, setNotifMessage] = import_react.useState("");
-	const [notifAudience, setNotifAudience] = import_react.useState("ALL");
-	const [notifCat, setNotifCat] = import_react.useState("ANNOUNCEMENT");
-	const [notifFile, setNotifFile] = import_react.useState(null);
-	const [notifPreview, setNotifPreview] = import_react.useState("");
-	import_react.useEffect(() => {
-		setFormError("");
-		setConfirmDeleteKey(null);
-	}, [tab]);
-	import_react.useEffect(() => {
-		if (!sliderFile) {
-			setSliderPreview("");
-			return;
-		}
-		const url = URL.createObjectURL(sliderFile);
-		setSliderPreview(url);
-		return () => URL.revokeObjectURL(url);
-	}, [sliderFile]);
-	import_react.useEffect(() => {
-		if (!memberFile) {
-			setMemberPreview("");
-			return;
-		}
-		const url = URL.createObjectURL(memberFile);
-		setMemberPreview(url);
-		return () => URL.revokeObjectURL(url);
-	}, [memberFile]);
-	import_react.useEffect(() => {
-		if (!notifFile) {
-			setNotifPreview("");
-			return;
-		}
-		const url = URL.createObjectURL(notifFile);
-		setNotifPreview(url);
-		return () => URL.revokeObjectURL(url);
-	}, [notifFile]);
-	if (!adminUser) return null;
-	const logMeta = (action, details) => ({
-		adminId: adminUser.uid,
-		adminDisplayName: adminUser.displayName,
-		action,
-		details
-	});
-	const handleAddSlider = async (e) => {
-		e.preventDefault();
-		setFormError("");
-		if (!sliderTitle.trim()) {
-			setFormError("অনুগ্রহ করে স্লাইডের শিরোনাম লিখুন।");
-			return;
-		}
-		if (!sliderFile) {
-			setFormError("অনুগ্রহ করে প্রথমে একটি ব্যানার ছবি নির্বাচন করুন।");
-			showToast("ছবি নির্বাচন করুন", "স্লাইডারের জন্য একটি ছবি বাছাই করুন।");
-			return;
-		}
-		setBusy(true);
-		try {
-			const uploaded = await uploadImageToStorage("sliders", sliderFile, 1);
-			await adminAddDoc("sliders", {
-				title: sliderTitle.trim(),
-				caption: sliderCaption.trim(),
-				imageUrl: uploaded.url,
-				storagePath: uploaded.path,
-				order: sliders.length + 1,
-				active: true,
-				createdAt: (/* @__PURE__ */ new Date()).toISOString()
-			}, logMeta("SLIDER_UPLOAD", `নতুন স্লাইডার: ${sliderTitle.trim()}`));
-			setSliderTitle("");
-			setSliderCaption("");
-			setSliderFile(null);
-			if (sliderInputRef.current) sliderInputRef.current.value = "";
-			showToast("সফল", "হোম স্লাইডার ছবি যুক্ত হয়েছে।");
-		} catch (err) {
-			const msg = err instanceof Error ? err.message : "আপলোড ব্যর্থ হয়েছে।";
-			setFormError(msg);
-			showToast("আপলোড ত্রুটি", msg);
-		} finally {
-			setBusy(false);
-		}
-	};
-	const resetCommitteeForm = () => {
-		setEditingMember(null);
-		setMemberName("");
-		setMemberPosition("");
-		setMemberCat("CURRENT");
-		setMemberBlood("");
-		setMemberContact("");
-		setMemberFile(null);
-		if (memberInputRef.current) memberInputRef.current.value = "";
-	};
-	const handleSaveCommittee = async (e) => {
-		e.preventDefault();
-		setFormError("");
-		if (!memberName.trim() || !memberPosition.trim()) {
-			setFormError("সদস্যের নাম এবং পদবি অবশ্যই পূরণ করুন।");
-			return;
-		}
-		setBusy(true);
-		try {
-			let photoUrl = editingMember?.photoUrl || "";
-			if (memberFile) photoUrl = (await uploadImageToStorage("committee", memberFile, 1)).url;
-			const payload = {
-				name: memberName.trim(),
-				position: memberPosition.trim(),
-				category: memberCat,
-				photoUrl,
-				bloodGroup: memberBlood.trim(),
-				contact: memberContact.trim(),
-				updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-			};
-			if (editingMember) {
-				await adminUpdateDoc("committee_members", editingMember.id, payload, logMeta("COMMITTEE_EDIT", `${payload.name} (${payload.position})`));
-				showToast("আপডেট হয়েছে", "কমিটি সদস্যের তথ্য আপডেট করা হয়েছে।");
-			} else {
-				await adminAddDoc("committee_members", {
-					...payload,
-					order: committee.length + 1,
-					active: true
-				}, logMeta("COMMITTEE_ADD", `${payload.name} (${payload.position})`));
-				showToast("সফল", "কমিটি সদস্য যুক্ত করা হয়েছে।");
-			}
-			resetCommitteeForm();
-		} catch (err) {
-			const msg = err instanceof Error ? err.message : "সংরক্ষণ ব্যর্থ হয়েছে।";
-			setFormError(msg);
-			showToast("ত্রুটি", msg);
-		} finally {
-			setBusy(false);
-		}
-	};
-	const resetActivityForm = () => {
-		setEditingActivity(null);
-		setActTitle("");
-		setActCat("BLOOD_DONATION_CAMPAIGN");
-		setActDate("");
-		setActDesc("");
-		setActFiles(null);
-		if (activityInputRef.current) activityInputRef.current.value = "";
-	};
-	const handleSaveActivity = async (e) => {
-		e.preventDefault();
-		setFormError("");
-		if (!actTitle.trim() || !actDate || !actDesc.trim()) {
-			setFormError("শিরোনাম, তারিখ এবং বিবরণ পূরণ করুন।");
-			return;
-		}
-		setBusy(true);
-		try {
-			const uploadedUrls = [];
-			if (actFiles && actFiles.length > 0) {
-				const selectedList = Array.from(actFiles).slice(0, 6);
-				const existingCount = editingActivity?.images?.length || 0;
-				const budgetCount = Math.max(1, existingCount + selectedList.length);
-				for (const file of selectedList) {
-					const up = await uploadImageToStorage("activities", file, budgetCount);
-					uploadedUrls.push(up.url);
-				}
-			}
-			const now = (/* @__PURE__ */ new Date()).toISOString();
-			if (editingActivity) {
-				const mergedImages = [...editingActivity.images || [], ...uploadedUrls];
-				await adminUpdateDoc("activities", editingActivity.id, {
-					title: actTitle.trim(),
-					category: actCat,
-					description: actDesc.trim(),
-					date: actDate,
-					images: mergedImages,
-					updatedAt: now
-				}, logMeta("ACTIVITY_EDIT", actTitle.trim()));
-				showToast("আপডেট হয়েছে", "কার্যক্রম আপডেট করা হয়েছে।");
-			} else {
-				await adminAddDoc("activities", {
-					title: actTitle.trim(),
-					category: actCat,
-					description: actDesc.trim(),
-					date: actDate,
-					images: uploadedUrls,
-					createdAt: now,
-					updatedAt: now
-				}, logMeta("ACTIVITY_ADD", `${actTitle.trim()} (${uploadedUrls.length} ছবি)`));
-				showToast("সফল", "কার্যক্রম ও গ্যালারি ছবি প্রকাশিত হয়েছে।");
-			}
-			resetActivityForm();
-		} catch (err) {
-			const msg = err instanceof Error ? err.message : "আপলোড ব্যর্থ হয়েছে।";
-			setFormError(msg);
-			showToast("ত্রুটি", msg);
-		} finally {
-			setBusy(false);
-		}
-	};
-	const resetEmergencyForm = () => {
-		setEditingEmergency(null);
-		setEmCat("HOSPITALS");
-		setEmName("");
-		setEmNumber("");
-		setEmAddress("");
-	};
-	const handleSaveEmergency = async (e) => {
-		e.preventDefault();
-		setFormError("");
-		if (!emName.trim() || !emNumber.trim() || !emAddress.trim()) {
-			setFormError("প্রতিষ্ঠানের নাম, নম্বর ও ঠিকানা অবশ্যই পূরণ করুন।");
-			return;
-		}
-		setBusy(true);
-		try {
-			const payload = {
-				category: emCat,
-				organizationName: emName.trim(),
-				contactNumber: emNumber.trim(),
-				address: emAddress.trim(),
-				verified: true,
-				updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-			};
-			if (editingEmergency) {
-				await adminUpdateDoc("emergency_contacts", editingEmergency.id, payload, logMeta("EMERGENCY_EDIT", `${payload.organizationName} (${payload.contactNumber})`));
-				showToast("আপডেট হয়েছে", "জরুরি যোগাযোগ আপডেট করা হয়েছে।");
-			} else {
-				await adminAddDoc("emergency_contacts", {
-					...payload,
-					order: emergencyContacts.length + 1
-				}, logMeta("EMERGENCY_ADD", `${payload.organizationName} (${payload.contactNumber})`));
-				showToast("সফল", "যাচাইকৃত জরুরি যোগাযোগ যুক্ত হয়েছে।");
-			}
-			resetEmergencyForm();
-		} catch (err) {
-			const msg = err instanceof Error ? err.message : "সংরক্ষণ ব্যর্থ হয়েছে।";
-			setFormError(msg);
-			showToast("ত্রুটি", msg);
-		} finally {
-			setBusy(false);
-		}
-	};
-	const resetFaqForm = () => {
-		setEditingFaq(null);
-		setFaqTopic("FAQ");
-		setFaqQuestion("");
-		setFaqAnswer("");
-		setFaqNote("চিকিৎসক ও স্বাস্থ্যকর্মী দ্বারা পর্যালোচিত");
-	};
-	const handleSaveFaq = async (e) => {
-		e.preventDefault();
-		setFormError("");
-		if (!faqQuestion.trim() || !faqAnswer.trim()) {
-			setFormError("প্রশ্ন ও উত্তর অবশ্যই পূরণ করুন।");
-			return;
-		}
-		setBusy(true);
-		try {
-			const payload = {
-				topic: faqTopic,
-				question: faqQuestion.trim(),
-				answer: faqAnswer.trim(),
-				reviewedNote: faqNote.trim()
-			};
-			if (editingFaq) {
-				await adminUpdateDoc("faqs", editingFaq.id, payload, logMeta("FAQ_EDIT", faqQuestion.trim()));
-				showToast("আপডেট হয়েছে", "প্রশ্নোত্তর/ব্লগ আপডেট করা হয়েছে।");
-			} else {
-				await adminAddDoc("faqs", {
-					...payload,
-					order: faqs.length + 1
-				}, logMeta("FAQ_ADD", faqQuestion.trim()));
-				showToast("সফল", "নতুন প্রশ্নোত্তর/ব্লগ যুক্ত হয়েছে।");
-			}
-			resetFaqForm();
-		} catch (err) {
-			const msg = err instanceof Error ? err.message : "সংরক্ষণ ব্যর্থ হয়েছে।";
-			setFormError(msg);
-			showToast("ত্রুটি", msg);
-		} finally {
-			setBusy(false);
-		}
-	};
-	const handleAddAnnouncement = async (e) => {
-		e.preventDefault();
-		setFormError("");
-		if (!annTitle.trim() || !annMessage.trim()) {
-			setFormError("ঘোষণার শিরোনাম ও বিবরণ লিখুন।");
-			return;
-		}
-		setBusy(true);
-		try {
-			await adminAddDoc("announcements", {
-				title: annTitle.trim(),
-				message: annMessage.trim(),
-				priority: "URGENT",
-				active: true,
-				createdAt: (/* @__PURE__ */ new Date()).toISOString()
-			}, logMeta("ANNOUNCEMENT_PUBLISH", annTitle.trim()));
-			setAnnTitle("");
-			setAnnMessage("");
-			showToast("সফল", "পাবলিক ঘোষণা প্রকাশিত হয়েছে।");
-		} catch (err) {
-			const msg = err instanceof Error ? err.message : "ঘোষণা প্রকাশ করা যায়নি।";
-			setFormError(msg);
-			showToast("ত্রুটি", msg);
-		} finally {
-			setBusy(false);
-		}
-	};
-	const handleSendNotification = async (e) => {
-		e.preventDefault();
-		setFormError("");
-		if (!notifTitle.trim() || !notifMessage.trim()) return;
-		setBusy(true);
-		try {
-			let imageUrl = "";
-			if (notifFile) imageUrl = (await uploadImageToStorage("notifications", notifFile, 1)).url;
-			await adminAddDoc("notifications", {
-				title: notifTitle.trim(),
-				message: notifMessage.trim(),
-				imageUrl,
-				audience: notifAudience,
-				category: notifCat,
-				sentBy: adminUser.uid,
-				sentByName: adminUser.displayName,
-				createdAt: (/* @__PURE__ */ new Date()).toISOString()
-			}, logMeta("NOTIFICATION_SENT", `${notifTitle.trim()} (${notifAudience})`));
-			const pushResult = await triggerBroadcastPushNotification({
-				title: notifTitle.trim(),
-				message: notifMessage.trim(),
-				imageUrl,
-				audience: notifAudience,
-				category: notifCat
-			});
-			setNotifTitle("");
-			setNotifMessage("");
-			setNotifFile(null);
-			if (notifInputRef.current) notifInputRef.current.value = "";
-			showToast("সফল", pushResult.ok ? `নোটিফিকেশন সংরক্ষিত ও ${pushResult.sentCount ?? 0}টি ডিভাইসে FCM পুশ পাঠানো হয়েছে।` : "নোটিফিকেশন সফলভাবে প্রকাশিত ও ইতিহাসে সংরক্ষিত হয়েছে।");
-		} catch (err) {
-			const msg = err instanceof Error ? err.message : "পাঠানো যায়নি";
-			setFormError(msg);
-			showToast("ত্রুটি", msg);
-		} finally {
-			setBusy(false);
-		}
-	};
-	if (tab === "sliders") return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "space-y-6",
-		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
-			onSubmit: handleAddSlider,
-			className: "rounded-2xl border border-slate-200 bg-white p-6 space-y-4",
-			children: [
-				/* @__PURE__ */ import_jsx_runtime.jsxs("h3", {
-					className: "text-base font-bold text-slate-900 flex items-center gap-2",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Image$1, { className: "h-5 w-5 text-red-700" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "নতুন হোম স্লাইডার ছবি আপলোড" })]
-				}),
-				formError && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-900",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleAlert, { className: "h-4 w-4 text-red-700 shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: formError })]
-				}),
-				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "grid grid-cols-1 sm:grid-cols-2 gap-4",
-					children: [
-						/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-							type: "text",
-							required: true,
-							value: sliderTitle,
-							onChange: (e) => setSliderTitle(e.target.value),
-							placeholder: "স্লাইড শিরোনাম",
-							className: "rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-							type: "text",
-							value: sliderCaption,
-							onChange: (e) => setSliderCaption(e.target.value),
-							placeholder: "সংক্ষিপ্ত বিবরণ (ঐচ্ছিক)",
-							className: "rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "sm:col-span-2 flex flex-wrap items-center gap-3",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
-								className: "relative inline-flex items-center gap-2 rounded-xl border border-dashed border-slate-300 px-4 py-3 text-sm text-slate-700 cursor-pointer hover:bg-slate-50",
-								children: [
-									/* @__PURE__ */ import_jsx_runtime.jsx(Upload, { className: "h-4 w-4 text-red-700" }),
-									/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: sliderFile ? sliderFile.name : "ব্যানার ছবি নির্বাচন করুন (JPG/PNG/WebP)" }),
-									/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-										ref: sliderInputRef,
-										type: "file",
-										accept: "image/*",
-										className: "sr-only",
-										onChange: (e) => {
-											setFormError("");
-											setSliderFile(e.target.files?.[0] || null);
-										}
-									})
-								]
-							}), sliderPreview && /* @__PURE__ */ import_jsx_runtime.jsx("img", {
-								src: sliderPreview,
-								alt: "Preview",
-								className: "h-14 w-24 rounded-lg border border-slate-200 object-cover"
-							})]
-						})
-					]
-				}),
-				/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-					type: "submit",
-					disabled: busy,
-					className: "inline-flex items-center gap-2 rounded-xl bg-red-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: busy ? "আপলোড হচ্ছে..." : "স্লাইডার যুক্ত করুন" })]
-				})
-			]
-		}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-			className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4",
-			children: sliders.map((s) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "rounded-2xl border border-slate-200 bg-white overflow-hidden",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx("img", {
-					src: s.imageUrl,
-					alt: s.title,
-					className: "h-40 w-full object-cover"
-				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "p-4 flex items-center justify-between gap-2",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "min-w-0",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "text-sm font-bold text-slate-900 truncate",
-							children: s.title
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "text-xs text-slate-500 truncate",
-							children: s.caption
-						})]
-					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex items-center gap-1",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							type: "button",
-							onClick: async () => {
-								try {
-									await adminUpdateDoc("sliders", s.id, { active: !s.active }, logMeta("SLIDER_TOGGLE", `${s.title} -> ${!s.active}`));
-								} catch (err) {
-									showToast("ত্রুটি", err instanceof Error ? err.message : "আপডেট করা যায়নি।");
-								}
-							},
-							className: "rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-700 cursor-pointer",
-							children: s.active ? "সক্রিয়" : "বন্ধ"
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							type: "button",
-							onClick: async () => {
-								const key = `slider:${s.id}`;
-								if (confirmDeleteKey !== key) {
-									setConfirmDeleteKey(key);
-									return;
-								}
-								try {
-									await deleteStorageFile(s.storagePath);
-									await adminDeleteDoc("sliders", s.id, logMeta("SLIDER_DELETE", s.title));
-									setConfirmDeleteKey(null);
-									showToast("মুছে ফেলা হয়েছে", "স্লাইডার ছবি মুছে ফেলা হয়েছে।");
-								} catch (err) {
-									showToast("ত্রুটি", err instanceof Error ? err.message : "মুছে ফেলা যায়নি।");
-								}
-							},
-							className: `rounded-lg px-2 py-1.5 text-xs font-semibold cursor-pointer ${confirmDeleteKey === `slider:${s.id}` ? "bg-red-700 text-white" : "text-red-700 hover:bg-red-50"}`,
-							children: confirmDeleteKey === `slider:${s.id}` ? "নিশ্চিত?" : /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "h-4 w-4" })
-						})]
-					})]
-				})]
-			}, s.id))
-		})]
-	});
-	if (tab === "committee") {
-		const trimmedMemberBlood = memberBlood.trim();
-		const isCustomLegacyBlood = trimmedMemberBlood !== "" && !BLOOD_GROUPS.includes(trimmedMemberBlood);
-		return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-			className: "space-y-6",
-			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
-				ref: formRef,
-				onSubmit: handleSaveCommittee,
-				className: "rounded-2xl border border-slate-200 bg-white p-6 space-y-4 scroll-mt-24",
-				children: [
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex items-center justify-between gap-2",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h3", {
-							className: "text-base font-bold text-slate-900 flex items-center gap-2 min-w-0",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Users, { className: "h-5 w-5 text-red-700 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "truncate",
-								children: editingMember ? `কমিটি সদস্য সম্পাদনা — ${editingMember.name}` : "কমিটি সদস্য যুক্ত করুন"
-							})]
-						}), editingMember && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-							type: "button",
-							onClick: resetCommitteeForm,
-							className: "inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-900 shrink-0 cursor-pointer",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "বাতিল" })]
-						})]
-					}),
-					formError && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-900",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleAlert, { className: "h-4 w-4 text-red-700 shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: formError })]
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4",
-						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-								className: "block text-xs font-semibold text-slate-700 mb-1",
-								children: "সদস্যের নাম *"
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-								type: "text",
-								required: true,
-								value: memberName,
-								onChange: (e) => setMemberName(e.target.value),
-								placeholder: "সদস্যের পূর্ণ নাম",
-								className: "w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-red-600 focus:outline-none"
-							})] }),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-								className: "block text-xs font-semibold text-slate-700 mb-1",
-								children: "পদবি *"
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-								type: "text",
-								required: true,
-								value: memberPosition,
-								onChange: (e) => setMemberPosition(e.target.value),
-								placeholder: "যেমন: সভাপতি",
-								className: "w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-red-600 focus:outline-none"
-							})] }),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-								className: "block text-xs font-semibold text-slate-700 mb-1",
-								children: "কমিটি ক্যাটাগরি *"
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("select", {
-								value: memberCat,
-								onChange: (e) => setMemberCat(e.target.value),
-								className: "w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-red-600 focus:outline-none",
-								children: Object.keys(COMMITTEE_CATEGORY_LABELS).map((cat) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
-									value: cat,
-									children: COMMITTEE_CATEGORY_LABELS[cat]
-								}, cat))
-							})] }),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-								className: "block text-xs font-semibold text-slate-700 mb-1",
-								children: "রক্তের গ্রুপ (ঐচ্ছিক)"
-							}), /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
-								value: memberBlood,
-								onChange: (e) => setMemberBlood(e.target.value),
-								className: "w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-red-600 focus:outline-none",
-								children: [
-									/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-										value: "",
-										children: "নির্বাচন করুন (ঐচ্ছিক)"
-									}),
-									isCustomLegacyBlood && /* @__PURE__ */ import_jsx_runtime.jsxs("option", {
-										value: memberBlood,
-										children: [memberBlood, " (আগের তথ্য)"]
-									}),
-									BLOOD_GROUPS.map((bg) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
-										value: bg,
-										children: bg
-									}, bg))
-								]
-							})] }),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-								className: "block text-xs font-semibold text-slate-700 mb-1",
-								children: "যোগাযোগ নম্বর (ঐচ্ছিক)"
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-								type: "tel",
-								inputMode: "tel",
-								value: memberContact,
-								onChange: (e) => setMemberContact(e.target.value),
-								placeholder: "01XXXXXXXXX",
-								className: "w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm tabular-nums focus:border-red-600 focus:outline-none"
-							})] }),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex flex-col justify-end",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-									className: "block text-xs font-semibold text-slate-700 mb-1",
-									children: "প্রোফাইল ছবি (ঐচ্ছিক)"
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex items-center gap-2",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
-										className: "relative flex-1 inline-flex items-center gap-2 rounded-xl border border-dashed border-slate-300 px-3.5 py-2.5 text-xs text-slate-700 cursor-pointer hover:bg-slate-50 min-w-0",
-										children: [
-											/* @__PURE__ */ import_jsx_runtime.jsx(Upload, { className: "h-4 w-4 text-red-700 shrink-0" }),
-											/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-												className: "truncate",
-												children: memberFile ? memberFile.name : "ছবি নির্বাচন করুন"
-											}),
-											/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-												ref: memberInputRef,
-												type: "file",
-												accept: "image/*",
-												className: "sr-only",
-												onChange: (e) => {
-													setFormError("");
-													setMemberFile(e.target.files?.[0] || null);
-												}
-											})
-										]
-									}), (memberPreview || editingMember?.photoUrl) && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "h-20 w-20 rounded-full bg-gradient-to-tr from-red-800 via-red-600 to-rose-500 p-1 shadow-sm ring-2 ring-red-50 shrink-0",
-										children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: "h-full w-full rounded-full bg-white p-0.5",
-											children: /* @__PURE__ */ import_jsx_runtime.jsx("img", {
-												src: memberPreview || editingMember?.photoUrl,
-												alt: "Member Preview",
-												className: "h-full w-full rounded-full object-cover object-top"
-											})
-										})
-									})]
-								})]
-							})
-						]
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-						type: "submit",
-						disabled: busy,
-						className: "inline-flex items-center gap-2 rounded-xl bg-red-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: busy ? "সংরক্ষণ হচ্ছে..." : editingMember ? "পরিবর্তন সেভ করুন" : "সদস্য যুক্ত করুন" })]
-					})
-				]
-			}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-				className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4",
-				children: committee.map((m) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "rounded-2xl border border-slate-200 bg-white p-4 flex items-center justify-between gap-3",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex items-center gap-3 min-w-0",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "h-16 w-16 rounded-full bg-gradient-to-tr from-red-800 via-red-600 to-rose-500 p-0.5 shadow-sm ring-2 ring-red-50 shrink-0",
-							children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "h-full w-full rounded-full bg-white p-0.5",
-								children: m.photoUrl ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
-									src: m.photoUrl,
-									alt: m.name,
-									referrerPolicy: "no-referrer",
-									className: "h-full w-full rounded-full object-cover object-top"
-								}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "flex h-full w-full items-center justify-center rounded-full bg-slate-100 text-slate-400",
-									children: /* @__PURE__ */ import_jsx_runtime.jsx(Users, { className: "h-6 w-6" })
-								})
-							})
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "min-w-0",
-							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-xs text-slate-500",
-									children: COMMITTEE_CATEGORY_LABELS[normalizeCommitteeCategory(m.category)]
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-sm font-bold text-slate-900 truncate",
-									children: m.name
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-									className: "text-xs text-red-700 truncate",
-									children: [m.position, m.bloodGroup ? ` · ${m.bloodGroup}` : ""]
-								}),
-								m.contact && /* @__PURE__ */ import_jsx_runtime.jsx("a", {
-									href: formatTelHref(m.contact),
-									className: "mt-0.5 inline-block text-xs font-semibold text-emerald-700 hover:underline tabular-nums",
-									children: m.contact
-								})
-							]
-						})]
-					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex items-center gap-1 shrink-0",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							type: "button",
-							onClick: () => {
-								setFormError("");
-								setMemberFile(null);
-								if (memberInputRef.current) memberInputRef.current.value = "";
-								setEditingMember(m);
-								setMemberName(m.name);
-								setMemberPosition(m.position);
-								setMemberCat(normalizeCommitteeCategory(m.category));
-								setMemberBlood(m.bloodGroup || "");
-								setMemberContact(m.contact || "");
-								scrollToForm();
-							},
-							className: "rounded-lg p-2 text-slate-700 hover:bg-slate-100 cursor-pointer",
-							title: "সম্পাদনা",
-							children: /* @__PURE__ */ import_jsx_runtime.jsx(PenLine, { className: "h-4 w-4" })
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							type: "button",
-							onClick: async () => {
-								const key = `member:${m.id}`;
-								if (confirmDeleteKey !== key) {
-									setConfirmDeleteKey(key);
-									return;
-								}
-								try {
-									await adminDeleteDoc("committee_members", m.id, logMeta("COMMITTEE_DELETE", m.name));
-									if (editingMember?.id === m.id) resetCommitteeForm();
-									setConfirmDeleteKey(null);
-									showToast("মুছে ফেলা হয়েছে", "কমিটি সদস্য তালিকা থেকে সরানো হয়েছে।");
-								} catch (err) {
-									showToast("ত্রুটি", err instanceof Error ? err.message : "মুছে ফেলা যায়নি।");
-								}
-							},
-							className: `rounded-lg px-2 py-1.5 text-xs font-semibold cursor-pointer ${confirmDeleteKey === `member:${m.id}` ? "bg-red-700 text-white" : "text-red-700 hover:bg-red-50"}`,
-							children: confirmDeleteKey === `member:${m.id}` ? "নিশ্চিত?" : /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "h-4 w-4" })
-						})]
-					})]
-				}, m.id))
-			})]
-		});
-	}
-	if (tab === "activities") return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "space-y-6",
-		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
-			ref: formRef,
-			onSubmit: handleSaveActivity,
-			className: "rounded-2xl border border-slate-200 bg-white p-6 space-y-4 scroll-mt-24",
-			children: [
-				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex items-center justify-between",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h3", {
-						className: "text-base font-bold text-slate-900 flex items-center gap-2",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(CalendarDays, { className: "h-5 w-5 text-red-700" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: editingActivity ? `কার্যক্রম সম্পাদনা — ${editingActivity.title}` : "নতুন কার্যক্রম ও গ্যালারি পোস্ট করুন" })]
-					}), editingActivity && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-						type: "button",
-						onClick: resetActivityForm,
-						className: "inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "বাতিল" })]
-					})]
-				}),
-				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "grid grid-cols-1 sm:grid-cols-3 gap-4",
-					children: [
-						/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-							type: "text",
-							required: true,
-							value: actTitle,
-							onChange: (e) => setActTitle(e.target.value),
-							placeholder: "কার্যক্রমের শিরোনাম",
-							className: "rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("select", {
-							value: actCat,
-							onChange: (e) => setActCat(e.target.value),
-							className: "rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm",
-							children: Object.keys(ACTIVITY_CATEGORY_LABELS).map((cat) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
-								value: cat,
-								children: ACTIVITY_CATEGORY_LABELS[cat]
-							}, cat))
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-							type: "date",
-							required: true,
-							value: actDate,
-							onChange: (e) => setActDate(e.target.value),
-							className: "rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
-							required: true,
-							rows: 3,
-							value: actDesc,
-							onChange: (e) => setActDesc(e.target.value),
-							placeholder: "কার্যক্রমের বিস্তারিত বিবরণ...",
-							className: "sm:col-span-3 rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
-							className: "relative sm:col-span-3 inline-flex items-center gap-2 rounded-xl border border-dashed border-slate-300 px-4 py-3 text-sm text-slate-700 cursor-pointer hover:bg-slate-50",
-							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsx(Upload, { className: "h-4 w-4 text-red-700" }),
-								/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: actFiles && actFiles.length > 0 ? `${actFiles.length}টি নতুন ছবি নির্বাচিত` : "একাধিক ছবি নির্বাচন করুন (সর্বোচ্চ ৬টি একসাথে)" }),
-								/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-									ref: activityInputRef,
-									type: "file",
-									accept: "image/*",
-									multiple: true,
-									className: "sr-only",
-									onChange: (e) => {
-										setFormError("");
-										setActFiles(e.target.files);
-									}
-								})
-							]
-						})
-					]
-				}),
-				formError && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-900",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleAlert, { className: "h-4 w-4 text-red-700 shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: formError })]
-				}),
-				/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-					type: "submit",
-					disabled: busy,
-					className: "inline-flex items-center gap-2 rounded-xl bg-red-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: busy ? "আপলোড হচ্ছে..." : editingActivity ? "পরিবর্তন সেভ করুন" : "কার্যক্রম প্রকাশ করুন" })]
-				})
-			]
-		}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-			className: "space-y-3",
-			children: activities.map((a) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "rounded-2xl border border-slate-200 bg-white p-4 flex items-center justify-between gap-3",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-					className: "text-xs text-slate-500",
-					children: [
-						ACTIVITY_CATEGORY_LABELS[a.category] || a.category,
-						" · ",
-						a.date,
-						" · ",
-						a.images?.length || 0,
-						" ছবি"
-					]
-				}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-					className: "text-sm font-bold text-slate-900",
-					children: a.title
-				})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex items-center gap-1 shrink-0",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-						type: "button",
-						onClick: () => {
-							setFormError("");
-							setActFiles(null);
-							if (activityInputRef.current) activityInputRef.current.value = "";
-							setEditingActivity(a);
-							setActTitle(a.title);
-							setActCat(a.category);
-							setActDate(a.date);
-							setActDesc(a.description);
-							scrollToForm();
-						},
-						className: "rounded-lg p-2 text-slate-700 hover:bg-slate-100 cursor-pointer",
-						title: "সম্পাদনা",
-						children: /* @__PURE__ */ import_jsx_runtime.jsx(PenLine, { className: "h-4 w-4" })
-					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-						type: "button",
-						onClick: async () => {
-							const key = `activity:${a.id}`;
-							if (confirmDeleteKey !== key) {
-								setConfirmDeleteKey(key);
-								return;
-							}
-							try {
-								await adminDeleteDoc("activities", a.id, logMeta("ACTIVITY_DELETE", a.title));
-								if (editingActivity?.id === a.id) resetActivityForm();
-								setConfirmDeleteKey(null);
-								showToast("মুছে ফেলা হয়েছে", "কার্যক্রমটি মুছে ফেলা হয়েছে।");
-							} catch (err) {
-								showToast("ত্রুটি", err instanceof Error ? err.message : "মুছে ফেলা যায়নি।");
-							}
-						},
-						className: `rounded-lg px-2 py-1.5 text-xs font-semibold cursor-pointer ${confirmDeleteKey === `activity:${a.id}` ? "bg-red-700 text-white" : "text-red-700 hover:bg-red-50"}`,
-						children: confirmDeleteKey === `activity:${a.id}` ? "নিশ্চিত?" : /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "h-4 w-4" })
-					})]
-				})]
-			}, a.id))
-		})]
-	});
-	if (tab === "emergency") return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "space-y-6",
-		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
-			ref: formRef,
-			onSubmit: handleSaveEmergency,
-			className: "rounded-2xl border border-slate-200 bg-white p-6 space-y-4 scroll-mt-24",
-			children: [
-				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex items-center justify-between",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h3", {
-						className: "text-base font-bold text-slate-900 flex items-center gap-2",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(PhoneCall, { className: "h-5 w-5 text-red-700" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: editingEmergency ? `জরুরি নম্বর সম্পাদনা — ${editingEmergency.organizationName}` : "যাচাইকৃত জরুরি যোগাযোগ যুক্ত করুন (নেছারাবাদ/স্বরূপকাঠি)" })]
-					}), editingEmergency && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-						type: "button",
-						onClick: resetEmergencyForm,
-						className: "inline-flex items-center gap-1 text-xs font-semibold text-slate-600 cursor-pointer",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "বাতিল" })]
-					})]
-				}),
-				formError && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-900",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleAlert, { className: "h-4 w-4 text-red-700 shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: formError })]
-				}),
-				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "grid grid-cols-1 sm:grid-cols-2 gap-4",
-					children: [
-						/* @__PURE__ */ import_jsx_runtime.jsx("select", {
-							value: emCat,
-							onChange: (e) => setEmCat(e.target.value),
-							className: "rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm",
-							children: Object.keys(EMERGENCY_CATEGORY_LABELS).map((cat) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
-								value: cat,
-								children: EMERGENCY_CATEGORY_LABELS[cat]
-							}, cat))
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-							type: "text",
-							required: true,
-							value: emName,
-							onChange: (e) => setEmName(e.target.value),
-							placeholder: "প্রতিষ্ঠানের নাম",
-							className: "rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-							type: "tel",
-							inputMode: "tel",
-							required: true,
-							value: emNumber,
-							onChange: (e) => setEmNumber(e.target.value),
-							placeholder: "যাচাইকৃত ফোন নম্বর",
-							className: "rounded-xl border border-slate-300 px-3.5 py-2 text-sm tabular-nums"
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-							type: "text",
-							required: true,
-							value: emAddress,
-							onChange: (e) => setEmAddress(e.target.value),
-							placeholder: "ঠিকানা",
-							className: "rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-						})
-					]
-				}),
-				/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-					type: "submit",
-					disabled: busy,
-					className: "inline-flex items-center gap-2 rounded-xl bg-red-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-800 cursor-pointer",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: busy ? "যুক্ত হচ্ছে..." : editingEmergency ? "পরিবর্তন সেভ করুন" : "জরুরি নম্বর যুক্ত করুন" })]
-				})
-			]
-		}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-			className: "space-y-3",
-			children: emergencyContacts.map((c) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "rounded-2xl border border-slate-200 bg-white p-4 flex items-center justify-between gap-3",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-					className: "text-xs text-slate-500",
-					children: [
-						EMERGENCY_CATEGORY_LABELS[c.category] || c.category,
-						" · ",
-						c.address
-					]
-				}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-					className: "text-sm font-bold text-slate-900",
-					children: [
-						c.organizationName,
-						" — ",
-						c.contactNumber
-					]
-				})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex items-center gap-1 shrink-0",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-						type: "button",
-						onClick: () => {
-							setFormError("");
-							setEditingEmergency(c);
-							setEmCat(c.category);
-							setEmName(c.organizationName);
-							setEmNumber(c.contactNumber);
-							setEmAddress(c.address);
-							scrollToForm();
-						},
-						className: "rounded-lg p-2 text-slate-700 hover:bg-slate-100 cursor-pointer",
-						children: /* @__PURE__ */ import_jsx_runtime.jsx(PenLine, { className: "h-4 w-4" })
-					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-						type: "button",
-						onClick: async () => {
-							const key = `emergency:${c.id}`;
-							if (confirmDeleteKey !== key) {
-								setConfirmDeleteKey(key);
-								return;
-							}
-							try {
-								await adminDeleteDoc("emergency_contacts", c.id, logMeta("EMERGENCY_DELETE", c.organizationName));
-								if (editingEmergency?.id === c.id) resetEmergencyForm();
-								setConfirmDeleteKey(null);
-								showToast("মুছে ফেলা হয়েছে", "জরুরি নম্বর মুছে ফেলা হয়েছে।");
-							} catch (err) {
-								showToast("ত্রুটি", err instanceof Error ? err.message : "মুছে ফেলা যায়নি।");
-							}
-						},
-						className: `rounded-lg px-2 py-1.5 text-xs font-semibold cursor-pointer ${confirmDeleteKey === `emergency:${c.id}` ? "bg-red-700 text-white" : "text-red-700 hover:bg-red-50"}`,
-						children: confirmDeleteKey === `emergency:${c.id}` ? "নিশ্চিত?" : /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "h-4 w-4" })
-					})]
-				})]
-			}, c.id))
-		})]
-	});
-	if (tab === "faqs") return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "space-y-6",
-		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
-			ref: formRef,
-			onSubmit: handleSaveFaq,
-			className: "rounded-2xl border border-slate-200 bg-white p-6 space-y-4 scroll-mt-24",
-			children: [
-				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex items-center justify-between",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h3", {
-						className: "text-base font-bold text-slate-900 flex items-center gap-2",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(BookOpen, { className: "h-5 w-5 text-emerald-700" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: editingFaq ? "প্রশ্নোত্তর / ব্লগ সম্পাদনা" : "রক্তদান বিষয়ক প্রশ্নোত্তর ও ব্লগ যুক্ত করুন" })]
-					}), editingFaq && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-						type: "button",
-						onClick: resetFaqForm,
-						className: "inline-flex items-center gap-1 text-xs font-semibold text-slate-600 cursor-pointer",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "বাতিল" })]
-					})]
-				}),
-				formError && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-900",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleAlert, { className: "h-4 w-4 text-red-700 shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: formError })]
-				}),
-				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "grid grid-cols-1 sm:grid-cols-2 gap-4",
-					children: [
-						/* @__PURE__ */ import_jsx_runtime.jsx("select", {
-							value: faqTopic,
-							onChange: (e) => setFaqTopic(e.target.value),
-							className: "rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm",
-							children: Object.keys(FAQ_TOPIC_LABELS).map((t) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
-								value: t,
-								children: FAQ_TOPIC_LABELS[t]
-							}, t))
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-							type: "text",
-							value: faqNote,
-							onChange: (e) => setFaqNote(e.target.value),
-							placeholder: "স্বাস্থ্য পর্যালোচনা নোট",
-							className: "rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-							type: "text",
-							required: true,
-							value: faqQuestion,
-							onChange: (e) => setFaqQuestion(e.target.value),
-							placeholder: "প্রশ্ন বা শিরোনাম",
-							className: "sm:col-span-2 rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
-							required: true,
-							rows: 4,
-							value: faqAnswer,
-							onChange: (e) => setFaqAnswer(e.target.value),
-							placeholder: "বিস্তারিত উত্তর বা শিক্ষামূলক তথ্য...",
-							className: "sm:col-span-2 rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-						})
-					]
-				}),
-				/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-					type: "submit",
-					disabled: busy,
-					className: "inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 cursor-pointer",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: editingFaq ? "আপডেট সেভ করুন" : "প্রশ্নোত্তর যুক্ত করুন" })]
-				})
-			]
-		}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-			className: "space-y-3",
-			children: faqs.map((f) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "rounded-2xl border border-slate-200 bg-white p-4 flex items-center justify-between gap-3",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-					className: "text-xs text-slate-500",
-					children: FAQ_TOPIC_LABELS[f.topic] || f.topic
-				}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-					className: "text-sm font-bold text-slate-900",
-					children: f.question
-				})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex items-center gap-1 shrink-0",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-						type: "button",
-						onClick: () => {
-							setFormError("");
-							setEditingFaq(f);
-							setFaqTopic(f.topic);
-							setFaqQuestion(f.question);
-							setFaqAnswer(f.answer);
-							setFaqNote(f.reviewedNote || "");
-							scrollToForm();
-						},
-						className: "rounded-lg p-2 text-slate-700 hover:bg-slate-100 cursor-pointer",
-						children: /* @__PURE__ */ import_jsx_runtime.jsx(PenLine, { className: "h-4 w-4" })
-					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-						type: "button",
-						onClick: async () => {
-							const key = `faq:${f.id}`;
-							if (confirmDeleteKey !== key) {
-								setConfirmDeleteKey(key);
-								return;
-							}
-							try {
-								await adminDeleteDoc("faqs", f.id, logMeta("FAQ_DELETE", f.question));
-								if (editingFaq?.id === f.id) resetFaqForm();
-								setConfirmDeleteKey(null);
-								showToast("মুছে ফেলা হয়েছে", "প্রশ্নোত্তরটি মুছে ফেলা হয়েছে।");
-							} catch (err) {
-								showToast("ত্রুটি", err instanceof Error ? err.message : "মুছে ফেলা যায়নি।");
-							}
-						},
-						className: `rounded-lg px-2 py-1.5 text-xs font-semibold cursor-pointer ${confirmDeleteKey === `faq:${f.id}` ? "bg-red-700 text-white" : "text-red-700 hover:bg-red-50"}`,
-						children: confirmDeleteKey === `faq:${f.id}` ? "নিশ্চিত?" : /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "h-4 w-4" })
-					})]
-				})]
-			}, f.id))
-		})]
-	});
-	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "space-y-6",
-		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
-			onSubmit: handleAddAnnouncement,
-			className: "rounded-2xl border border-slate-200 bg-white p-6 space-y-4",
-			children: [
-				/* @__PURE__ */ import_jsx_runtime.jsxs("h3", {
-					className: "text-base font-bold text-slate-900 flex items-center gap-2",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Megaphone, { className: "h-5 w-5 text-amber-600" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "হোমপেজ জরুরি ঘোষণা প্রকাশ করুন" })]
-				}),
-				/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-					type: "text",
-					required: true,
-					value: annTitle,
-					onChange: (e) => setAnnTitle(e.target.value),
-					placeholder: "ঘোষণার শিরোনাম",
-					className: "w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-				}),
-				/* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
-					required: true,
-					rows: 2,
-					value: annMessage,
-					onChange: (e) => setAnnMessage(e.target.value),
-					placeholder: "ঘোষণার বিস্তারিত...",
-					className: "w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-				}),
-				/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-					type: "submit",
-					disabled: busy,
-					className: "rounded-xl bg-amber-600 px-5 py-2 text-sm font-semibold text-white hover:bg-amber-700 cursor-pointer",
-					children: "ঘোষণা প্রকাশ করুন"
-				}),
-				announcements.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: "pt-3 border-t border-slate-100 space-y-2",
-					children: announcements.map((a) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex items-center justify-between text-sm",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-							className: "font-semibold text-slate-800",
-							children: a.title
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							type: "button",
-							onClick: async () => {
-								const key = `ann:${a.id}`;
-								if (confirmDeleteKey !== key) {
-									setConfirmDeleteKey(key);
-									return;
-								}
-								try {
-									await adminDeleteDoc("announcements", a.id, logMeta("ANNOUNCEMENT_DELETE", a.title));
-									setConfirmDeleteKey(null);
-									showToast("মুছে ফেলা হয়েছে", "ঘোষণাটি মুছে ফেলা হয়েছে।");
-								} catch (err) {
-									showToast("ত্রুটি", err instanceof Error ? err.message : "মুছে ফেলা যায়নি।");
-								}
-							},
-							className: `rounded-lg px-2 py-1 text-xs font-semibold cursor-pointer ${confirmDeleteKey === `ann:${a.id}` ? "bg-red-700 text-white" : "text-red-700 hover:underline"}`,
-							children: confirmDeleteKey === `ann:${a.id}` ? "নিশ্চিত?" : "মুছুন"
-						})]
-					}, a.id))
-				})
-			]
-		}), /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
-			onSubmit: handleSendNotification,
-			className: "rounded-2xl border border-slate-200 bg-white p-6 space-y-4",
-			children: [
-				/* @__PURE__ */ import_jsx_runtime.jsxs("h3", {
-					className: "text-base font-bold text-slate-900 flex items-center gap-2",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Bell, { className: "h-5 w-5 text-red-700" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "কাস্টম নোটিফিকেশন পাঠান (FCM & History)" })]
-				}),
-				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "grid grid-cols-1 sm:grid-cols-2 gap-4",
-					children: [
-						/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-							type: "text",
-							required: true,
-							value: notifTitle,
-							onChange: (e) => setNotifTitle(e.target.value),
-							placeholder: "নোটিফিকেশন শিরোনাম",
-							className: "rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsxs("select", {
-							value: notifAudience,
-							onChange: (e) => setNotifAudience(e.target.value),
-							className: "rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm",
-							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-									value: "ALL",
-									children: "সকল ব্যবহারকারী"
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-									value: "APPROVED_DONORS",
-									children: "শুধু অনুমোদিত রক্তদাতা"
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-									value: "ADMINS",
-									children: "শুধু অ্যাডমিনবৃন্দ"
-								})
-							]
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsxs("select", {
-							value: notifCat,
-							onChange: (e) => setNotifCat(e.target.value),
-							className: "rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm",
-							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-									value: "ANNOUNCEMENT",
-									children: "গুরুত্বপূর্ণ ঘোষণা"
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-									value: "BLOOD_REQUEST",
-									children: "নতুন রক্তের আবেদন"
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-									value: "DONOR_APPROVAL",
-									children: "রক্তদাতা অনুমোদন"
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-									value: "CAMPAIGN",
-									children: "রক্তদান ক্যাম্পেইন"
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-									value: "EMERGENCY",
-									children: "জরুরি আপডেট"
-								})
-							]
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex items-center gap-2",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
-								className: "relative flex-1 inline-flex items-center gap-2 rounded-xl border border-dashed border-slate-300 px-3.5 py-2 text-xs text-slate-700 cursor-pointer hover:bg-slate-50",
-								children: [
-									/* @__PURE__ */ import_jsx_runtime.jsx(Upload, { className: "h-4 w-4 text-red-700 shrink-0" }),
-									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: "truncate",
-										children: notifFile ? notifFile.name : "ঐচ্ছিক ছবি যুক্ত করুন"
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-										ref: notifInputRef,
-										type: "file",
-										accept: "image/*",
-										className: "sr-only",
-										onChange: (e) => {
-											setFormError("");
-											setNotifFile(e.target.files?.[0] || null);
-										}
-									})
-								]
-							}), notifPreview && /* @__PURE__ */ import_jsx_runtime.jsx("img", {
-								src: notifPreview,
-								alt: "Notification Preview",
-								className: "h-10 w-10 rounded-lg border border-slate-200 object-cover shrink-0"
-							})]
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
-							required: true,
-							rows: 3,
-							value: notifMessage,
-							onChange: (e) => setNotifMessage(e.target.value),
-							placeholder: "নোটিফিকেশন বার্তা...",
-							className: "sm:col-span-2 rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-						})
-					]
-				}),
-				/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-					type: "submit",
-					disabled: busy,
-					className: "rounded-xl bg-red-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-800 cursor-pointer",
-					children: busy ? "পাঠানো হচ্ছে..." : "এখনই পাঠান (Send Now)"
-				}),
-				notifications.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "pt-4 border-t border-slate-100 space-y-2",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx("h4", {
-						className: "text-sm font-bold text-slate-800",
-						children: "প্রেরিত নোটিফিকেশন ইতিহাস"
-					}), notifications.map((n) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "rounded-xl border border-slate-100 bg-slate-50 p-3 text-sm",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex items-center justify-between",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "font-bold text-slate-900",
-								children: n.title
-							}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-								className: "text-xs text-slate-500",
-								children: [
-									n.sentByName,
-									" · ",
-									n.audience
-								]
-							})]
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "mt-1 text-xs text-slate-600",
-							children: n.message
-						})]
-					}, n.id))]
-				})
-			]
-		})]
-	});
-};
-// src/pages/AdminPortal.tsx
-var AdminPortal = ({ onExitAdmin }) => {
-	const { user, adminUser, setAdminUser, adminOtpToken, setAdminOtpToken, isAuthorizedAdmin, appUpdateConfig, logout, showToast } = useNBDC();
-	const [tab, setTab] = import_react.useState("overview");
-	const [loginEmail, setLoginEmail] = import_react.useState(AUTHORIZED_OWNER_EMAIL);
-	const [loginPass, setLoginPass] = import_react.useState("");
-	const [authError, setAuthError] = import_react.useState("");
-	const [authLoading, setAuthLoading] = import_react.useState(false);
-	const [smtpConfigured, setSmtpConfigured] = import_react.useState(null);
-	const [otpRequested, setOtpRequested] = import_react.useState(false);
-	const [otpInput, setOtpInput] = import_react.useState("");
-	const [otpError, setOtpError] = import_react.useState("");
-	const [gmailApprovalSending, setGmailApprovalSending] = import_react.useState(false);
-	const [gmailApprovalSent, setGmailApprovalSent] = import_react.useState(false);
-	const [gmailApprovalError, setGmailApprovalError] = import_react.useState("");
-	const [gmailCooldown, setGmailCooldown] = import_react.useState(0);
-	const [donors, setDonors] = import_react.useState([]);
-	const [donationUpdates, setDonationUpdates] = import_react.useState([]);
-	const [bloodRequests, setBloodRequests] = import_react.useState([]);
-	const [requestStatusFilter, setRequestStatusFilter] = import_react.useState("PENDING");
-	const [logs, setLogs] = import_react.useState([]);
-	const [visitorStats, setVisitorStats] = import_react.useState([]);
-	const [adminAlerts, setAdminAlerts] = import_react.useState([]);
-	const [devicesList, setDevicesList] = import_react.useState([]);
-	const [editingDeviceId, setEditingDeviceId] = import_react.useState(null);
-	const [deviceNameDraft, setDeviceNameDraft] = import_react.useState("");
-	const [savingDeviceId, setSavingDeviceId] = import_react.useState(null);
-	const [dataLoading, setDataLoading] = import_react.useState(false);
-	const [updVersionCode, setUpdVersionCode] = import_react.useState(String(4));
-	const [updVersionName, setUpdVersionName] = import_react.useState("1.2");
-	const [updApkUrl, setUpdApkUrl] = import_react.useState(DEFAULT_APK_DOWNLOAD_URL);
-	const [updForce, setUpdForce] = import_react.useState(true);
-	const [updTitle, setUpdTitle] = import_react.useState("অ্যাপ আপডেট করুন");
-	const [updMessage, setUpdMessage] = import_react.useState("নতুন ফিচার ও উন্নয়ন পেতে এখনই NBDC অ্যাপটি আপডেট করুন। আপডেট না করা পর্যন্ত অ্যাপ ব্যবহার করা যাবে না।");
-	const [updSaving, setUpdSaving] = import_react.useState(false);
-	const [searchText, setSearchText] = import_react.useState("");
-	const [filterGroup, setFilterGroup] = import_react.useState("ALL");
-	const [filterStatus, setFilterStatus] = import_react.useState("ALL");
-	const [filterEligibility, setFilterEligibility] = import_react.useState("ALL");
-	const [selectedDonor, setSelectedDonor] = import_react.useState(null);
-	const [editFullName, setEditFullName] = import_react.useState("");
-	const [editBloodGroup, setEditBloodGroup] = import_react.useState("O+");
-	const [editAddress, setEditAddress] = import_react.useState("");
-	const [editDob, setEditDob] = import_react.useState("");
-	const [editLastDate, setEditLastDate] = import_react.useState("");
-	const [editCount, setEditCount] = import_react.useState("");
-	const [savingDonor, setSavingDonor] = import_react.useState(false);
-	const [showManualDonorForm, setShowManualDonorForm] = import_react.useState(false);
-	const [mName, setMName] = import_react.useState("");
-	const [mGroup, setMGroup] = import_react.useState("O+");
-	const [mMobile, setMMobile] = import_react.useState("");
-	const [mAddress, setMAddress] = import_react.useState("");
-	const [mLastDate, setMLastDate] = import_react.useState("");
-	const [mCount, setMCount] = import_react.useState("0");
-	const [displayNameDraft, setDisplayNameDraft] = import_react.useState("");
-	const [passwordModalOpen, setPasswordModalOpen] = import_react.useState(false);
-	const [currentAdminPass, setCurrentAdminPass] = import_react.useState("");
-	const [newAdminPass, setNewAdminPass] = import_react.useState("");
-	const [confirmAdminPass, setConfirmAdminPass] = import_react.useState("");
-	const [passBusy, setPassBusy] = import_react.useState(false);
-	const [passMessage, setPassMessage] = import_react.useState("");
-	const [passError, setPassError] = import_react.useState("");
-	import_react.useEffect(() => {
-		fetch("/api/health").then((r) => r.json()).then((d) => {
-			setSmtpConfigured(Boolean(d.integrations?.smtpConfigured));
-		}).catch(() => setSmtpConfigured(false));
-	}, []);
-	import_react.useEffect(() => {
-		if (adminUser?.displayName) setDisplayNameDraft(adminUser.displayName);
-	}, [adminUser?.displayName]);
-	import_react.useEffect(() => {
-		if (adminUser?.devices) setDevicesList(adminUser.devices);
-		else if (adminUser?.lastDeviceInfo) setDevicesList([adminUser.lastDeviceInfo]);
-	}, [adminUser?.devices, adminUser?.lastDeviceInfo]);
-	import_react.useEffect(() => {
-		if (gmailCooldown <= 0) return;
-		const timer = window.setTimeout(() => {
-			setGmailCooldown((prev) => Math.max(0, prev - 1));
-		}, 1e3);
-		return () => window.clearTimeout(timer);
-	}, [gmailCooldown]);
-	const hasHydratedUpdateConfigRef = import_react.useRef(false);
-	import_react.useEffect(() => {
-		if (appUpdateConfig && !hasHydratedUpdateConfigRef.current) {
-			hasHydratedUpdateConfigRef.current = true;
-			setUpdVersionCode(String(appUpdateConfig.latestVersionCode));
-			setUpdVersionName(appUpdateConfig.latestVersionName);
-			setUpdApkUrl(appUpdateConfig.apkUrl);
-			setUpdForce(appUpdateConfig.forceUpdate);
-			setUpdTitle(appUpdateConfig.title || "অ্যাপ আপডেট করুন");
-			setUpdMessage(appUpdateConfig.message || "");
-		}
-	}, [appUpdateConfig]);
-	const loadAllAdminData = async () => {
-		setDataLoading(true);
-		try {
-			const [dList, uList, rList, vList, lList, alertsList, freshAdmin] = await Promise.all([
-				fetchAllDonorsAdmin().catch(() => []),
-				fetchPendingDonationUpdates().catch(() => []),
-				fetchAllBloodRequestsAdmin().catch(() => []),
-				fetchVisitorStats().catch(() => []),
-				fetchAdminLogs().catch(() => []),
-				fetchAdminNotifications().catch(() => []),
-				adminUser ? fetchAdminProfile(adminUser.uid).catch(() => null) : Promise.resolve(null)
-			]);
-			setDonors(dList);
-			setDonationUpdates(uList);
-			setBloodRequests(rList);
-			setVisitorStats(vList);
-			setLogs(lList);
-			setAdminAlerts(alertsList);
-			if (freshAdmin) {
-				setAdminUser(freshAdmin);
-				setDevicesList(freshAdmin.devices?.length ? freshAdmin.devices : freshAdmin.lastDeviceInfo ? [freshAdmin.lastDeviceInfo] : []);
-			}
-			if (adminUser) {
-				bootstrapOfficialNbdcContent({
-					adminUid: adminUser.uid,
-					adminName: adminUser.displayName
-				}).catch(() => void 0);
-				checkAndNotifyThreeMonthEligibleDonors({
-					donors: dList,
-					adminUid: adminUser.uid,
-					adminName: adminUser.displayName
-				}).then(async (newlyEligible) => {
-					if (newlyEligible.length > 0) {
-						const latestAlerts = await fetchAdminNotifications().catch(() => alertsList);
-						setAdminAlerts(latestAlerts);
-						showToast("৩ মাস পূর্ণ: রক্তদাতা প্রস্তুত!", `${newlyEligible.length} জন রক্তদাতার রক্তদানের ৩ মাস পূর্ণ হয়েছে। ডোনার ডিরেক্টরিতে সবার আগে দেখানো হচ্ছে।`);
-					}
-				}).catch(() => void 0);
-			}
-		} finally {
-			setDataLoading(false);
-		}
-	};
-	import_react.useEffect(() => {
-		if (isAuthorizedAdmin && (smtpConfigured === false || adminOtpToken)) loadAllAdminData();
-	}, [
-		isAuthorizedAdmin,
-		smtpConfigured,
-		adminOtpToken
-	]);
-	const handleGoogleAdminLogin = async () => {
-		setAuthError("");
-		setAuthLoading(true);
-		try {
-			const provider = new GoogleAuthProvider();
-			provider.setCustomParameters({ prompt: "select_account" });
-			const res = await signInWithPopup(auth, provider);
-			const deviceInfo = await collectClientDeviceInfoAsync();
-			if (res.user.email?.toLowerCase() === "nesarabadblooddonorclub2017@gmail.com") {
-				const admin = await upsertOwnerAdminOnLogin({
-					uid: res.user.uid,
-					email: res.user.email,
-					deviceInfo
-				});
-				setAdminUser(admin);
-				setDevicesList(admin.devices || [deviceInfo]);
-				await writeAdminLog({
-					adminId: admin.uid,
-					adminDisplayName: admin.displayName,
-					action: "ADMIN_LOGIN",
-					targetId: admin.uid,
-					details: "Google ভেরিফাইড সেশন লগইন",
-					deviceInfo: deviceInfo.approximateSummary
-				}).catch(() => void 0);
-			} else await recordAdminDeviceLogin(res.user.uid, deviceInfo);
-		} catch (err) {
-			setAuthError(err instanceof Error ? err.message : "Google লগইন সম্পন্ন হয়নি।");
-		} finally {
-			setAuthLoading(false);
-		}
-	};
-	const handleEmailPassAdminLogin = async (e) => {
-		e.preventDefault();
-		setAuthError("");
-		setAuthLoading(true);
-		try {
-			const res = await signInWithEmailAndPassword(auth, loginEmail.trim(), loginPass);
-			if (!res.user.emailVerified) {
-				await sendEmailVerification(res.user).catch(() => void 0);
-				setAuthError("নিরাপত্তার স্বার্থে আপনার ইমেইল একবার ভেরিফাই করা প্রয়োজন। আপনার Gmail ইনবক্সে ভেরিফিকেশন লিংক পাঠানো হয়েছে—লিংকে ক্লিক করে তারপর আবার লগইন করুন।");
-				setAuthLoading(false);
-				return;
-			}
-			const deviceInfo = await collectClientDeviceInfoAsync();
-			if (res.user.email?.toLowerCase() === "nesarabadblooddonorclub2017@gmail.com") {
-				const admin = await upsertOwnerAdminOnLogin({
-					uid: res.user.uid,
-					email: res.user.email,
-					deviceInfo
-				});
-				setAdminUser(admin);
-				setDevicesList(admin.devices || [deviceInfo]);
-				await writeAdminLog({
-					adminId: admin.uid,
-					adminDisplayName: admin.displayName,
-					action: "ADMIN_LOGIN",
-					targetId: admin.uid,
-					details: "Email/Password ভেরিফাইড লগইন",
-					deviceInfo: deviceInfo.approximateSummary
-				}).catch(() => void 0);
-			} else await recordAdminDeviceLogin(res.user.uid, deviceInfo);
-		} catch (err) {
-			setAuthError(err instanceof Error ? err.message : "ইমেইল বা পাসওয়ার্ড সঠিক নয়।");
-		} finally {
-			setAuthLoading(false);
-		}
-	};
-	const handleRequestEmailOtp = async () => {
-		if (!user) return;
-		setOtpError("");
-		try {
-			const idToken = await user.getIdToken();
-			const resp = await fetch("/api/admin/send-email-otp", {
-				method: "POST",
-				headers: { Authorization: `Bearer ${idToken}` }
-			});
-			const data = await resp.json();
-			if (!resp.ok || !data.ok) {
-				setOtpError(data.error || "OTP পাঠানো সম্ভব হয়নি।");
-				return;
-			}
-			setOtpRequested(true);
-			showToast("OTP পাঠানো হয়েছে", data.message || "আপনার ইমেইল ইনবক্স দেখুন।");
-		} catch {
-			setOtpError("OTP সার্ভারে সংযোগ করা যায়নি।");
-		}
-	};
-	const handleVerifyEmailOtp = async (e) => {
-		e.preventDefault();
-		if (!user) return;
-		setOtpError("");
-		try {
-			const idToken = await user.getIdToken();
-			const resp = await fetch("/api/admin/verify-email-otp", {
-				method: "POST",
-				headers: {
-					"Content-Type": "application/json",
-					Authorization: `Bearer ${idToken}`
-				},
-				body: JSON.stringify({ otp: otpInput.trim() })
-			});
-			const data = await resp.json();
-			if (!resp.ok || !data.ok || !data.otpSessionToken) {
-				setOtpError(data.error || "OTP যাচাই ব্যর্থ।");
-				return;
-			}
-			setAdminOtpToken(data.otpSessionToken);
-			showToast("যাচাই সম্পন্ন", "অ্যাডমিন ড্যাশবোর্ড আনলক হয়েছে।");
-		} catch {
-			setOtpError("OTP যাচাই করা যায়নি।");
-		}
-	};
-	if (!isAuthorizedAdmin || !adminUser) return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-		className: "min-h-screen bg-slate-50 flex items-center justify-center p-4 pt-safe pb-safe",
-		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-			className: "w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 space-y-6",
-			children: [
-				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "text-center",
-					children: [
-						/* @__PURE__ */ import_jsx_runtime.jsx("img", {
-							src: NBDC_LOGO_PATH,
-							alt: "NBDC",
-							className: "mx-auto h-14 w-14 rounded-full border border-slate-200 object-cover"
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
-							className: "mt-3 text-xl font-bold text-slate-900",
-							children: "NBDC সুরক্ষিত অ্যাডমিন প্যানেল"
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "mt-1 text-xs text-slate-600",
-							children: "শুধুমাত্র অনুমোদিত ও ভেরিফাইড অ্যাডমিনিস্ট্রেটরদের জন্য সংরক্ষিত।"
-						})
-					]
-				}),
-				user && !isAuthorizedAdmin && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-900",
-					children: [
-						"বর্তমান অ্যাকাউন্ট (",
-						user.email || user.uid,
-						") অ্যাডমিন হিসেবে অনুমোদিত নয়। অনুগ্রহ করে অনুমোদিত অ্যাডমিন ইমেইল (",
-						"nesarabadblooddonorclub2017@gmail.com",
-						") দিয়ে লগইন করুন।"
-					]
-				}),
-				authError && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: "rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-800",
-					children: authError
-				}),
-				/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-					type: "button",
-					disabled: authLoading,
-					onClick: handleGoogleAdminLogin,
-					className: "w-full min-h-[46px] inline-flex items-center justify-center gap-2 rounded-xl bg-red-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-red-800 cursor-pointer",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx(ShieldCheck, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Google দিয়ে অ্যাডমিন লগইন করুন" })]
-				}),
-				/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
-					onSubmit: handleEmailPassAdminLogin,
-					className: "space-y-3 pt-3 border-t border-slate-100",
-					children: [
-						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "text-xs font-semibold text-slate-600",
-							children: "অথবা ভেরিফাইড ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন:"
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-							type: "email",
-							required: true,
-							value: loginEmail,
-							onChange: (e) => setLoginEmail(e.target.value),
-							placeholder: "Admin Email",
-							className: "w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-							type: "password",
-							required: true,
-							value: loginPass,
-							onChange: (e) => setLoginPass(e.target.value),
-							placeholder: "Password",
-							className: "w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							type: "submit",
-							disabled: authLoading,
-							className: "w-full min-h-[42px] rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer",
-							children: "ইমেইল দিয়ে লগইন"
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							type: "button",
-							disabled: authLoading,
-							onClick: async () => {
-								setAuthError("");
-								const target = loginEmail.trim().toLowerCase();
-								if (!target) {
-									setAuthError("প্রথমে উপরের ঘরে আপনার অ্যাডমিন ইমেইল লিখুন।");
-									return;
-								}
-								setAuthLoading(true);
-								try {
-									await sendPasswordResetEmail(auth, target);
-									showToast("রিসেট লিংক পাঠানো হয়েছে", `${target} জিমেইলে পাসওয়ার্ড রিসেট লিংক/নির্দেশনা পাঠানো হয়েছে।`);
-								} catch (err) {
-									setAuthError(err instanceof Error ? err.message : "রিসেট ইমেইল পাঠানো যায়নি।");
-								} finally {
-									setAuthLoading(false);
-								}
-							},
-							className: "w-full text-center text-xs font-semibold text-red-700 hover:underline pt-1 cursor-pointer",
-							children: "পাসওয়ার্ড ভুলে গেছেন? জিমেইলে রিসেট লিংক পাঠান"
-						})
-					]
-				}),
-				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex items-center justify-between pt-2 text-xs",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-						type: "button",
-						onClick: onExitAdmin,
-						className: "font-semibold text-slate-600 hover:text-slate-900 cursor-pointer",
-						children: "← পাবলিক অ্যাপে ফিরুন"
-					}), user && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-						type: "button",
-						onClick: logout,
-						className: "font-semibold text-red-700 hover:underline cursor-pointer",
-						children: "লগআউট"
-					})]
-				})
-			]
-		})
-	});
-	if (smtpConfigured && !adminOtpToken) return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-		className: "min-h-screen bg-slate-50 flex items-center justify-center p-4 pt-safe pb-safe",
-		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-			className: "w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 space-y-5",
-			children: [
-				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex items-center gap-3",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "flex h-11 w-11 items-center justify-center rounded-xl bg-red-50 text-red-700",
-						children: /* @__PURE__ */ import_jsx_runtime.jsx(KeyRound, { className: "h-6 w-6" })
-					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-						className: "text-lg font-bold text-slate-900",
-						children: "অ্যাডমিন ইমেইল OTP যাচাইকরণ"
-					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-						className: "text-xs text-slate-600",
-						children: adminUser.email
-					})] })]
-				}),
-				otpError && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: "rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800",
-					children: otpError
-				}),
-				!otpRequested ? /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-					type: "button",
-					onClick: handleRequestEmailOtp,
-					className: "w-full min-h-[44px] rounded-xl bg-red-700 text-sm font-bold text-white hover:bg-red-800 cursor-pointer",
-					children: "ইমেইলে ৬ ডিজিটের OTP পাঠান"
-				}) : /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
-					onSubmit: handleVerifyEmailOtp,
-					className: "space-y-3",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-						type: "text",
-						required: true,
-						maxLength: 6,
-						value: otpInput,
-						onChange: (e) => setOtpInput(e.target.value),
-						placeholder: "৬ ডিজিটের কোড লিখুন",
-						className: "w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm tracking-widest tabular-nums"
-					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-						type: "submit",
-						className: "w-full min-h-[44px] rounded-xl bg-emerald-700 text-sm font-bold text-white hover:bg-emerald-800 cursor-pointer",
-						children: "কোড যাচাই করে প্রবেশ করুন"
-					})]
-				})
-			]
-		})
-	});
-	const approvedDonors = donors.filter((d) => d.status === "APPROVED");
-	const pendingDonors = donors.filter((d) => d.status === "PENDING");
-	const rejectedDonors = donors.filter((d) => d.status === "REJECTED");
-	const pendingRequestsCount = bloodRequests.filter((r) => r.status === "PENDING").length;
-	const approvedRequestsCount = bloodRequests.filter((r) => r.status === "APPROVED").length;
-	const fulfilledRequestsCount = bloodRequests.filter((r) => r.status === "FULFILLED").length;
-	const rejectedRequestsCount = bloodRequests.filter((r) => r.status === "REJECTED").length;
-	const todayKey = getLocalTodayDateKey();
-	const monthPrefix = todayKey.slice(0, 7);
-	const totalVisitors = visitorStats.reduce((s, v) => s + (v.count || 0), 0);
-	const dailyVisitors = visitorStats.find((v) => v.date === todayKey)?.count || 0;
-	const monthlyVisitors = visitorStats.filter((v) => v.date.startsWith(monthPrefix)).reduce((s, v) => s + (v.count || 0), 0);
-	const visitorMap = new Map(visitorStats.map((v) => [v.date, v.count || 0]));
-	const last14Days = Array.from({ length: 14 }, (_, idx) => {
-		const d = /* @__PURE__ */ new Date();
-		d.setDate(d.getDate() - (13 - idx));
-		const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-		return {
-			date: key,
-			shortLabel: `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`,
-			count: visitorMap.get(key) ?? 0
-		};
-	});
-	const maxDailyVisitorCount = Math.max(1, ...last14Days.map((d) => d.count));
-	const requestStatusBreakdown = [
-		{
-			label: "অপেক্ষমাণ (Pending)",
-			count: pendingRequestsCount,
-			barClass: "bg-amber-500"
-		},
-		{
-			label: "অনুমোদিত (Approved)",
-			count: approvedRequestsCount,
-			barClass: "bg-emerald-600"
-		},
-		{
-			label: "সম্পন্ন (Fulfilled)",
-			count: fulfilledRequestsCount,
-			barClass: "bg-slate-800"
-		},
-		{
-			label: "বাতিল (Rejected)",
-			count: rejectedRequestsCount,
-			barClass: "bg-red-700"
-		}
-	];
-	const maxReqBreakdownCount = Math.max(1, ...requestStatusBreakdown.map((r) => r.count));
-	const bloodGroupCounts = BLOOD_GROUPS.map((bg) => ({
-		group: bg,
-		count: approvedDonors.filter((d) => d.bloodGroup === bg).length
-	}));
-	const maxBgCount = Math.max(1, ...bloodGroupCounts.map((b) => b.count));
-	const unreadAlerts = adminAlerts.filter((a) => !a.read);
-	const filteredDonors = donors.filter((d) => {
-		if (filterStatus !== "ALL" && d.status !== filterStatus) return false;
-		if (filterGroup !== "ALL" && d.bloodGroup !== filterGroup) return false;
-		const elig = getThreeMonthEligibility(d.lastDonationDate);
-		if (filterEligibility === "ELIGIBLE" && !elig.threeMonthsPassed) return false;
-		if (filterEligibility === "WAIT" && elig.threeMonthsPassed) return false;
-		if (searchText.trim()) {
-			const q = searchText.trim().toLowerCase();
-			return d.fullName.toLowerCase().includes(q) || d.address.toLowerCase().includes(q) || d.mobile.includes(q) || d.donorCode.toLowerCase().includes(q) || d.bloodGroup.toLowerCase().includes(q);
-		}
-		return true;
-	}).sort((a, b) => {
-		const eligA = getThreeMonthEligibility(a.lastDonationDate);
-		const eligB = getThreeMonthEligibility(b.lastDonationDate);
-		if (eligA.threeMonthsPassed !== eligB.threeMonthsPassed) return eligA.threeMonthsPassed ? -1 : 1;
-		const aApproved = a.status === "APPROVED" ? 1 : 0;
-		const bApproved = b.status === "APPROVED" ? 1 : 0;
-		if (aApproved !== bApproved) return bApproved - aApproved;
-		if (eligA.threeMonthsPassed && eligB.threeMonthsPassed) {
-			const aDays = eligA.daysSinceLast ?? 0;
-			const bDays = eligB.daysSinceLast ?? 0;
-			if (aDays !== bDays) return bDays - aDays;
-		}
-		return eligA.remainingDays - eligB.remainingDays;
-	});
-	const eligibleResultCount = filteredDonors.filter((d) => getThreeMonthEligibility(d.lastDonationDate).threeMonthsPassed).length;
-	const hasPerm = (perm) => adminUser.role === "OWNER" || adminUser.email.toLowerCase() === "nesarabadblooddonorclub2017@gmail.com" || adminUser.permissions.includes(perm);
-	const handlePublishFacebook = async (reqItem) => {
-		if (!user) return;
-		const shareText = formatBloodRequestShareText(reqItem);
-		try {
-			const idToken = await user.getIdToken();
-			const data = await (await fetch("/api/facebook/publish-request", {
-				method: "POST",
-				headers: {
-					"Content-Type": "application/json",
-					Authorization: `Bearer ${idToken}`,
-					...adminOtpToken ? { "x-admin-otp-token": adminOtpToken } : {}
-				},
-				body: JSON.stringify({ message: shareText })
-			})).json();
-			if (data.ok && data.postId) {
-				await adminUpdateBloodRequest({
-					requestId: reqItem.id,
-					requestCode: reqItem.requestCode,
-					updates: {
-						fbPublished: true,
-						fbPostId: data.postId,
-						status: "APPROVED"
-					},
-					adminUid: adminUser.uid,
-					adminName: adminUser.displayName,
-					action: "FACEBOOK_PUBLISH_SUCCESS"
-				});
-				await loadAllAdminData();
-				showToast("ফেসবুকে প্রকাশিত", `পোস্ট আইডি: ${data.postId}`);
-			} else {
-				await navigator.clipboard?.writeText(shareText);
-				showToast("কপি করা হয়েছে", data.message || data.error || "পোস্ট টেক্সট কপি করা হয়েছে — এখন অফিশিয়াল গ্রুপ বা পেজে পেস্ট করুন।");
-			}
-		} catch {
-			await navigator.clipboard?.writeText(shareText);
-			showToast("টেক্সট কপি হয়েছে", "অফিশিয়াল ফেসবুক গ্রুপ বা পেজে শেয়ার করুন।");
-		}
-	};
-	const handleManualCreateDonor = async (e) => {
-		e.preventDefault();
-		if (!isValidBdMobile(mMobile)) {
-			showToast("ত্রুটি", "সঠিক ১১ ডিজিটের মোবাইল নম্বর লিখুন (যেমন: 017XXXXXXXX)।");
-			return;
-		}
-		try {
-			await adminCreateDonor({
-				fullName: mName,
-				bloodGroup: mGroup,
-				mobile: mMobile,
-				address: mAddress,
-				dateOfBirth: "",
-				lastDonationDate: mLastDate,
-				previousDonationsCount: Number(mCount) || 0,
-				adminUid: adminUser.uid,
-				adminName: adminUser.displayName
-			});
-			setMName("");
-			setMMobile("");
-			setMAddress("");
-			setMLastDate("");
-			setMCount("0");
-			setShowManualDonorForm(false);
-			await loadAllAdminData();
-			showToast("সফল", "ম্যানুয়াল রক্তদাতা নিবন্ধিত ও অনুমোদিত হয়েছে।");
-		} catch (err) {
-			showToast("ত্রুটি", err instanceof Error ? err.message : "নিবন্ধন ব্যর্থ");
-		}
-	};
-	const handleRequestStatusUpdate = async (req, newStatus) => {
-		try {
-			await adminUpdateBloodRequest({
-				requestId: req.id,
-				requestCode: req.requestCode,
-				updates: { status: newStatus },
-				adminUid: adminUser.uid,
-				adminName: adminUser.displayName,
-				action: `BLOOD_REQUEST_${newStatus}`
-			});
-			setBloodRequests((prev) => prev.map((item) => item.id === req.id ? {
-				...item,
-				status: newStatus,
-				updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-			} : item));
-			if (newStatus === "APPROVED") {
-				await notifyBloodRequestApproved({
-					request: req,
-					adminUid: adminUser.uid,
-					adminName: adminUser.displayName
-				});
-				showToast("অনুমোদিত হয়েছে", `${req.requestCode} আবেদনটি এপ্রুভ হয়েছে এবং আবেদনকারীর কাছে নোটিফিকেশন পাঠানো হয়েছে।`);
-			} else if (newStatus === "FULFILLED") showToast("সম্পন্ন", `${req.requestCode} আবেদনটি সম্পন্ন হিসেবে চিহ্নিত হয়েছে।`);
-			else if (newStatus === "REJECTED") showToast("বাতিল", `${req.requestCode} আবেদনটি বাতিল করা হয়েছে।`);
-			loadAllAdminData();
-		} catch (err) {
-			showToast("ত্রুটি", err instanceof Error ? err.message : "আপডেট করা যায়নি");
-		}
-	};
-	const currentDeviceId = getOrCreateAdminDeviceId();
-	const filteredBloodRequests = requestStatusFilter === "ALL" ? bloodRequests : bloodRequests.filter((r) => r.status === requestStatusFilter);
-	const pendingDevicesCount = devicesList.filter((d) => d.approved === false).length;
-	const currentDeviceRecord = devicesList.find((d) => d.deviceId === currentDeviceId);
-	const hasOtherApprovedDevice = devicesList.some((d) => d.deviceId !== currentDeviceId && d.approved !== false);
-	if (Boolean(currentDeviceRecord && currentDeviceRecord.approved === false && hasOtherApprovedDevice)) {
-		const unlimitedGoogleApprovalUrl = `${ADMIN_APPROVAL_CALLBACK_URL}?approveDevice=${encodeURIComponent(currentDeviceId)}&mode=google`;
-		const handleSendGmailApprovalLink = async () => {
-			if (gmailCooldown > 0) return;
-			setGmailApprovalSending(true);
-			setGmailApprovalError("");
-			try {
-				await sendSignInLinkToEmail(auth, AUTHORIZED_OWNER_EMAIL, {
-					url: `${ADMIN_APPROVAL_CALLBACK_URL}?approveDevice=${encodeURIComponent(currentDeviceId)}`,
-					handleCodeInApp: true
-				});
-				setGmailApprovalSent(true);
-				setGmailCooldown(30);
-				showToast("অনুমোদন লিংক পাঠানো হয়েছে", `${AUTHORIZED_OWNER_EMAIL} ইনবক্সে গিয়ে লিংকে ক্লিক করুন।`);
-			} catch (err) {
-				const code = err?.code || "";
-				if (code === "auth/quota-exceeded") setGmailApprovalError("আজকের জন্য Firebase-এর ফ্রি ইমেইল লিংক লিমিট (দৈনিক সর্বোচ্চ ৫টি) শেষ হয়ে গেছে। এটি আমাদের অ্যাপের নয়, Google/Firebase-এর ফ্রি প্ল্যানের সীমা। এখন কোনো লিমিট ছাড়াই নিচের \"Google অনুমোদন লিংক শেয়ার/কপি করুন\" বাটন ব্যবহার করে সাথে সাথে অনুমোদন দিতে পারবেন।");
-				else if (code === "auth/too-many-requests") setGmailApprovalError("অল্প সময়ে অনেকবার ইমেইল পাঠানো হয়েছে। কয়েক মিনিট অপেক্ষা করুন অথবা নিচের লিমিট-মুক্ত Google অনুমোদন লিংক ব্যবহার করুন।");
-				else if (code === "auth/operation-not-allowed") setGmailApprovalError("Firebase Console → Authentication → Sign-in method → Email/Password → \"Email link (passwordless sign-in)\" অপশনটি চালু (Enable) করুন।");
-				else if (code === "auth/unauthorized-continue-uri") setGmailApprovalError("Firebase Console → Authentication → Settings → Authorized domains-এ \"zihadbro33-maker.github.io\" যুক্ত করুন।");
-				else setGmailApprovalError(err instanceof Error ? err.message : "জিমেইলে অনুমোদন লিংক পাঠানো যায়নি।");
-			} finally {
-				setGmailApprovalSending(false);
-			}
-		};
-		const handleShareGoogleApprovalLink = async () => {
-			try {
-				if (navigator.share) {
-					await navigator.share({
-						title: "NBDC ডিভাইস অনুমোদন",
-						text: `${AUTHORIZED_OWNER_EMAIL} দিয়ে নতুন NBDC অ্যাডমিন ডিভাইসটি অনুমোদন করুন:`,
-						url: unlimitedGoogleApprovalUrl
-					});
-					return;
-				}
-			} catch {}
-			try {
-				await navigator.clipboard.writeText(unlimitedGoogleApprovalUrl);
-				showToast("লিংক কপি হয়েছে", `যে ফোনে ${AUTHORIZED_OWNER_EMAIL} লগইন আছে সেখানে এই লিংকটি খুলে Google দিয়ে অনুমোদন দিন।`);
-			} catch {
-				showToast("কপি করা যায়নি", "অনুগ্রহ করে ব্রাউজারে আবার চেষ্টা করুন।");
-			}
-		};
-		return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-			className: "min-h-screen bg-slate-50 flex items-center justify-center p-4 pt-safe pb-safe",
-			children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "w-full max-w-md rounded-2xl border border-amber-200 bg-white p-7 space-y-5 text-center shadow-sm",
-				children: [
-					/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-700 border border-red-200",
-						children: /* @__PURE__ */ import_jsx_runtime.jsx(ShieldCheck, { className: "h-7 w-7" })
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-						className: "text-lg font-bold text-slate-900",
-						children: "জিমেইল অনুমোদন প্রয়োজন"
-					}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-						className: "mt-1.5 text-xs text-slate-600 leading-relaxed",
-						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
-								className: "text-slate-900 break-all",
-								children: AUTHORIZED_OWNER_EMAIL
-							}),
-							" ",
-							"ইমেইলে একটি অনুমোদন লিংক পাঠানো হবে। যে ফোনেই এই জিমেইল থাকুক না কেন, সেখান থেকে অনুমোদন দিলেই এখানে অটোমেটিক লগইন হয়ে যাবে।"
-						]
-					})] }),
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-left text-xs space-y-1",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "font-bold text-slate-900",
-							children: currentDeviceRecord?.model || "নতুন ডিভাইস"
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-							className: "text-slate-600",
-							children: [
-								currentDeviceRecord?.os,
-								" · ",
-								currentDeviceRecord?.browser
-							]
-						})]
-					}),
-					gmailApprovalError && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "rounded-xl border border-red-200 bg-red-50 p-3 text-left text-xs text-red-800 leading-relaxed",
-						children: gmailApprovalError
-					}),
-					gmailApprovalSent && !gmailApprovalError && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-900 leading-relaxed",
-						children: "অনুমোদন লিংক পাঠানো হয়েছে! জিমেইলের লিংকে ক্লিক করলেই অটোমেটিক লগইন হয়ে যাবে।"
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex flex-col gap-2.5",
-						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-								type: "button",
-								disabled: gmailApprovalSending || gmailCooldown > 0,
-								onClick: handleSendGmailApprovalLink,
-								className: "w-full min-h-[46px] rounded-xl bg-red-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer",
-								children: gmailApprovalSending ? "জিমেইলে পাঠানো হচ্ছে..." : gmailCooldown > 0 ? `আবার পাঠাতে ${gmailCooldown} সেকেন্ড অপেক্ষা করুন` : gmailApprovalSent ? "লিংক আবার পাঠান" : "জিমেইলে অনুমোদন লিংক পাঠান"
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-								type: "button",
-								onClick: handleShareGoogleApprovalLink,
-								className: "w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 hover:bg-slate-50 cursor-pointer",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Share2, { className: "h-4 w-4 text-red-700 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "লিমিট ছাড়া Google অনুমোদন লিংক শেয়ার / কপি করুন" })]
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-								className: "text-[11px] text-slate-500 leading-relaxed",
-								children: [
-									"ইমেইল লিমিট শেষ হলে এই লিংকটি যে ফোনে ",
-									AUTHORIZED_OWNER_EMAIL,
-									" লগইন আছে সেখানে খুলে যতবার খুশি অনুমোদন দিতে পারবেন।"
-								]
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex items-center justify-between pt-1 text-xs",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-									type: "button",
-									onClick: onExitAdmin,
-									className: "font-semibold text-slate-600 hover:text-slate-900 cursor-pointer",
-									children: "← পাবলিক অ্যাপে ফিরুন"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-									type: "button",
-									onClick: logout,
-									className: "font-semibold text-red-700 hover:underline cursor-pointer",
-									children: "লগআউট করুন"
-								})]
-							})
-						]
-					})
-				]
-			})
-		});
-	}
-	const tabs = [
-		{
-			id: "overview",
-			label: "ওভারভিউ ও অ্যানালিটিক্স",
-			visible: true
-		},
-		{
-			id: "donors",
-			label: "রক্তদাতা ডিরেক্টরি",
-			visible: hasPerm("donors")
-		},
-		{
-			id: "requests",
-			label: pendingRequestsCount > 0 ? `রক্তের আবেদন (${pendingRequestsCount})` : "রক্তের আবেদন",
-			visible: hasPerm("requests")
-		},
-		{
-			id: "sliders",
-			label: "হোম স্লাইডার",
-			visible: hasPerm("gallery")
-		},
-		{
-			id: "committee",
-			label: "কমিটি",
-			visible: hasPerm("committee")
-		},
-		{
-			id: "activities",
-			label: "কার্যক্রম ও গ্যালারি",
-			visible: hasPerm("activities")
-		},
-		{
-			id: "emergency",
-			label: "জরুরি নম্বর",
-			visible: hasPerm("emergency")
-		},
-		{
-			id: "faqs",
-			label: "প্রশ্নোত্তর ও ব্লগ",
-			visible: hasPerm("activities")
-		},
-		{
-			id: "notifications",
-			label: "নোটিফিকেশন",
-			visible: hasPerm("notifications")
-		},
-		{
-			id: "logs",
-			label: "অ্যাক্টিভিটি লগ",
-			visible: hasPerm("logs")
-		},
-		{
-			id: "devices",
-			label: pendingDevicesCount > 0 ? `বর্তমান ডিভাইস (${pendingDevicesCount})` : "বর্তমান ডিভাইস",
-			visible: true
-		},
-		{
-			id: "app-update",
-			label: "অ্যাপ আপডেট",
-			visible: true
-		}
-	];
-	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "min-h-screen bg-slate-50",
-		children: [
-			/* @__PURE__ */ import_jsx_runtime.jsxs("header", {
-				className: "sticky top-0 z-30 border-b border-slate-200 bg-white px-4 sm:px-6 header-safe pb-3.5",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-4",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex items-center gap-3",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("img", {
-							src: NBDC_LOGO_PATH,
-							alt: "NBDC",
-							className: "h-9 w-9 rounded-full border border-slate-200 object-cover"
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
-							className: "text-base font-bold text-slate-900",
-							children: "NBDC অ্যাডমিন ড্যাশবোর্ড"
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-							className: "text-xs text-slate-500",
-							children: [
-								adminUser.displayName,
-								" · ",
-								adminUser.role,
-								" · v",
-								"1.2"
-							]
-						})] })]
-					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex flex-wrap items-center gap-2",
-						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-								type: "button",
-								onClick: () => {
-									setPassError("");
-									setPassMessage("");
-									setPasswordModalOpen(true);
-								},
-								className: "inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx(KeyRound, { className: "h-3.5 w-3.5 text-red-700" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "পাসওয়ার্ড / ফরগেট" })]
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-								type: "button",
-								onClick: loadAllAdminData,
-								className: "rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer",
-								children: dataLoading ? "রিফ্রেশ হচ্ছে..." : "তথ্য রিফ্রেশ"
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-								type: "button",
-								onClick: onExitAdmin,
-								className: "rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer",
-								children: "পাবলিক অ্যাপ"
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-								type: "button",
-								onClick: logout,
-								className: "inline-flex items-center gap-1 rounded-xl bg-red-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-800 cursor-pointer",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx(LogOut, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "লগআউট" })]
-							})
-						]
-					})]
-				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: "mx-auto max-w-7xl mt-3 flex gap-1.5 overflow-x-auto pb-1",
-					children: tabs.filter((t) => t.visible).map((t) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-						type: "button",
-						onClick: () => setTab(t.id),
-						className: `rounded-lg px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition cursor-pointer ${tab === t.id ? "bg-red-700 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`,
-						children: t.label
-					}, t.id))
-				})]
-			}),
-			/* @__PURE__ */ import_jsx_runtime.jsxs("main", {
-				className: "mx-auto max-w-7xl p-4 sm:p-6 space-y-6",
-				children: [
-					unreadAlerts.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "rounded-2xl border-2 border-emerald-500 bg-emerald-50 p-4 sm:p-5 space-y-3",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex flex-wrap items-center justify-between gap-3",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex items-center gap-2.5",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-700 text-white shrink-0",
-									children: /* @__PURE__ */ import_jsx_runtime.jsx(BellRing, { className: "h-5 w-5" })
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
-									className: "text-sm sm:text-base font-bold text-emerald-950",
-									children: [
-										"৩ মাস পূর্ণ হওয়া রক্তদাতা নোটিফিকেশন (",
-										unreadAlerts.length,
-										"টি নতুন)"
-									]
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-xs text-emerald-800",
-									children: "নিচের রক্তদাতাদের সর্বশেষ রক্তদানের ৩ মাস পূর্ণ হয়েছে এবং ডোনার সার্চে তারা সবার উপরে অবস্থান করছেন।"
-								})] })]
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-								type: "button",
-								onClick: () => {
-									setFilterEligibility("ELIGIBLE");
-									setTab("donors");
-								},
-								className: "rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer",
-								children: "সকল প্রস্তুত রক্তদাতা দেখুন"
-							})]
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "space-y-2",
-							children: unreadAlerts.slice(0, 5).map((alert) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "rounded-xl border border-emerald-200 bg-white p-3 flex flex-wrap items-center justify-between gap-3 text-xs",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "font-bold text-slate-900",
-									children: alert.title
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-slate-600 mt-0.5",
-									children: alert.message
-								})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex items-center gap-2 shrink-0",
-									children: [
-										alert.mobile && /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
-											href: formatTelHref(alert.mobile),
-											className: "inline-flex items-center gap-1 rounded-lg bg-emerald-700 px-2.5 py-1 font-semibold text-white hover:bg-emerald-800",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx(Phone, { className: "h-3 w-3" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "কল" })]
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-											type: "button",
-											onClick: () => {
-												setSearchText(alert.mobile || alert.donorName);
-												setFilterEligibility("ALL");
-												setTab("donors");
-											},
-											className: "rounded-lg border border-emerald-300 px-2.5 py-1 font-semibold text-emerald-800 hover:bg-emerald-50 cursor-pointer",
-											children: "খুঁজুন"
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-											type: "button",
-											onClick: async () => {
-												try {
-													await markAdminNotificationRead(alert.id);
-													setAdminAlerts((prev) => prev.map((a) => a.id === alert.id ? {
-														...a,
-														read: true
-													} : a));
-												} catch (err) {
-													showToast("ত্রুটি", err instanceof Error ? err.message : "আপডেট করা যায়নি");
-												}
-											},
-											className: "rounded-lg bg-slate-100 px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-200 cursor-pointer",
-											children: "পঠিত"
-										})
-									]
-								})]
-							}, alert.id))
-						})]
-					}),
-					tab === "overview" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "space-y-6",
-						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "grid grid-cols-2 md:grid-cols-4 gap-4",
-								children: [
-									{
-										label: "মোট নিবন্ধিত রক্তদাতা",
-										val: donors.length
-									},
-									{
-										label: "অনুমোদিত রক্তদাতা",
-										val: approvedDonors.length
-									},
-									{
-										label: "অপেক্ষমাণ রক্তদাতা (Pending)",
-										val: pendingDonors.length
-									},
-									{
-										label: "প্রত্যাখ্যাত রক্তদাতা",
-										val: rejectedDonors.length
-									},
-									{
-										label: "মোট রক্তের আবেদন",
-										val: bloodRequests.length
-									},
-									{
-										label: "অনুমোদিত রক্তের আবেদন",
-										val: approvedRequestsCount
-									},
-									{
-										label: "অপেক্ষমাণ রক্তের আবেদন",
-										val: pendingRequestsCount
-									},
-									{
-										label: "আজকের / মাসিক / মোট ভিজিটর",
-										val: `${dailyVisitors} / ${monthlyVisitors} / ${totalVisitors}`
-									}
-								].map((kpi) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "rounded-2xl border border-slate-200 bg-white p-5",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-										className: "text-xs text-slate-500",
-										children: kpi.label
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-										className: "mt-2 text-2xl font-bold text-slate-900 tabular-nums",
-										children: kpi.val
-									})]
-								}, kpi.label))
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "grid grid-cols-1 lg:grid-cols-2 gap-6",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "rounded-2xl border border-slate-200 bg-white p-6",
-									children: [
-										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "flex items-center justify-between gap-2",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
-												className: "text-base font-bold text-slate-900 flex items-center gap-2",
-												children: [/* @__PURE__ */ import_jsx_runtime.jsx(ChartColumn, { className: "h-5 w-5 text-emerald-700" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "গত ১৪ দিনের ইউনিক ভিজিটর প্রবণতা" })]
-											}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-												className: "text-xs text-slate-500 tabular-nums",
-												children: ["আজ: ", dailyVisitors]
-											})]
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: "mt-6 flex items-end justify-between gap-1.5 h-44 pt-4 border-b border-slate-200",
-											children: last14Days.map((day) => {
-												const heightPct = Math.max(day.count > 0 ? 10 : 3, Math.round(day.count / maxDailyVisitorCount * 100));
-												return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-													className: "flex-1 flex flex-col items-center justify-end h-full group",
-													title: `${day.date}: ${day.count} জন`,
-													children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-														className: "text-[10px] font-semibold text-slate-600 tabular-nums mb-1",
-														children: day.count > 0 ? day.count : ""
-													}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-														className: "w-full max-w-[20px] rounded-t-md bg-emerald-700 transition-all group-hover:bg-emerald-800",
-														style: { height: `${heightPct}%` }
-													})]
-												}, day.date);
-											})
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: "mt-2 flex items-center justify-between gap-1 text-[10px] text-slate-500 font-mono tabular-nums",
-											children: last14Days.map((day, i) => /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-												className: "flex-1 text-center truncate",
-												children: i % 2 === 0 || i === 13 ? day.shortLabel : ""
-											}, day.date))
-										})
-									]
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "rounded-2xl border border-slate-200 bg-white p-6",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
-										className: "text-base font-bold text-slate-900 flex items-center gap-2",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Activity, { className: "h-5 w-5 text-red-700" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "রক্তের আবেদনের অবস্থাভিত্তিক বিশ্লেষণ" })]
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "mt-5 space-y-4",
-										children: requestStatusBreakdown.map((item) => {
-											const pct = bloodRequests.length > 0 ? Math.round(item.count / bloodRequests.length * 100) : 0;
-											return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-												className: "space-y-1.5",
-												children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-													className: "flex items-center justify-between text-xs font-semibold text-slate-700",
-													children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: item.label }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-														className: "font-mono tabular-nums",
-														children: [
-															item.count,
-															" (",
-															pct,
-															"%)"
-														]
-													})]
-												}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-													className: "h-3 w-full rounded-full bg-slate-100 overflow-hidden",
-													children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-														className: `h-full rounded-full ${item.barClass}`,
-														style: { width: `${item.count / maxReqBreakdownCount * 100}%` }
-													})
-												})]
-											}, item.label);
-										})
-									})]
-								})]
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "grid grid-cols-1 lg:grid-cols-2 gap-6",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "rounded-2xl border border-slate-200 bg-white p-6",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
-										className: "text-base font-bold text-slate-900 flex items-center gap-2",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx(ChartColumn, { className: "h-5 w-5 text-red-700" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "অনুমোদিত রক্তদাতা গ্রুপভিত্তিক পরিসংখ্যান" })]
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "mt-5 space-y-3",
-										children: bloodGroupCounts.map((b) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "flex items-center gap-3 text-sm",
-											children: [
-												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-													className: "w-10 font-bold text-slate-800",
-													children: b.group
-												}),
-												/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-													className: "flex-1 h-3 rounded-full bg-slate-100 overflow-hidden",
-													children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-														className: "h-full rounded-full bg-red-700",
-														style: { width: `${b.count / maxBgCount * 100}%` }
-													})
-												}),
-												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-													className: "w-10 text-right font-mono font-semibold text-slate-700 tabular-nums",
-													children: b.count
-												})
-											]
-										}, b.group))
-									})]
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "rounded-2xl border border-slate-200 bg-white p-6 space-y-4",
-									children: [
-										/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: "flex items-center justify-between",
-											children: /* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
-												className: "text-base font-bold text-slate-900 flex items-center gap-2",
-												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Activity, { className: "h-5 w-5 text-emerald-700" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "অ্যাডমিন পরিচিতি ও সাম্প্রতিক কার্যক্রম" })]
-											})
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "flex flex-wrap items-center gap-2",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-												type: "text",
-												value: displayNameDraft,
-												onChange: (e) => setDisplayNameDraft(e.target.value),
-												placeholder: "অ্যাডমিনের প্রদর্শিত নাম",
-												className: "flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm"
-											}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-												type: "button",
-												onClick: async () => {
-													if (!displayNameDraft.trim()) return;
-													try {
-														await updateAdminDisplayName(adminUser.uid, displayNameDraft);
-														setAdminUser({
-															...adminUser,
-															displayName: displayNameDraft.trim()
-														});
-														showToast("আপডেট হয়েছে", "অ্যাডমিন নাম সংরক্ষিত হয়েছে।");
-													} catch (err) {
-														showToast("ত্রুটি", err instanceof Error ? err.message : "নাম সংরক্ষণ হয়নি");
-													}
-												},
-												className: "rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer",
-												children: "নাম সেভ করুন"
-											})]
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "divide-y divide-slate-100",
-											children: [logs.slice(0, 6).map((l) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-												className: "py-2.5 text-xs",
-												children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-													className: "font-bold text-slate-900",
-													children: [
-														l.adminDisplayName,
-														" · ",
-														l.action
-													]
-												}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-													className: "text-slate-600",
-													children: l.details
-												})]
-											}, l.id)), logs.length === 0 && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-												className: "py-4 text-xs text-slate-500",
-												children: "এখনো কোনো কার্যক্রম লগ নেই।"
-											})]
-										})
-									]
-								})]
-							})
-						]
-					}),
-					tab === "donors" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "space-y-6",
-						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "rounded-2xl border border-slate-200 bg-white p-6 space-y-4",
-								children: [
-									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "flex flex-wrap items-center justify-between gap-3",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-											className: "text-lg font-bold text-slate-900",
-											children: "রক্তদাতা ডিরেক্টরি ও স্মার্ট অনুসন্ধান (শুধুমাত্র অ্যাডমিন)"
-										}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-											className: "text-xs text-slate-500",
-											children: "৩ মাসের বিরতি শুধুমাত্র প্রশাসনিক ট্র্যাকিং সূচক; চূড়ান্ত চিকিৎসাগত যোগ্যতা স্বাস্থ্যকর্মী দ্বারা যাচাইযোগ্য।"
-										})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-											type: "button",
-											onClick: () => setShowManualDonorForm(!showManualDonorForm),
-											className: "inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx(UserPlus, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "ম্যানুয়াল রক্তদাতা যুক্ত করুন" })]
-										})]
-									}),
-									showManualDonorForm && /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
-										onSubmit: handleManualCreateDonor,
-										className: "rounded-xl border border-slate-200 bg-slate-50 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4",
-										children: [
-											/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-												className: "block text-xs font-semibold text-slate-700 mb-1",
-												children: "পূর্ণ নাম *"
-											}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-												type: "text",
-												required: true,
-												value: mName,
-												onChange: (e) => setMName(e.target.value),
-												placeholder: "পূর্ণ নাম লিখুন",
-												className: "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
-											})] }),
-											/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-												className: "block text-xs font-semibold text-slate-700 mb-1",
-												children: "রক্তের গ্রুপ *"
-											}), /* @__PURE__ */ import_jsx_runtime.jsx("select", {
-												value: mGroup,
-												onChange: (e) => setMGroup(e.target.value),
-												className: "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm",
-												children: BLOOD_GROUPS.map((bg) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
-													value: bg,
-													children: bg
-												}, bg))
-											})] }),
-											/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-												className: "block text-xs font-semibold text-slate-700 mb-1",
-												children: "মোবাইল নম্বর *"
-											}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-												type: "tel",
-												inputMode: "tel",
-												required: true,
-												value: mMobile,
-												onChange: (e) => setMMobile(e.target.value),
-												placeholder: "01XXXXXXXXX",
-												className: "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm tabular-nums"
-											})] }),
-											/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-												className: "block text-xs font-semibold text-slate-700 mb-1",
-												children: "ঠিকানা / ইউনিয়ন *"
-											}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-												type: "text",
-												required: true,
-												value: mAddress,
-												onChange: (e) => setMAddress(e.target.value),
-												placeholder: "গ্রাম / ইউনিয়ন / নেছারাবাদ",
-												className: "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
-											})] }),
-											/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [
-												/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-													className: "block text-xs font-semibold text-slate-700 mb-1",
-													children: "সর্বশেষ রক্তদানের তারিখ"
-												}),
-												/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-													type: "date",
-													value: mLastDate,
-													onChange: (e) => setMLastDate(e.target.value),
-													placeholder: "সর্বশেষ রক্তদানের তারিখ",
-													"aria-label": "সর্বশেষ রক্তদানের তারিখ",
-													className: "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
-												}),
-												/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-													className: "mt-1 text-[11px] text-slate-500",
-													children: "হিন্ট: সর্বশেষ রক্তদানের তারিখ (ঐচ্ছিক)"
-												})
-											] }),
-											/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-												className: "block text-xs font-semibold text-slate-700 mb-1",
-												children: "মোট রক্তদান সংখ্যা"
-											}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-												type: "number",
-												min: 0,
-												value: mCount,
-												onChange: (e) => setMCount(e.target.value),
-												placeholder: "যেমন: 0 বা 3",
-												className: "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm tabular-nums"
-											})] }),
-											/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-												type: "submit",
-												className: "sm:col-span-2 lg:col-span-3 rounded-xl bg-red-700 py-2.5 text-sm font-bold text-white hover:bg-red-800 cursor-pointer",
-												children: "রক্তদাতা সংরক্ষণ ও অনুমোদন করুন"
-											})
-										]
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3",
-										children: [
-											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-												className: "relative",
-												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Search, { className: "h-4 w-4 text-slate-400 absolute left-3 top-3" }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-													type: "text",
-													value: searchText,
-													onChange: (e) => setSearchText(e.target.value),
-													placeholder: "নাম, ঠিকানা বা মোবাইল খুঁজুন...",
-													className: "w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2 text-sm"
-												})]
-											}),
-											/* @__PURE__ */ import_jsx_runtime.jsxs("select", {
-												value: filterGroup,
-												onChange: (e) => setFilterGroup(e.target.value),
-												className: "rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm",
-												children: [/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-													value: "ALL",
-													children: "সকল রক্তের গ্রুপ"
-												}), BLOOD_GROUPS.map((bg) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
-													value: bg,
-													children: bg
-												}, bg))]
-											}),
-											/* @__PURE__ */ import_jsx_runtime.jsxs("select", {
-												value: filterStatus,
-												onChange: (e) => setFilterStatus(e.target.value),
-												className: "rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm",
-												children: [
-													/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-														value: "ALL",
-														children: "সকল স্ট্যাটাস"
-													}),
-													/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-														value: "APPROVED",
-														children: "APPROVED"
-													}),
-													/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-														value: "PENDING",
-														children: "PENDING"
-													}),
-													/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-														value: "REJECTED",
-														children: "REJECTED"
-													}),
-													/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-														value: "SUSPENDED",
-														children: "SUSPENDED"
-													})
-												]
-											}),
-											/* @__PURE__ */ import_jsx_runtime.jsxs("select", {
-												value: filterEligibility,
-												onChange: (e) => setFilterEligibility(e.target.value),
-												className: "rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm",
-												children: [
-													/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-														value: "ALL",
-														children: "সকল ট্র্যাকিং অবস্থা"
-													}),
-													/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-														value: "ELIGIBLE",
-														children: "৩+ মাস অতিক্রান্ত"
-													}),
-													/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-														value: "WAIT",
-														children: "৩ মাস পূর্ণ হয়নি"
-													})
-												]
-											})
-										]
-									})
-								]
-							}),
-							donationUpdates.some((u) => u.status === "PENDING") && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "rounded-2xl border border-amber-200 bg-amber-50 p-5 space-y-3",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-									className: "text-sm font-bold text-amber-950",
-									children: "অপেক্ষমাণ রক্তদানের ইতিহাস আপডেট অনুরোধসমূহ"
-								}), donationUpdates.filter((u) => u.status === "PENDING").map((u) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "rounded-xl bg-white border border-amber-200 p-3.5 flex flex-wrap items-center justify-between gap-3 text-sm",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-										className: "font-bold text-slate-900",
-										children: [
-											u.donorName,
-											" (",
-											u.bloodGroup,
-											") — ",
-											u.donationDate
-										]
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-										className: "text-xs text-slate-600",
-										children: u.location
-									})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "flex gap-2",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-											type: "button",
-											onClick: async () => {
-												try {
-													await adminModerateDonationUpdate({
-														request: u,
-														decision: "APPROVED",
-														adminUid: adminUser.uid,
-														adminName: adminUser.displayName
-													});
-													await loadAllAdminData();
-													showToast("অনুমোদিত", "রক্তদানের ইতিহাস আপডেট করা হয়েছে।");
-												} catch (err) {
-													showToast("ত্রুটি", err instanceof Error ? err.message : "অনুমোদন ব্যর্থ হয়েছে।");
-												}
-											},
-											className: "rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white cursor-pointer",
-											children: "অনুমোদন"
-										}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-											type: "button",
-											onClick: async () => {
-												try {
-													await adminModerateDonationUpdate({
-														request: u,
-														decision: "REJECTED",
-														adminUid: adminUser.uid,
-														adminName: adminUser.displayName
-													});
-													await loadAllAdminData();
-													showToast("বাতিল", "রক্তদানের আপডেট অনুরোধ বাতিল করা হয়েছে।");
-												} catch (err) {
-													showToast("ত্রুটি", err instanceof Error ? err.message : "বাতিল করা যায়নি।");
-												}
-											},
-											className: "rounded-lg bg-red-700 px-3 py-1.5 text-xs font-semibold text-white cursor-pointer",
-											children: "বাতিল"
-										})]
-									})]
-								}, u.id))]
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-900 flex flex-wrap items-center justify-between gap-2",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
-									"মোট পাওয়া গেছে: ",
-									/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
-										className: "tabular-nums",
-										children: filteredDonors.length
-									}),
-									" জন · ৩+ মাস পূর্ণ / রক্তদানে প্রস্তুত:",
-									" ",
-									/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
-										className: "tabular-nums text-emerald-700",
-										children: eligibleResultCount
-									}),
-									" জন"
-								] }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "font-semibold",
-									children: "স্বয়ংক্রিয়ভাবে ৩+ মাস পূর্ণ হওয়া রক্তদাতারা তালিকার সবার উপরে প্রদর্শিত হচ্ছে"
-								})]
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "space-y-3",
-								children: [filteredDonors.map((d) => {
-									const elig = getThreeMonthEligibility(d.lastDonationDate);
-									return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: `rounded-2xl border bg-white p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 ${elig.threeMonthsPassed && d.status === "APPROVED" ? "border-emerald-300" : "border-slate-200"}`,
-										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "space-y-1",
-											children: [
-												/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-													className: "flex flex-wrap items-center gap-2 text-xs text-slate-500",
-													children: [
-														/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-															className: "font-bold text-red-700 text-sm",
-															children: d.bloodGroup
-														}),
-														/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-															"aria-hidden": "true",
-															children: "·"
-														}),
-														/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-															className: "font-mono",
-															children: d.donorCode
-														}),
-														/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-															"aria-hidden": "true",
-															children: "·"
-														}),
-														/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-															className: "font-semibold text-slate-700",
-															children: d.status
-														}),
-														/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-															"aria-hidden": "true",
-															children: "·"
-														}),
-														/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-															className: `rounded-md px-2 py-0.5 text-[11px] font-bold ${elig.threeMonthsPassed ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-amber-50 text-amber-800 border border-amber-200"}`,
-															children: elig.threeMonthsPassed ? elig.daysSinceLast !== null ? `৩ মাস পূর্ণ (${elig.daysSinceLast} দিন)` : "রক্তদানে প্রস্তুত" : `${elig.remainingDays} দিন বাকি`
-														})
-													]
-												}),
-												/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-													className: "text-base font-bold text-slate-900",
-													children: d.fullName
-												}),
-												/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-													className: "text-sm text-slate-600 flex flex-wrap items-center gap-x-2 gap-y-1",
-													children: [
-														/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "মোবাইল:" }),
-														/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
-															href: formatTelHref(d.mobile),
-															className: "inline-flex items-center gap-1 font-mono font-bold text-emerald-700 hover:underline tabular-nums",
-															title: "কল করতে ক্লিক করুন",
-															children: [/* @__PURE__ */ import_jsx_runtime.jsx(Phone, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: d.mobile })]
-														}),
-														/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["· ঠিকানা: ", d.address] })
-													]
-												}),
-												/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-													className: "text-xs text-slate-500 tabular-nums",
-													children: [
-														"মোট দান: ",
-														d.previousDonationsCount,
-														" · সর্বশেষ: ",
-														d.lastDonationDate || "নেই",
-														" · ",
-														elig.labelBn
-													]
-												})
-											]
-										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "flex flex-wrap items-center gap-2",
-											children: [
-												/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-													type: "button",
-													onClick: () => {
-														setSelectedDonor(d);
-														setEditFullName(d.fullName);
-														setEditBloodGroup(d.bloodGroup);
-														setEditAddress(d.address);
-														setEditDob(d.dateOfBirth || "");
-														setEditLastDate(d.lastDonationDate || "");
-														setEditCount(String(d.previousDonationsCount));
-													},
-													className: "inline-flex items-center gap-1 rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer",
-													children: [/* @__PURE__ */ import_jsx_runtime.jsx(PenLine, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "সম্পূর্ণ তথ্য ও এডিট" })]
-												}),
-												d.status !== "APPROVED" && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-													type: "button",
-													onClick: async () => {
-														try {
-															await adminUpdateDonorStatus({
-																donor: d,
-																status: "APPROVED",
-																adminUid: adminUser.uid,
-																adminName: adminUser.displayName
-															});
-															await loadAllAdminData();
-															showToast("অনুমোদিত", `${d.fullName}-এর অ্যাকাউন্ট অনুমোদিত হয়েছে।`);
-														} catch (err) {
-															showToast("ত্রুটি", err instanceof Error ? err.message : "আপডেট ব্যর্থ হয়েছে।");
-														}
-													},
-													className: "inline-flex items-center gap-1 rounded-xl bg-emerald-700 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer",
-													children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: d.status === "SUSPENDED" || d.status === "REJECTED" ? "পুনরায় সক্রিয় করুন (Reactivate)" : "অনুমোদন (Approve)" })]
-												}),
-												d.status === "PENDING" && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-													type: "button",
-													onClick: async () => {
-														try {
-															await adminUpdateDonorStatus({
-																donor: d,
-																status: "REJECTED",
-																adminUid: adminUser.uid,
-																adminName: adminUser.displayName
-															});
-															await loadAllAdminData();
-															showToast("প্রত্যাখ্যাত", `${d.fullName}-এর আবেদন প্রত্যাখ্যান করা হয়েছে।`);
-														} catch (err) {
-															showToast("ত্রুটি", err instanceof Error ? err.message : "আপডেট ব্যর্থ হয়েছে।");
-														}
-													},
-													className: "rounded-xl bg-red-700 px-3 py-2 text-xs font-semibold text-white hover:bg-red-800 cursor-pointer",
-													children: "প্রত্যাখ্যান"
-												}),
-												d.status === "APPROVED" && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-													type: "button",
-													onClick: async () => {
-														try {
-															await adminUpdateDonorStatus({
-																donor: d,
-																status: "SUSPENDED",
-																adminUid: adminUser.uid,
-																adminName: adminUser.displayName
-															});
-															await loadAllAdminData();
-															showToast("স্থগিত", `${d.fullName}-এর অ্যাকাউন্ট স্থগিত করা হয়েছে।`);
-														} catch (err) {
-															showToast("ত্রুটি", err instanceof Error ? err.message : "আপডেট ব্যর্থ হয়েছে।");
-														}
-													},
-													className: "rounded-xl border border-red-300 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 cursor-pointer",
-													children: "স্থগিত (Suspend)"
-												})
-											]
-										})]
-									}, d.id);
-								}), filteredDonors.length === 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500",
-									children: "কোনো রক্তদাতা পাওয়া যায়নি।"
-								})]
-							})
-						]
-					}),
-					tab === "requests" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "space-y-4",
-						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-white p-3",
-								children: [
-									{
-										key: "PENDING",
-										label: `পেন্ডিং (${pendingRequestsCount})`
-									},
-									{
-										key: "APPROVED",
-										label: `এপ্রুভড (${approvedRequestsCount})`
-									},
-									{
-										key: "FULFILLED",
-										label: `সম্পন্ন (${fulfilledRequestsCount})`
-									},
-									{
-										key: "REJECTED",
-										label: `বাতিল (${rejectedRequestsCount})`
-									},
-									{
-										key: "ALL",
-										label: `সকল (${bloodRequests.length})`
-									}
-								].map((st) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-									type: "button",
-									onClick: () => setRequestStatusFilter(st.key),
-									className: `rounded-xl px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${requestStatusFilter === st.key ? "bg-red-700 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`,
-									children: st.label
-								}, st.key))
-							}),
-							filteredBloodRequests.map((req) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "rounded-2xl border border-slate-200 bg-white p-6 space-y-4",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex flex-wrap items-start justify-between gap-3",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [
-										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "flex flex-wrap items-center gap-2 text-xs text-slate-500 font-mono",
-											children: [
-												/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: req.requestCode }),
-												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-													className: `rounded-md px-2 py-0.5 text-[11px] font-bold ${req.status === "APPROVED" ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : req.status === "PENDING" ? "bg-amber-50 text-amber-800 border border-amber-200" : req.status === "FULFILLED" ? "bg-slate-100 text-slate-800 border border-slate-300" : "bg-red-50 text-red-800 border border-red-200"}`,
-													children: req.status === "PENDING" ? "পেন্ডিং" : req.status === "APPROVED" ? "এপ্রুভড" : req.status === "FULFILLED" ? "সম্পন্ন" : "বাতিল"
-												}),
-												/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
-													"তারিখ: ",
-													req.donationDate,
-													" (",
-													req.donationTime,
-													")"
-												] })
-											]
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsxs("h3", {
-											className: "mt-1.5 text-lg font-bold text-slate-900",
-											children: [
-												"রক্তের গ্রুপ: ",
-												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-													className: "text-red-700",
-													children: req.bloodGroup
-												}),
-												" — ",
-												req.patientProblem
-											]
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-											className: "mt-1 text-sm text-slate-600",
-											children: [
-												"পরিমাণ: ",
-												req.bloodAmount,
-												" · হিমোগ্লোবিন: ",
-												req.hemoglobin || "নেই",
-												" · স্থান: ",
-												req.donationLocation
-											]
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-											className: "mt-1 text-sm font-semibold text-slate-900 tabular-nums flex items-center gap-1.5",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "যোগাযোগ:" }), /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
-												href: formatTelHref(req.contactNumber),
-												className: "inline-flex items-center gap-1 font-mono font-bold text-emerald-700 hover:underline",
-												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Phone, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: req.contactNumber })]
-											})]
-										})
-									] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "flex flex-wrap gap-2",
-										children: [
-											req.status !== "APPROVED" && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-												type: "button",
-												onClick: () => handleRequestStatusUpdate(req, "APPROVED"),
-												className: "rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer",
-												children: "অনুমোদন (Approve)"
-											}),
-											req.status !== "FULFILLED" && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-												type: "button",
-												onClick: () => handleRequestStatusUpdate(req, "FULFILLED"),
-												className: "rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer",
-												children: "সম্পন্ন"
-											}),
-											req.status !== "REJECTED" && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-												type: "button",
-												onClick: () => handleRequestStatusUpdate(req, "REJECTED"),
-												className: "rounded-xl border border-red-300 px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 cursor-pointer",
-												children: "বাতিল"
-											})
-										]
-									})]
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2",
-									children: [
-										/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-											type: "button",
-											onClick: () => handlePublishFacebook(req),
-											className: "inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx(Share2, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: req.fbPublished ? "ফেসবুকে প্রকাশিত হয়েছে" : "Facebook পেজে প্রকাশ / শেয়ার" })]
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-											type: "button",
-											onClick: async () => {
-												try {
-													await navigator.clipboard.writeText(formatBloodRequestShareText(req));
-													showToast("কপি হয়েছে", "ফেসবুকে শেয়ারের বার্তা কপি করা হয়েছে।");
-												} catch {
-													showToast("ত্রুটি", "বার্তা কপি করা যায়নি, আবার চেষ্টা করুন।");
-												}
-											},
-											className: "inline-flex items-center gap-1.5 rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 cursor-pointer",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx(ClipboardCopy, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "বার্তা কপি করুন" })]
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
-											href: "https://www.facebook.com/share/g/1FGAdmvQPX/",
-											target: "_blank",
-											rel: "noopener noreferrer",
-											className: "inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline ml-2",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "NBDC গ্রুপ" })]
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
-											href: "https://www.facebook.com/share/1FnEY8yJ7Y/",
-											target: "_blank",
-											rel: "noopener noreferrer",
-											className: "inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline ml-2",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "NBDC পেজ" })]
-										})
-									]
-								})]
-							}, req.id)),
-							filteredBloodRequests.length === 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500",
-								children: requestStatusFilter === "PENDING" ? "এই মুহূর্তে কোনো অপেক্ষমাণ (পেন্ডিং) রক্তের আবেদন নেই।" : "এই তালিকায় কোনো রক্তের আবেদন নেই।"
-							})
-						]
-					}),
-					(tab === "sliders" || tab === "committee" || tab === "activities" || tab === "emergency" || tab === "faqs" || tab === "notifications") && /* @__PURE__ */ import_jsx_runtime.jsx(AdminContentManagers, { tab }),
-					tab === "logs" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "rounded-2xl border border-slate-200 bg-white p-6",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
-							className: "text-lg font-bold text-slate-900 flex items-center gap-2 mb-4",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(History, { className: "h-5 w-5 text-red-700" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "অ্যাডমিন অ্যাক্টিভিটি অডিট লগ (অপরিবর্তনীয়)" })]
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "overflow-x-auto",
-							children: /* @__PURE__ */ import_jsx_runtime.jsxs("table", {
-								className: "w-full text-left text-xs",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("thead", { children: /* @__PURE__ */ import_jsx_runtime.jsxs("tr", {
-									className: "border-b border-slate-200 text-slate-500",
-									children: [
-										/* @__PURE__ */ import_jsx_runtime.jsx("th", {
-											className: "py-2.5 pr-4",
-											children: "সময়"
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("th", {
-											className: "py-2.5 pr-4",
-											children: "অ্যাডমিন নাম"
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("th", {
-											className: "py-2.5 pr-4",
-											children: "কার্যক্রম"
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("th", {
-											className: "py-2.5 pr-4",
-											children: "রেকর্ড আইডি"
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("th", {
-											className: "py-2.5",
-											children: "বিস্তারিত"
-										})
-									]
-								}) }), /* @__PURE__ */ import_jsx_runtime.jsx("tbody", {
-									className: "divide-y divide-slate-100",
-									children: logs.map((l) => /* @__PURE__ */ import_jsx_runtime.jsxs("tr", { children: [
-										/* @__PURE__ */ import_jsx_runtime.jsx("td", {
-											className: "py-2.5 pr-4 font-mono tabular-nums text-slate-600 whitespace-nowrap",
-											children: new Date(l.timestamp).toLocaleString("bn-BD")
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("td", {
-											className: "py-2.5 pr-4 font-semibold text-slate-900",
-											children: l.adminDisplayName
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("td", {
-											className: "py-2.5 pr-4 font-mono text-red-700",
-											children: l.action
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("td", {
-											className: "py-2.5 pr-4 font-mono text-slate-500",
-											children: l.targetId
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("td", {
-											className: "py-2.5 text-slate-700",
-											children: l.details
-										})
-									] }, l.id))
-								})]
-							})
-						})]
-					}),
-					tab === "devices" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "space-y-4",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "rounded-2xl border border-slate-200 bg-white p-6",
-							children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex flex-wrap items-center justify-between gap-3",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
-									className: "text-lg font-bold text-slate-900 flex items-center gap-2",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Smartphone, { className: "h-5 w-5 text-red-700" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "বর্তমান ডিভাইসসমূহ (Admin Devices)" })]
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-									className: "mt-1 text-xs text-slate-600",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: adminUser.email }), " জিমেইল দিয়ে লগইন করা সকল ডিভাইস ও ফোনের মডেল এখানে দেখাবে। যেকোনো ডিভাইসের নাম আপনি কাস্টমাইজ করে সেভ করতে পারবেন।"]
-								})] }), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-									type: "button",
-									onClick: loadAllAdminData,
-									className: "rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer",
-									children: "রিফ্রেশ করুন"
-								})]
-							})
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "space-y-3",
-							children: [devicesList.map((dev, idx) => {
-								const devKey = dev.deviceId || `dev_${idx}`;
-								const isCurrent = dev.deviceId === currentDeviceId;
-								const isEditing = editingDeviceId === devKey;
-								const displayLabel = dev.customName?.trim() || dev.model || dev.deviceType || "Unknown Device";
-								const isPending = dev.approved === false;
-								return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: `rounded-2xl border bg-white p-5 space-y-3 ${isPending ? "border-amber-400 bg-amber-50/40" : isCurrent ? "border-emerald-400" : "border-slate-200"}`,
-									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "flex flex-wrap items-start justify-between gap-3",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "flex items-start gap-3",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-												className: `flex h-10 w-10 items-center justify-center rounded-xl shrink-0 ${isPending ? "bg-amber-100 text-amber-800" : "bg-red-50 text-red-700"}`,
-												children: /* @__PURE__ */ import_jsx_runtime.jsx(Smartphone, { className: "h-5 w-5" })
-											}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-												className: "space-y-1",
-												children: [
-													/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-														className: "flex flex-wrap items-center gap-2",
-														children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-															className: "text-base font-bold text-slate-900",
-															children: displayLabel
-														}), isPending ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-															className: "rounded-md border border-amber-300 bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900",
-															children: "জিমেইল অনুমোদন বাকি"
-														}) : /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-															className: "rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-800",
-															children: isCurrent ? "এই ডিভাইস · অনুমোদিত" : "অনুমোদিত"
-														})]
-													}),
-													/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-														className: "text-xs text-slate-600",
-														children: [
-															"ফোনের মডেল: ",
-															/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: dev.model || "অজানা মডেল" }),
-															" · ",
-															dev.os,
-															" · ",
-															dev.browser,
-															dev.screenSize ? ` · ${dev.screenSize}` : ""
-														]
-													}),
-													/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-														className: "text-[11px] text-slate-500",
-														children: [
-															"লগইন সময়:",
-															" ",
-															new Date(dev.lastSeenTime || dev.loginTime).toLocaleString("bn-BD")
-														]
-													})
-												]
-											})]
-										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "flex flex-wrap items-center gap-2",
-											children: [!isEditing && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-												type: "button",
-												onClick: () => {
-													setEditingDeviceId(devKey);
-													setDeviceNameDraft(dev.customName || dev.model || "");
-												},
-												className: "inline-flex items-center gap-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer",
-												children: [/* @__PURE__ */ import_jsx_runtime.jsx(PenLine, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "নাম পরিবর্তন করুন" })]
-											}), !isCurrent && dev.deviceId && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-												type: "button",
-												onClick: async () => {
-													try {
-														const updated = await removeAdminDevice(adminUser.uid, dev.deviceId);
-														setDevicesList(updated);
-														setAdminUser({
-															...adminUser,
-															devices: updated
-														});
-														showToast("মুছে ফেলা হয়েছে", "ডিভাইসটি তালিকা থেকে সরানো হয়েছে।");
-													} catch (err) {
-														showToast("ত্রুটি", err instanceof Error ? err.message : "ব্যর্থ হয়েছে");
-													}
-												},
-												className: "inline-flex items-center gap-1 rounded-xl border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 cursor-pointer",
-												title: "তালিকা থেকে সরান",
-												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: isPending ? "বাতিল" : "সরান" })]
-											})]
-										})]
-									}), isEditing && /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
-										onSubmit: async (e) => {
-											e.preventDefault();
-											if (!dev.deviceId) return;
-											setSavingDeviceId(devKey);
-											try {
-												const updated = await renameAdminDevice(adminUser.uid, dev.deviceId, deviceNameDraft);
-												setDevicesList(updated);
-												setAdminUser({
-													...adminUser,
-													devices: updated
-												});
-												setEditingDeviceId(null);
-												showToast("সংরক্ষিত হয়েছে", "ডিভাইসের কাস্টম নাম আপডেট হয়েছে।");
-											} catch (err) {
-												showToast("ত্রুটি", err instanceof Error ? err.message : "নাম সেভ হয়নি");
-											} finally {
-												setSavingDeviceId(null);
-											}
-										},
-										className: "flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100",
-										children: [
-											/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-												type: "text",
-												required: true,
-												value: deviceNameDraft,
-												onChange: (e) => setDeviceNameDraft(e.target.value),
-												placeholder: "যেমন: জিহাদ ভাইয়ের ফোন / সভাপতির মোবাইল",
-												className: "flex-1 min-w-[200px] rounded-xl border border-slate-300 px-3 py-2 text-sm"
-											}),
-											/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-												type: "submit",
-												disabled: savingDeviceId === devKey,
-												className: "inline-flex items-center gap-1 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-60 cursor-pointer",
-												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: savingDeviceId === devKey ? "সেভ হচ্ছে..." : "নাম সেভ করুন" })]
-											}),
-											/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-												type: "button",
-												onClick: () => setEditingDeviceId(null),
-												className: "inline-flex items-center gap-1 rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer",
-												children: [/* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "বাতিল" })]
-											})
-										]
-									})]
-								}, devKey);
-							}), devicesList.length === 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500",
-								children: "এখনো কোনো লগইন করা ডিভাইস তথ্য পাওয়া যায়নি।"
-							})]
-						})]
-					}),
-					tab === "app-update" && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "space-y-5 max-w-2xl",
-						children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-5",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex items-start gap-3",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-700",
-										children: /* @__PURE__ */ import_jsx_runtime.jsx(CircleArrowUp, { className: "h-5 w-5" })
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-										className: "text-lg font-bold text-slate-900",
-										children: "অ্যাপ ফোর্স আপডেট কন্ট্রোল"
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-										className: "text-xs text-slate-600 mt-0.5 leading-relaxed",
-										children: [
-											"নতুন APK তৈরি করার পর এখান থেকে ভার্সন কোড বাড়িয়ে প্রকাশ করলেই সকল ইউজারের হোম স্ক্রিনে ",
-											/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "“অ্যাপ আপডেট করুন”" }),
-											" ভেসে উঠবে এবং আপডেট না করা পর্যন্ত তারা অন্য কিছু করতে পারবে না।"
-										]
-									})] })]
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: `rounded-full px-3 py-1 text-xs font-bold border ${appUpdateConfig && appUpdateConfig.latestVersionCode > 3 ? "border-red-200 bg-red-50 text-red-700" : "border-emerald-200 bg-emerald-50 text-emerald-700"}`,
-									children: appUpdateConfig && appUpdateConfig.latestVersionCode > 3 ? `আপডেট চালু (v${appUpdateConfig.latestVersionName})` : `বর্তমান v1.2 (Code 3)`
-								})]
-							}), /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
-								onSubmit: async (e) => {
-									e.preventDefault();
-									const parsedCode = Number(updVersionCode);
-									if (!Number.isFinite(parsedCode) || parsedCode < 1) {
-										showToast("ত্রুটি", "সঠিক ভার্সন কোড সংখ্যা দিন।");
-										return;
-									}
-									setUpdSaving(true);
-									try {
-										await saveAppUpdateConfig({
-											latestVersionCode: parsedCode,
-											latestVersionName: updVersionName.trim() || String(parsedCode),
-											apkUrl: updApkUrl.trim() || "https://github.com/zihadbro33-maker/nbdc---blood---donor---club/releases/download/nbdc-latest/NBDC-Blood-Donor-Club.apk",
-											forceUpdate: updForce,
-											title: updTitle.trim() || "অ্যাপ আপডেট করুন",
-											message: updMessage.trim()
-										}, {
-											adminId: adminUser.uid,
-											adminName: adminUser.displayName
-										});
-										showToast("সংরক্ষিত হয়েছে", parsedCode > 3 ? `সকল ইউজারের জন্য v${updVersionName} আপডেট নোটিশ চালু হয়েছে।` : "আপডেট নোটিশ বন্ধ রাখা হয়েছে।");
-									} catch (err) {
-										showToast("ত্রুটি", err instanceof Error ? err.message : "আপডেট তথ্য সেভ করা যায়নি।");
-									} finally {
-										setUpdSaving(false);
-									}
-								},
-								className: "space-y-4",
-								children: [
-									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "grid grid-cols-1 sm:grid-cols-2 gap-4",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "space-y-1",
-											children: [
-												/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
-													className: "block text-xs font-semibold text-slate-700",
-													children: [
-														"নতুন ভার্সন কোড (বর্তমান: ",
-														3,
-														")"
-													]
-												}),
-												/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-													type: "number",
-													min: 1,
-													required: true,
-													value: updVersionCode,
-													onChange: (e) => setUpdVersionCode(e.target.value),
-													className: "w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
-												}),
-												/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-													className: "text-[11px] text-slate-500",
-													children: [
-														"বর্তমানের (",
-														3,
-														") চেয়ে বড় সংখ্যা দিলেই ইউজারদের স্ক্রিন লক হয়ে আপডেট চাইবে।"
-													]
-												})
-											]
-										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "space-y-1",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-												className: "block text-xs font-semibold text-slate-700",
-												children: "নতুন ভার্সন নাম (যেমন: 1.2)"
-											}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-												type: "text",
-												required: true,
-												value: updVersionName,
-												onChange: (e) => setUpdVersionName(e.target.value),
-												placeholder: "1.2",
-												className: "w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
-											})]
-										})]
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "space-y-1",
-										children: [
-											/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-												className: "block text-xs font-semibold text-slate-700",
-												children: "APK ডাউনলোড লিংক"
-											}),
-											/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-												type: "url",
-												required: true,
-												value: updApkUrl,
-												onChange: (e) => setUpdApkUrl(e.target.value),
-												placeholder: "https://github.com/zihadbro33-maker/nbdc---blood---donor---club/releases/download/nbdc-latest/NBDC-Blood-Donor-Club.apk",
-												className: "w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
-											}),
-											/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-												className: "text-[11px] text-slate-500",
-												children: "ডিফল্টভাবে আপনার GitHub Releases-এর সরাসরি APK লিংক বসানো আছে।"
-											})
-										]
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "space-y-1",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-											className: "block text-xs font-semibold text-slate-700",
-											children: "শিরোনাম"
-										}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-											type: "text",
-											required: true,
-											value: updTitle,
-											onChange: (e) => setUpdTitle(e.target.value),
-											className: "w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
-										})]
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "space-y-1",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-											className: "block text-xs font-semibold text-slate-700",
-											children: "ইউজারদের জন্য আপডেট বার্তা"
-										}), /* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
-											rows: 3,
-											value: updMessage,
-											onChange: (e) => setUpdMessage(e.target.value),
-											placeholder: "নতুন ভার্সনে কী কী পরিবর্তন এসেছে লিখুন...",
-											className: "w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
-										})]
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
-										className: "flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 cursor-pointer",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-											type: "checkbox",
-											checked: updForce,
-											onChange: (e) => setUpdForce(e.target.checked),
-											className: "mt-0.5 h-4 w-4 rounded accent-red-700"
-										}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-											className: "text-xs text-amber-950 leading-relaxed",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "বাধ্যতামূলক আপডেট (Force Update):" }), " চালু রাখলে আপডেট না করা পর্যন্ত ইউজাররা অ্যাপের ভেতরে অন্য কোনো কাজ করতে পারবে না।"]
-										})]
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "flex flex-wrap items-center gap-3 pt-1",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-											type: "submit",
-											disabled: updSaving,
-											className: "inline-flex items-center gap-2 rounded-xl bg-red-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleArrowUp, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: updSaving ? "সেভ হচ্ছে..." : "আপডেট প্রকাশ করুন" })]
-										}), appUpdateConfig && appUpdateConfig.latestVersionCode > 3 && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-											type: "button",
-											disabled: updSaving,
-											onClick: async () => {
-												setUpdSaving(true);
-												try {
-													await saveAppUpdateConfig({
-														latestVersionCode: 3,
-														latestVersionName: "1.2",
-														apkUrl: updApkUrl.trim() || "https://github.com/zihadbro33-maker/nbdc---blood---donor---club/releases/download/nbdc-latest/NBDC-Blood-Donor-Club.apk",
-														forceUpdate: false,
-														title: "অ্যাপ আপডেট করুন",
-														message: updMessage.trim()
-													}, {
-														adminId: adminUser.uid,
-														adminName: adminUser.displayName
-													});
-													showToast("বন্ধ করা হয়েছে", "ফোর্স আপডেট নোটিশ বন্ধ করা হয়েছে।");
-												} catch (err) {
-													showToast("ত্রুটি", err instanceof Error ? err.message : "বন্ধ করা যায়নি।");
-												} finally {
-													setUpdSaving(false);
-												}
-											},
-											className: "rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer",
-											children: "আপডেট নোটিশ বন্ধ করুন"
-										})]
-									})
-								]
-							})]
-						})
-					})
-				]
-			}),
-			selectedDonor && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-				className: "fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto",
-				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "w-full max-w-2xl rounded-2xl bg-white p-6 space-y-5 my-8",
-					children: [
-						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex items-start justify-between gap-3 border-b border-slate-100 pb-3",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-								className: "text-lg font-bold text-slate-900",
-								children: "রক্তদাতার সম্পূর্ণ প্রোফাইল ও সম্পাদনা"
-							}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-								className: "text-xs text-slate-500 font-mono",
-								children: [
-									"কোড: ",
-									selectedDonor.donorCode,
-									" · স্ট্যাটাস: ",
-									selectedDonor.status,
-									" · নিবন্ধন:",
-									" ",
-									new Date(selectedDonor.createdAt).toLocaleString("bn-BD")
-								]
-							})] }), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-								type: "button",
-								onClick: () => setSelectedDonor(null),
-								className: "rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 cursor-pointer",
-								children: "বন্ধ করুন"
-							})]
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs",
-							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [
-									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: "text-slate-500",
-										children: "যাচাইকৃত মোবাইল নম্বর:"
-									}),
-									" ",
-									/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
-										href: formatTelHref(selectedDonor.mobile),
-										className: "inline-flex items-center gap-1 font-mono font-bold text-emerald-700 hover:underline",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Phone, { className: "h-3 w-3" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: selectedDonor.mobile })]
-									})
-								] }),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [
-									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: "text-slate-500",
-										children: "নিবন্ধনের ধরন:"
-									}),
-									" ",
-									/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
-										className: "text-slate-900",
-										children: selectedDonor.registeredBy
-									})
-								] }),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "sm:col-span-2",
-									children: [
-										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											className: "text-slate-500",
-											children: "সম্মতি অবস্থা:"
-										}),
-										" ",
-										/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
-											className: "text-emerald-700",
-											children: selectedDonor.consentAccepted ? "গৃহীত (Verified Consent)" : "অগৃহীত"
-										})
-									]
-								})
-							]
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "grid grid-cols-1 sm:grid-cols-2 gap-4",
-							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-									className: "block text-xs font-semibold text-slate-700 mb-1",
-									children: "পূর্ণ নাম"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-									type: "text",
-									value: editFullName,
-									onChange: (e) => setEditFullName(e.target.value),
-									className: "w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-								})] }),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-									className: "block text-xs font-semibold text-slate-700 mb-1",
-									children: "রক্তের গ্রুপ"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("select", {
-									value: editBloodGroup,
-									onChange: (e) => setEditBloodGroup(e.target.value),
-									className: "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm",
-									children: BLOOD_GROUPS.map((bg) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
-										value: bg,
-										children: bg
-									}, bg))
-								})] }),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "sm:col-span-2",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-										className: "block text-xs font-semibold text-slate-700 mb-1",
-										children: "বর্তমান ঠিকানা"
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-										type: "text",
-										value: editAddress,
-										onChange: (e) => setEditAddress(e.target.value),
-										className: "w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-									})]
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-									className: "block text-xs font-semibold text-slate-700 mb-1",
-									children: "জন্ম তারিখ (ঐচ্ছিক)"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-									type: "date",
-									value: editDob,
-									onChange: (e) => setEditDob(e.target.value),
-									className: "w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-								})] }),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-									className: "block text-xs font-semibold text-slate-700 mb-1",
-									children: "মোট রক্তদানের সংখ্যা"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-									type: "number",
-									min: 0,
-									max: 200,
-									value: editCount,
-									onChange: (e) => setEditCount(e.target.value),
-									className: "w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-								})] }),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "sm:col-span-2",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-										className: "block text-xs font-semibold text-slate-700 mb-1",
-										children: "সর্বশেষ রক্তদানের তারিখ"
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-										type: "date",
-										value: editLastDate,
-										onChange: (e) => setEditLastDate(e.target.value),
-										className: "w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-									})]
-								})
-							]
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex justify-end gap-2 pt-2 border-t border-slate-100",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-								type: "button",
-								onClick: () => setSelectedDonor(null),
-								className: "rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 cursor-pointer",
-								children: "বাতিল"
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-								type: "button",
-								disabled: savingDonor || !editFullName.trim() || !editAddress.trim(),
-								onClick: async () => {
-									setSavingDonor(true);
-									try {
-										await adminUpdateDonorDetails({
-											donor: selectedDonor,
-											updates: {
-												fullName: editFullName.trim(),
-												bloodGroup: editBloodGroup,
-												address: editAddress.trim(),
-												dateOfBirth: editDob,
-												lastDonationDate: editLastDate,
-												previousDonationsCount: Number(editCount) || 0
-											},
-											adminUid: adminUser.uid,
-											adminName: adminUser.displayName,
-											actionLabel: "DONOR_PROFILE_EDITED"
-										});
-										setSelectedDonor(null);
-										await loadAllAdminData();
-										showToast("আপডেট সম্পন্ন", "রক্তদাতার তথ্য ও অডিট লগ সংরক্ষিত হয়েছে।");
-									} catch (err) {
-										showToast("ত্রুটি", err instanceof Error ? err.message : "আপডেট ব্যর্থ");
-									} finally {
-										setSavingDonor(false);
-									}
-								},
-								className: "rounded-xl bg-red-700 px-4 py-2 text-xs font-semibold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer",
-								children: savingDonor ? "সংরক্ষণ হচ্ছে..." : "পরিবর্তন সংরক্ষণ করুন"
-							})]
-						})
-					]
-				})
-			}),
-			passwordModalOpen && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-				className: "fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4",
-				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "w-full max-w-md rounded-2xl bg-white p-6 space-y-5 max-h-[90vh] overflow-y-auto",
-					children: [
-						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex items-center justify-between border-b border-slate-100 pb-3",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-								className: "text-base font-bold text-slate-900",
-								children: "অ্যাডমিন পাসওয়ার্ড ও ফরগেট সেটিংস"
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "text-xs text-slate-500",
-								children: adminUser.email
-							})] }), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-								type: "button",
-								onClick: () => setPasswordModalOpen(false),
-								className: "text-xs font-semibold text-slate-500 hover:text-slate-900 cursor-pointer",
-								children: "বন্ধ করুন"
-							})]
-						}),
-						passError && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800",
-							children: passError
-						}),
-						passMessage && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900",
-							children: passMessage
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2.5",
-							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-xs font-bold text-slate-900",
-									children: "জিমেইলে ফরগেট পাসওয়ার্ড কোড/লিংক পাঠান"
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-									className: "text-xs text-slate-600 leading-relaxed",
-									children: [
-										"বাটনে চাপ দিলে আপনার জিমেইল (",
-										/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: adminUser.email }),
-										")-এ Firebase থেকে রিসেট লিংক পাঠানো হবে। চাইলে সরাসরি Firebase Console থেকেও পাসওয়ার্ড পরিবর্তন করতে পারবেন।"
-									]
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-									type: "button",
-									disabled: passBusy,
-									onClick: async () => {
-										setPassError("");
-										setPassMessage("");
-										setPassBusy(true);
-										try {
-											await sendPasswordResetEmail(auth, adminUser.email);
-											setPassMessage(`পাসওয়ার্ড রিসেট লিংক সফলভাবে ${adminUser.email} ইনবক্সে পাঠানো হয়েছে।`);
-											await writeAdminLog({
-												adminId: adminUser.uid,
-												adminDisplayName: adminUser.displayName,
-												action: "ADMIN_PASSWORD_RESET_EMAIL",
-												targetId: adminUser.uid,
-												details: "অ্যাডমিন প্যানেল থেকে জিমেইলে পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে"
-											}).catch(() => void 0);
-										} catch (err) {
-											setPassError(err instanceof Error ? err.message : "রিসেট ইমেইল পাঠানো যায়নি।");
-										} finally {
-											setPassBusy(false);
-										}
-									},
-									className: "w-full min-h-[40px] rounded-xl bg-red-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer",
-									children: passBusy ? "পাঠানো হচ্ছে..." : "জিমেইলে রিসেট লিংক পাঠান"
-								})
-							]
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
-							onSubmit: async (e) => {
-								e.preventDefault();
-								setPassError("");
-								setPassMessage("");
-								if (newAdminPass.length < 6) {
-									setPassError("নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
-									return;
-								}
-								if (newAdminPass !== confirmAdminPass) {
-									setPassError("নতুন পাসওয়ার্ড দুটি মেলেনি।");
-									return;
-								}
-								if (!auth.currentUser) return;
-								setPassBusy(true);
-								try {
-									if (currentAdminPass && auth.currentUser.email) {
-										const cred = EmailAuthProvider.credential(auth.currentUser.email, currentAdminPass);
-										await reauthenticateWithCredential(auth.currentUser, cred);
-									}
-									await updatePassword(auth.currentUser, newAdminPass);
-									setCurrentAdminPass("");
-									setNewAdminPass("");
-									setConfirmAdminPass("");
-									setPassMessage("অ্যাডমিন পাসওয়ার্ড সফলভাবে পরিবর্তিত হয়েছে।");
-									await writeAdminLog({
-										adminId: adminUser.uid,
-										adminDisplayName: adminUser.displayName,
-										action: "ADMIN_PASSWORD_CHANGED",
-										targetId: adminUser.uid,
-										details: "অ্যাডমিন প্যানেল থেকে পাসওয়ার্ড পরিবর্তন করা হয়েছে"
-									}).catch(() => void 0);
-								} catch (err) {
-									const msg = err instanceof Error ? err.message : String(err);
-									if (msg.includes("auth/requires-recent-login")) setPassError("নিরাপত্তার স্বার্থে বর্তমান পাসওয়ার্ড দিন অথবা জিমেইলে রিসেট লিংক পাঠান।");
-									else setPassError(`পাসওয়ার্ড পরিবর্তন করা যায়নি: ${msg}`);
-								} finally {
-									setPassBusy(false);
-								}
-							},
-							className: "space-y-3 border-t border-slate-100 pt-4",
-							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-xs font-bold text-slate-900",
-									children: "সরাসরি নতুন পাসওয়ার্ড সেট/পরিবর্তন করুন"
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-									type: "password",
-									value: currentAdminPass,
-									onChange: (e) => setCurrentAdminPass(e.target.value),
-									placeholder: "বর্তমান পাসওয়ার্ড (প্রযোজ্য ক্ষেত্রে)",
-									className: "w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-									type: "password",
-									required: true,
-									minLength: 6,
-									value: newAdminPass,
-									onChange: (e) => setNewAdminPass(e.target.value),
-									placeholder: "নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)",
-									className: "w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-									type: "password",
-									required: true,
-									minLength: 6,
-									value: confirmAdminPass,
-									onChange: (e) => setConfirmAdminPass(e.target.value),
-									placeholder: "নতুন পাসওয়ার্ড পুনরায় লিখুন",
-									className: "w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-									type: "submit",
-									disabled: passBusy,
-									className: "w-full min-h-[40px] rounded-xl border border-slate-300 bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-60 cursor-pointer",
-									children: passBusy ? "আপডেট হচ্ছে..." : "নতুন পাসওয়ার্ড সংরক্ষণ করুন"
-								})
-							]
-						})
-					]
-				})
-			})
-		]
-	});
-};
-// src/pages/CommitteePage.tsx
-var CATEGORIES$1 = [
-	"CURRENT",
-	"PERMANENT",
-	"ADVISORY",
-	"FOUNDER"
-];
-var CommitteePage = () => {
-	const { committee } = useNBDC();
-	const [selectedCat, setSelectedCat] = import_react.useState("CURRENT");
-	const filtered = committee.filter((m) => m.active !== false).filter((m) => normalizeCommitteeCategory(m.category) === selectedCat);
-	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "space-y-6",
-		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-			className: "rounded-2xl border border-slate-200 bg-white p-6 sm:p-8",
-			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "flex items-center gap-3",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: "flex h-11 w-11 items-center justify-center rounded-xl bg-red-50 text-red-700 shrink-0",
-					children: /* @__PURE__ */ import_jsx_runtime.jsx(Users, { className: "h-6 w-6" })
-				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
-					className: "text-xl sm:text-2xl font-bold text-slate-900",
-					children: "নেছারাবাদ ব্লাড ডোনার ক্লাব কমিটি"
-				}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-					className: "text-sm text-slate-600",
-					children: "বর্তমান কমিটি, স্থায়ী কমিটি, উপদেষ্টা মন্ডলী ও প্রতিষ্ঠাতা।"
-				})] })]
-			}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-				className: "mt-5 flex flex-wrap gap-2",
-				children: CATEGORIES$1.map((cat) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-					type: "button",
-					onClick: () => setSelectedCat(cat),
-					className: `rounded-xl px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${selectedCat === cat ? "bg-red-700 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`,
-					children: COMMITTEE_CATEGORY_LABELS[cat]
-				}, cat))
-			})]
-		}), filtered.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-			className: "rounded-2xl border border-slate-200 bg-white p-10 text-center",
-			children: [
-				/* @__PURE__ */ import_jsx_runtime.jsx(Users, { className: "mx-auto h-10 w-10 text-slate-300" }),
-				/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-					className: "mt-3 text-base font-bold text-slate-900",
-					children: "কোনো কমিটির সদস্য তথ্য পাওয়া যায়নি"
-				}),
-				/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-					className: "mt-1 text-sm text-slate-600",
-					children: "অ্যাডমিন ড্যাশবোর্ড থেকে কমিটির সদস্যদের তথ্য যুক্ত করলে তা স্বয়ংক্রিয়ভাবে এখানে প্রদর্শিত হবে।"
-				})
-			]
-		}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-			className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6",
-			children: filtered.map((member) => /* @__PURE__ */ import_jsx_runtime.jsxs("article", {
-				className: "rounded-2xl border border-slate-200 bg-white p-6 flex flex-col items-center text-center transition hover:border-red-200",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: "relative h-48 w-48 sm:h-52 sm:w-52 rounded-full bg-gradient-to-tr from-red-800 via-red-600 to-rose-500 p-1.5 shadow-lg shadow-red-900/15 ring-4 ring-red-50 shrink-0",
-					children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "h-full w-full rounded-full bg-white p-1",
-						children: member.photoUrl ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
-							src: member.photoUrl,
-							alt: member.name,
-							referrerPolicy: "no-referrer",
-							className: "h-full w-full rounded-full object-cover object-top"
-						}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "flex h-full w-full items-center justify-center rounded-full bg-slate-100 text-slate-400",
-							children: /* @__PURE__ */ import_jsx_runtime.jsx(User$1, { className: "h-20 w-20" })
-						})
-					})
-				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "mt-5 flex-1 flex flex-col items-center w-full",
-					children: [
-						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "text-xs font-medium text-slate-500",
-							children: COMMITTEE_CATEGORY_LABELS[normalizeCommitteeCategory(member.category)]
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-							className: "mt-1 text-lg font-bold text-slate-900",
-							children: member.name
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "text-sm font-semibold text-red-700",
-							children: member.position
-						}),
-						(member.bloodGroup || member.contact) && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "mt-3 pt-3 border-t border-slate-100 w-full flex flex-wrap items-center justify-center gap-3 text-xs text-slate-600",
-							children: [member.bloodGroup && /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["রক্তের গ্রুপ: ", member.bloodGroup] }), member.contact && /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
-								href: formatTelHref(member.contact),
-								className: "inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline tabular-nums",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Phone, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: member.contact })]
-							})]
-						})
-					]
-				})]
-			}, member.id))
-		})]
-	});
-};
 // node_modules/qrcode/lib/can-promise.js
 var require_can_promise = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = function() {
@@ -65904,7 +61664,7 @@ var require_svg_tag = /* @__PURE__ */ __commonJSMin(((exports) => {
 		return svgTag;
 	};
 }));
-// src/pages/AuthPage.tsx
+// src/components/AppQrCard.tsx
 var import_browser = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((exports) => {
 	var canPromise = require_can_promise();
 	var QRCode = require_qrcode();
@@ -65964,6 +61724,4357 @@ var import_browser = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((ex
 		return SvgRenderer.render(data, opts);
 	});
 })))(), 1);
+var STORAGE_KEY = "nbdc_public_app_url";
+var FALLBACK_PUBLIC_URL = "https://ais-pre-4kvjo7vn7igxyojpeo2wdp-695481229896.asia-northeast1.run.app";
+function getDefaultAppUrl() {
+	try {
+		const saved = localStorage.getItem(STORAGE_KEY);
+		if (saved && /^https?:\/\//i.test(saved.trim())) return saved.trim();
+	} catch {}
+	if (typeof window !== "undefined") {
+		const origin = window.location.origin;
+		const isLocalOrDev = origin.includes("localhost") || origin.includes("127.0.0.1") || origin.includes("ais-dev-");
+		if (/^https?:\/\//i.test(origin) && !isLocalOrDev) return origin;
+	}
+	return FALLBACK_PUBLIC_URL;
+}
+var AppQrCard = ({ editable = false }) => {
+	const { showToast } = useNBDC();
+	const [appUrl, setAppUrl] = import_react.useState(getDefaultAppUrl);
+	const [qrDataUrl, setQrDataUrl] = import_react.useState("");
+	const cleanUrl = /^https?:\/\//i.test(appUrl.trim()) ? appUrl.trim() : FALLBACK_PUBLIC_URL;
+	import_react.useEffect(() => {
+		import_browser.toDataURL(cleanUrl, {
+			width: 520,
+			margin: 2,
+			errorCorrectionLevel: "H",
+			color: {
+				dark: "#0f172a",
+				light: "#ffffff"
+			}
+		}).then(setQrDataUrl).catch(() => setQrDataUrl(""));
+	}, [cleanUrl]);
+	const handleUrlChange = (next) => {
+		setAppUrl(next);
+		try {
+			if (/^https?:\/\//i.test(next.trim())) localStorage.setItem(STORAGE_KEY, next.trim());
+		} catch {}
+	};
+	const handleCopyLink = async () => {
+		try {
+			await navigator.clipboard.writeText(cleanUrl);
+			showToast("লিংক কপি হয়েছে", "অ্যাপের হোমপেজ লিংক ক্লিপবোর্ডে কপি করা হয়েছে।");
+		} catch {
+			showToast("কপি করা যায়নি", "অনুগ্রহ করে আবার চেষ্টা করুন।");
+		}
+	};
+	const handleShareLink = async () => {
+		try {
+			if (navigator.share) {
+				await navigator.share({
+					title: "নেছারাবাদ ব্লাড ডোনার ক্লাব (NBDC)",
+					text: "NBDC অ্যাপ খুলুন ও উপরের ইনস্টল বাটনে ক্লিক করে ইনস্টল করুন:",
+					url: cleanUrl
+				});
+				return;
+			}
+		} catch {}
+		handleCopyLink();
+	};
+	const handleDownloadPoster = async () => {
+		if (!qrDataUrl) return;
+		const canvas = document.createElement("canvas");
+		canvas.width = 900;
+		canvas.height = 1120;
+		const ctx = canvas.getContext("2d");
+		if (!ctx) return;
+		const drawRoundRect = (x, y, w, h, r) => {
+			ctx.beginPath();
+			ctx.moveTo(x + r, y);
+			ctx.lineTo(x + w - r, y);
+			ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+			ctx.lineTo(x + w, y + h - r);
+			ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+			ctx.lineTo(x + r, y + h);
+			ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+			ctx.lineTo(x, y + r);
+			ctx.quadraticCurveTo(x, y, x + r, y);
+			ctx.closePath();
+		};
+		ctx.fillStyle = "#f8fafc";
+		ctx.fillRect(0, 0, 900, 1120);
+		drawRoundRect(36, 36, 828, 1048, 36);
+		ctx.fillStyle = "#ffffff";
+		ctx.fill();
+		ctx.lineWidth = 4;
+		ctx.strokeStyle = "#e2e8f0";
+		ctx.stroke();
+		ctx.save();
+		drawRoundRect(36, 36, 828, 250, 36);
+		ctx.clip();
+		const grad = ctx.createLinearGradient(36, 36, 864, 286);
+		grad.addColorStop(0, "#7f1d1d");
+		grad.addColorStop(.55, "#b91c1c");
+		grad.addColorStop(1, "#dc2626");
+		ctx.fillStyle = grad;
+		ctx.fillRect(36, 36, 828, 250);
+		ctx.fillStyle = "#f59e0b";
+		ctx.fillRect(36, 276, 828, 10);
+		ctx.restore();
+		const loadImg = (src) => new Promise((resolve, reject) => {
+			const img = new Image();
+			img.crossOrigin = "anonymous";
+			img.onload = () => resolve(img);
+			img.onerror = reject;
+			img.src = src;
+		});
+		try {
+			const logoImg = await loadImg(NBDC_LOGO_PATH);
+			ctx.save();
+			ctx.beginPath();
+			ctx.arc(450, 120, 56, 0, Math.PI * 2);
+			ctx.fillStyle = "#ffffff";
+			ctx.fill();
+			ctx.lineWidth = 4;
+			ctx.strokeStyle = "#fde68a";
+			ctx.stroke();
+			ctx.beginPath();
+			ctx.arc(450, 120, 49, 0, Math.PI * 2);
+			ctx.closePath();
+			ctx.clip();
+			ctx.drawImage(logoImg, 401, 71, 98, 98);
+			ctx.restore();
+		} catch {}
+		ctx.textAlign = "center";
+		ctx.fillStyle = "#ffffff";
+		ctx.font = "bold 34px sans-serif";
+		ctx.fillText("নেছারাবাদ ব্লাড ডোনার ক্লাব", 450, 222);
+		ctx.fillStyle = "#fecaca";
+		ctx.font = "600 20px sans-serif";
+		ctx.fillText("NESARABAD BLOOD DONOR CLUB (NBDC)", 450, 256);
+		ctx.fillStyle = "#0f172a";
+		ctx.font = "bold 30px sans-serif";
+		ctx.fillText("QR কোড স্ক্যান করে অ্যাপ ইনস্টল করুন", 450, 356);
+		ctx.fillStyle = "#475569";
+		ctx.font = "20px sans-serif";
+		ctx.fillText("হোমপেজ ওপেন হলে উপরের ইনস্টল বাটনে ক্লিক করুন", 450, 394);
+		drawRoundRect(190, 430, 520, 520, 28);
+		ctx.fillStyle = "#ffffff";
+		ctx.fill();
+		ctx.lineWidth = 4;
+		ctx.strokeStyle = "#fecaca";
+		ctx.stroke();
+		try {
+			const qrImg = await loadImg(qrDataUrl);
+			ctx.drawImage(qrImg, 214, 454, 472, 472);
+		} catch {}
+		ctx.fillStyle = "#b91c1c";
+		ctx.font = "bold 22px sans-serif";
+		ctx.fillText("স্বেচ্ছায় করি রক্তদান, গাই মানবতার জয়গান", 450, 1004);
+		ctx.fillStyle = "#64748b";
+		ctx.font = "16px monospace";
+		ctx.fillText(cleanUrl.slice(0, 58), 450, 1044);
+		const link = document.createElement("a");
+		link.download = "NBDC_App_QR_Code.png";
+		link.href = canvas.toDataURL("image/png");
+		link.click();
+	};
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-5",
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex items-start gap-3",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-700",
+					children: /* @__PURE__ */ import_jsx_runtime.jsx(QrCode, { className: "h-5 w-5" })
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+					className: "text-base sm:text-lg font-bold text-slate-900",
+					children: "অ্যাপের QR কোড (স্ক্যান করে ইনস্টল)"
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+					className: "mt-0.5 text-xs text-slate-600 leading-relaxed",
+					children: [
+						"এই QR কোডটি যেকোনো ফোনে স্ক্যান করলে সরাসরি NBDC অ্যাপের হোমপেজ খুলবে এবং উপরের ",
+						/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "ইনস্টল" }),
+						" বাটনে ক্লিক করে অ্যাপটি ইনস্টল করা যাবে।"
+					]
+				})] })]
+			}),
+			editable && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "space-y-1",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+						className: "block text-xs font-semibold text-slate-700",
+						children: "অ্যাপের পাবলিক হোমপেজ লিংক (QR কোডের লিংক)"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+						type: "url",
+						value: appUrl,
+						onChange: (e) => handleUrlChange(e.target.value),
+						placeholder: "https://...",
+						className: "w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs sm:text-sm font-mono focus:border-red-600 focus:outline-none"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "text-[11px] text-slate-500",
+						children: "ভবিষ্যতে নিজস্ব ডোমেইন যুক্ত করলে এখানে সেই লিংক বসালেই নতুন QR কোড তৈরি হয়ে যাবে।"
+					})
+				]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex flex-col sm:flex-row items-center gap-6 rounded-2xl border border-red-100 bg-gradient-to-br from-red-50/50 via-white to-slate-50 p-5",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "rounded-2xl border-2 border-red-200 bg-white p-3 shadow-sm shrink-0",
+					children: qrDataUrl ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
+						src: qrDataUrl,
+						alt: "NBDC App Homepage QR Code",
+						className: "h-44 w-44 sm:h-48 sm:w-48 object-contain"
+					}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "flex h-44 w-44 items-center justify-center text-xs text-slate-400",
+						children: "তৈরি হচ্ছে..."
+					})
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex-1 space-y-3 text-center sm:text-left min-w-0 w-full",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "text-sm font-bold text-slate-900",
+						children: "নেছারাবাদ ব্লাড ডোনার ক্লাব (NBDC)"
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "mt-1 text-xs text-slate-600 break-all font-mono",
+						children: cleanUrl
+					})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: handleDownloadPoster,
+								disabled: !qrDataUrl,
+								className: "inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-red-700 px-4 py-2 text-xs font-bold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "QR পোস্টার ডাউনলোড (PNG)" })]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: handleShareLink,
+								className: "inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Share2, { className: "h-3.5 w-3.5 text-red-700" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "শেয়ার" })]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: handleCopyLink,
+								className: "inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Copy, { className: "h-3.5 w-3.5 text-slate-600" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "লিংক কপি" })]
+							})
+						]
+					})]
+				})]
+			})
+		]
+	});
+};
+// src/pages/AboutPage.tsx
+var AboutPage = () => {
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "space-y-8",
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+				className: "rounded-2xl border border-slate-200 bg-white p-6 sm:p-8",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex flex-col sm:flex-row sm:items-center gap-5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("img", {
+							src: NBDC_LOGO_PATH,
+							alt: "নেছারাবাদ ব্লাড ডোনার ক্লাব লোগো",
+							className: "h-20 w-20 rounded-full border border-slate-200 object-cover shrink-0"
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
+								className: "text-2xl sm:text-3xl font-bold text-slate-900",
+								children: "নেছারাবাদ ব্লাড ডোনার ক্লাব"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "mt-1 text-base font-medium text-red-700",
+								children: "সম্পূর্ণ অরাজনৈতিক ও সামাজিক স্বেচ্ছাসেবী সংগঠন।"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "mt-2 flex flex-wrap items-center gap-3 text-sm text-slate-600",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "স্থাপিত: ২২শে এপ্রিল ২০১৭ ইং।" }),
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										"aria-hidden": "true",
+										children: "·"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "প্রতিষ্ঠাতা: ফজলে রাব্বি নাভেল।" })
+								]
+							})
+						] })]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "mt-8 pt-6 border-t border-slate-100",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
+							className: "text-lg font-bold text-slate-900 flex items-center gap-2",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(HeartHandshake, { className: "h-5 w-5 text-red-700" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "লক্ষ্য ও উদ্দেশ্য" })]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("ul", {
+							className: "mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3",
+							children: [
+								"বিনামূল্যে নিরাপদ রক্তদান নিশ্চিত করা।",
+								"রক্তদান সম্পর্কে সচেতনতা বৃদ্ধি।",
+								"স্বেচ্ছাসেবক ও রক্তদাতা তৈরি করা।",
+								"মানবসেবা।"
+							].map((goal) => /* @__PURE__ */ import_jsx_runtime.jsxs("li", {
+								className: "flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm font-medium text-slate-800",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "h-5 w-5 text-emerald-700 shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: goal })]
+							}, goal))
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "mt-6 pt-6 border-t border-slate-100 flex flex-wrap items-center gap-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+							href: FB_GROUP_URL,
+							target: "_blank",
+							rel: "noopener noreferrer",
+							className: "inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "h-4 w-4 text-blue-600" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "অফিসিয়াল ফেসবুক গ্রুপ" })]
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+							href: FB_PAGE_URL,
+							target: "_blank",
+							rel: "noopener noreferrer",
+							className: "inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "h-4 w-4 text-blue-600" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "অফিসিয়াল ফেসবুক পেজ" })]
+						})]
+					})
+				]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("section", {
+				className: "rounded-2xl border border-slate-200 bg-white p-6",
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-start gap-3",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(ShieldCheck, { className: "h-6 w-6 text-emerald-700 shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+						className: "text-base font-bold text-slate-900",
+						children: "গোপনীয়তা ও স্বেচ্ছাসেবী নীতিমালা"
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "mt-1 text-sm text-slate-600 leading-relaxed",
+						children: "রক্তদাতাদের ব্যক্তিগত নিরাপত্তার স্বার্থে সাধারণ ব্যবহারকারীদের জন্য সম্পূর্ণ ডোনার ডিরেক্টরি গোপন রাখা হয়। জরুরি রক্তের চাহিদা ফর্ম জমা দেওয়ার পর কেবল অনুমোদিত ক্লাব প্রতিনিধিরাই উপযুক্ত রক্তদাতার সাথে যোগাযোগের সমন্বয় করেন।"
+					})] })]
+				})
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx(AppQrCard, {}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+				className: "rounded-2xl border border-slate-200 bg-white p-6 sm:p-8",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "text-xs font-medium text-slate-500",
+						children: "অ্যাপ্লিকেশন ডেভেলপার তথ্য"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+						className: "mt-1 text-xl font-bold text-slate-900",
+						children: "Developer Information"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "mt-5 flex flex-col sm:flex-row sm:items-center gap-6",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("img", {
+							src: DEVELOPER_PHOTO_PATH,
+							alt: "Mohammed Jihad",
+							className: "h-28 w-28 rounded-2xl border border-slate-200 object-cover object-top shrink-0"
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "space-y-3",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-center gap-2",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(UserCheck, { className: "h-4 w-4 text-red-700" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-sm text-slate-500",
+										children: "ডেভেলপার"
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+									className: "mt-0.5 text-xl font-bold text-slate-900",
+									children: "Mohammed Jihad"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-sm text-slate-600",
+									children: "নেছারাবাদ ব্লাড ডোনার ক্লাব (NBDC) অফিসিয়াল ওয়েব ও PWA অ্যাপ্লিকেশন নির্মাতা"
+								})
+							] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap items-center gap-3 pt-1",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+									href: DEV_WHATSAPP_URL,
+									target: "_blank",
+									rel: "noopener noreferrer",
+									className: "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 whitespace-nowrap",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(MessageCircle, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "WhatsApp: 01718287691" })]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+									href: DEV_FACEBOOK_URL,
+									target: "_blank",
+									rel: "noopener noreferrer",
+									className: "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 whitespace-nowrap",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Facebook Profile" })]
+								})]
+							})]
+						})]
+					})
+				]
+			})
+		]
+	});
+};
+// src/pages/ActivitiesAndGalleryPage.tsx
+var CATEGORIES$2 = [
+	"FREE_BLOOD_GROUP_TESTING",
+	"BLOOD_DONATION_CAMPAIGN",
+	"AWARENESS_RALLY",
+	"ANNUAL_TOUR",
+	"FLOOD_RELIEF",
+	"WINTER_CLOTHES",
+	"HUMANITARIAN"
+];
+var ActivitiesAndGalleryPage = ({ mode }) => {
+	const { activities } = useNBDC();
+	const [selectedCat, setSelectedCat] = import_react.useState("ALL");
+	const [lightboxImg, setLightboxImg] = import_react.useState(null);
+	const filtered = selectedCat === "ALL" ? activities : activities.filter((a) => a.category === selectedCat);
+	const allImages = filtered.flatMap((act) => (act.images || []).map((url) => ({
+		url,
+		title: act.title,
+		date: act.date,
+		category: ACTIVITY_CATEGORY_LABELS[act.category]
+	})));
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "space-y-6",
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-2xl border border-slate-200 bg-white p-6 sm:p-8",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center gap-3",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "flex h-11 w-11 items-center justify-center rounded-xl bg-red-50 text-red-700 shrink-0",
+						children: mode === "activities" ? /* @__PURE__ */ import_jsx_runtime.jsx(CalendarDays, { className: "h-6 w-6" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Image$1, { className: "h-6 w-6" })
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
+						className: "text-xl sm:text-2xl font-bold text-slate-900",
+						children: mode === "activities" ? "সামাজিক ও মানবিক কার্যক্রম" : "ক্লাব ফটো গ্যালারি"
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "text-sm text-slate-600",
+						children: "বিনামূল্যে রক্তের গ্রুপ নির্ণয়, রক্তদান ক্যাম্পেইন, ত্রাণ ও মানবিক সেবার বিবরণ।"
+					})] })]
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "mt-5 flex flex-wrap gap-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => setSelectedCat("ALL"),
+						className: `rounded-xl px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${selectedCat === "ALL" ? "bg-red-700 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`,
+						children: "সকল ক্যাটাগরি"
+					}), CATEGORIES$2.map((cat) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => setSelectedCat(cat),
+						className: `rounded-xl px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${selectedCat === cat ? "bg-red-700 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`,
+						children: ACTIVITY_CATEGORY_LABELS[cat]
+					}, cat))]
+				})]
+			}),
+			mode === "activities" ? filtered.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-2xl border border-slate-200 bg-white p-10 text-center",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx(CalendarDays, { className: "mx-auto h-10 w-10 text-slate-300" }),
+					/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+						className: "mt-3 text-base font-bold text-slate-900",
+						children: "কোনো কার্যক্রম এখনো যুক্ত করা হয়নি"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "mt-1 text-sm text-slate-600",
+						children: "অ্যাডমিন প্যানেল থেকে নতুন কার্যক্রম ও ছবি আপলোড করলে তা রিয়েল-টাইমে এখানে দেখা যাবে।"
+					})
+				]
+			}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "space-y-5",
+				children: filtered.map((act) => /* @__PURE__ */ import_jsx_runtime.jsxs("article", {
+					className: "rounded-2xl border border-slate-200 bg-white p-6 space-y-4",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "text-xs text-slate-500 flex flex-wrap items-center gap-2",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: ACTIVITY_CATEGORY_LABELS[act.category] }),
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									"aria-hidden": "true",
+									children: "·"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "tabular-nums",
+									children: act.date
+								})
+							]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+							className: "text-xl font-bold text-slate-900",
+							children: act.title
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-sm text-slate-700 leading-relaxed whitespace-pre-line",
+							children: act.description
+						}),
+						act.images && act.images.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 pt-2",
+							children: act.images.map((url, idx) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => setLightboxImg(url),
+								className: "overflow-hidden rounded-xl border border-slate-200 aspect-[4/3] cursor-pointer",
+								children: /* @__PURE__ */ import_jsx_runtime.jsx("img", {
+									src: url,
+									alt: `${act.title} ${idx + 1}`,
+									referrerPolicy: "no-referrer",
+									className: "h-full w-full object-cover transition hover:scale-105"
+								})
+							}, idx))
+						})
+					]
+				}, act.id))
+			}) : allImages.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-2xl border border-slate-200 bg-white p-10 text-center",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx(Image$1, { className: "mx-auto h-10 w-10 text-slate-300" }),
+					/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+						className: "mt-3 text-base font-bold text-slate-900",
+						children: "গ্যালারিতে কোনো ছবি নেই"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "mt-1 text-sm text-slate-600",
+						children: "অ্যাডমিন প্যানেল থেকে কার্যক্রম ও গ্যালারির ছবি যুক্ত করলে এখানে প্রদর্শিত হবে।"
+					})
+				]
+			}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4",
+				children: allImages.map((img, i) => /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+					type: "button",
+					onClick: () => setLightboxImg(img.url),
+					className: "group relative overflow-hidden rounded-2xl border border-slate-200 bg-white text-left cursor-pointer",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "aspect-[4/3] w-full overflow-hidden",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx("img", {
+							src: img.url,
+							alt: img.title,
+							referrerPolicy: "no-referrer",
+							className: "h-full w-full object-cover transition group-hover:scale-105"
+						})
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "p-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-xs font-bold text-slate-900 truncate",
+							children: img.title
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+							className: "text-[11px] text-slate-500 truncate mt-0.5",
+							children: [
+								img.category,
+								" · ",
+								img.date
+							]
+						})]
+					})]
+				}, i))
+			}),
+			lightboxImg && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4",
+				onClick: () => setLightboxImg(null),
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					onClick: () => setLightboxImg(null),
+					className: "absolute top-4 right-4 rounded-full bg-white/15 p-2.5 text-white hover:bg-white/25 cursor-pointer",
+					children: /* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "h-6 w-6" })
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("img", {
+					src: lightboxImg,
+					alt: "গ্যালারি ছবি",
+					referrerPolicy: "no-referrer",
+					className: "max-h-[88vh] max-w-full rounded-xl object-contain"
+				})]
+			})
+		]
+	});
+};
+// src/components/PasswordInput.tsx
+var PasswordInput = ({ className = "", ...props }) => {
+	const [visible, setVisible] = import_react.useState(false);
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "relative w-full",
+		children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+			...props,
+			type: visible ? "text" : "password",
+			className: `${className} pr-11`
+		}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+			type: "button",
+			onClick: () => setVisible((prev) => !prev),
+			tabIndex: -1,
+			"aria-label": visible ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখুন",
+			title: visible ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখুন",
+			className: "absolute inset-y-0 right-0 flex items-center justify-center px-3 text-slate-500 hover:text-red-700 cursor-pointer",
+			children: visible ? /* @__PURE__ */ import_jsx_runtime.jsx(EyeOff, { className: "h-4 w-4" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Eye, { className: "h-4 w-4" })
+		})]
+	});
+};
+// src/types/nbdc.ts
+var BLOOD_GROUPS = [
+	"A+",
+	"A-",
+	"B+",
+	"B-",
+	"AB+",
+	"AB-",
+	"O+",
+	"O-"
+];
+// src/components/admin/AdminContentManagers.tsx
+var AdminContentManagers = ({ tab }) => {
+	const { adminUser, sliders, committee, activities, emergencyContacts, faqs, announcements, notifications, showToast } = useNBDC();
+	const [busy, setBusy] = import_react.useState(false);
+	const [formError, setFormError] = import_react.useState("");
+	const [confirmDeleteKey, setConfirmDeleteKey] = import_react.useState(null);
+	const formRef = import_react.useRef(null);
+	const sliderInputRef = import_react.useRef(null);
+	const memberInputRef = import_react.useRef(null);
+	const activityInputRef = import_react.useRef(null);
+	const notifInputRef = import_react.useRef(null);
+	const scrollToForm = () => {
+		window.setTimeout(() => {
+			formRef.current?.scrollIntoView({
+				behavior: "smooth",
+				block: "start"
+			});
+		}, 30);
+	};
+	const [sliderTitle, setSliderTitle] = import_react.useState("");
+	const [sliderCaption, setSliderCaption] = import_react.useState("");
+	const [sliderFile, setSliderFile] = import_react.useState(null);
+	const [sliderPreview, setSliderPreview] = import_react.useState("");
+	const [editingMember, setEditingMember] = import_react.useState(null);
+	const [memberName, setMemberName] = import_react.useState("");
+	const [memberPosition, setMemberPosition] = import_react.useState("");
+	const [memberCat, setMemberCat] = import_react.useState("CURRENT");
+	const [memberBlood, setMemberBlood] = import_react.useState("");
+	const [memberContact, setMemberContact] = import_react.useState("");
+	const [memberFile, setMemberFile] = import_react.useState(null);
+	const [memberPreview, setMemberPreview] = import_react.useState("");
+	const [editingActivity, setEditingActivity] = import_react.useState(null);
+	const [actTitle, setActTitle] = import_react.useState("");
+	const [actCat, setActCat] = import_react.useState("BLOOD_DONATION_CAMPAIGN");
+	const [actDate, setActDate] = import_react.useState("");
+	const [actDesc, setActDesc] = import_react.useState("");
+	const [actFiles, setActFiles] = import_react.useState(null);
+	const [editingEmergency, setEditingEmergency] = import_react.useState(null);
+	const [emCat, setEmCat] = import_react.useState("HOSPITALS");
+	const [emName, setEmName] = import_react.useState("");
+	const [emNumber, setEmNumber] = import_react.useState("");
+	const [emAddress, setEmAddress] = import_react.useState("");
+	const [editingFaq, setEditingFaq] = import_react.useState(null);
+	const [faqTopic, setFaqTopic] = import_react.useState("FAQ");
+	const [faqQuestion, setFaqQuestion] = import_react.useState("");
+	const [faqAnswer, setFaqAnswer] = import_react.useState("");
+	const [faqNote, setFaqNote] = import_react.useState("চিকিৎসক ও স্বাস্থ্যকর্মী দ্বারা পর্যালোচিত");
+	const [annTitle, setAnnTitle] = import_react.useState("");
+	const [annMessage, setAnnMessage] = import_react.useState("");
+	const [notifTitle, setNotifTitle] = import_react.useState("");
+	const [notifMessage, setNotifMessage] = import_react.useState("");
+	const [notifAudience, setNotifAudience] = import_react.useState("ALL");
+	const [notifCat, setNotifCat] = import_react.useState("ANNOUNCEMENT");
+	const [notifFile, setNotifFile] = import_react.useState(null);
+	const [notifPreview, setNotifPreview] = import_react.useState("");
+	import_react.useEffect(() => {
+		setFormError("");
+		setConfirmDeleteKey(null);
+	}, [tab]);
+	import_react.useEffect(() => {
+		if (!sliderFile) {
+			setSliderPreview("");
+			return;
+		}
+		const url = URL.createObjectURL(sliderFile);
+		setSliderPreview(url);
+		return () => URL.revokeObjectURL(url);
+	}, [sliderFile]);
+	import_react.useEffect(() => {
+		if (!memberFile) {
+			setMemberPreview("");
+			return;
+		}
+		const url = URL.createObjectURL(memberFile);
+		setMemberPreview(url);
+		return () => URL.revokeObjectURL(url);
+	}, [memberFile]);
+	import_react.useEffect(() => {
+		if (!notifFile) {
+			setNotifPreview("");
+			return;
+		}
+		const url = URL.createObjectURL(notifFile);
+		setNotifPreview(url);
+		return () => URL.revokeObjectURL(url);
+	}, [notifFile]);
+	if (!adminUser) return null;
+	const logMeta = (action, details) => ({
+		adminId: adminUser.uid,
+		adminDisplayName: adminUser.displayName,
+		action,
+		details
+	});
+	const handleAddSlider = async (e) => {
+		e.preventDefault();
+		setFormError("");
+		if (!sliderTitle.trim()) {
+			setFormError("অনুগ্রহ করে স্লাইডের শিরোনাম লিখুন।");
+			return;
+		}
+		if (!sliderFile) {
+			setFormError("অনুগ্রহ করে প্রথমে একটি ব্যানার ছবি নির্বাচন করুন।");
+			showToast("ছবি নির্বাচন করুন", "স্লাইডারের জন্য একটি ছবি বাছাই করুন।");
+			return;
+		}
+		setBusy(true);
+		try {
+			const uploaded = await uploadImageToStorage("sliders", sliderFile, 1);
+			await adminAddDoc("sliders", {
+				title: sliderTitle.trim(),
+				caption: sliderCaption.trim(),
+				imageUrl: uploaded.url,
+				storagePath: uploaded.path,
+				order: sliders.length + 1,
+				active: true,
+				createdAt: (/* @__PURE__ */ new Date()).toISOString()
+			}, logMeta("SLIDER_UPLOAD", `নতুন স্লাইডার: ${sliderTitle.trim()}`));
+			setSliderTitle("");
+			setSliderCaption("");
+			setSliderFile(null);
+			if (sliderInputRef.current) sliderInputRef.current.value = "";
+			showToast("সফল", "হোম স্লাইডার ছবি যুক্ত হয়েছে।");
+		} catch (err) {
+			const msg = err instanceof Error ? err.message : "আপলোড ব্যর্থ হয়েছে।";
+			setFormError(msg);
+			showToast("আপলোড ত্রুটি", msg);
+		} finally {
+			setBusy(false);
+		}
+	};
+	const resetCommitteeForm = () => {
+		setEditingMember(null);
+		setMemberName("");
+		setMemberPosition("");
+		setMemberCat("CURRENT");
+		setMemberBlood("");
+		setMemberContact("");
+		setMemberFile(null);
+		if (memberInputRef.current) memberInputRef.current.value = "";
+	};
+	const handleSaveCommittee = async (e) => {
+		e.preventDefault();
+		setFormError("");
+		if (!memberName.trim() || !memberPosition.trim()) {
+			setFormError("সদস্যের নাম এবং পদবি অবশ্যই পূরণ করুন।");
+			return;
+		}
+		setBusy(true);
+		try {
+			let photoUrl = editingMember?.photoUrl || "";
+			if (memberFile) photoUrl = (await uploadImageToStorage("committee", memberFile, 1)).url;
+			const payload = {
+				name: memberName.trim(),
+				position: memberPosition.trim(),
+				category: memberCat,
+				photoUrl,
+				bloodGroup: memberBlood.trim(),
+				contact: memberContact.trim(),
+				updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+			};
+			if (editingMember) {
+				await adminUpdateDoc("committee_members", editingMember.id, payload, logMeta("COMMITTEE_EDIT", `${payload.name} (${payload.position})`));
+				showToast("আপডেট হয়েছে", "কমিটি সদস্যের তথ্য আপডেট করা হয়েছে।");
+			} else {
+				await adminAddDoc("committee_members", {
+					...payload,
+					order: committee.length + 1,
+					active: true
+				}, logMeta("COMMITTEE_ADD", `${payload.name} (${payload.position})`));
+				showToast("সফল", "কমিটি সদস্য যুক্ত করা হয়েছে।");
+			}
+			resetCommitteeForm();
+		} catch (err) {
+			const msg = err instanceof Error ? err.message : "সংরক্ষণ ব্যর্থ হয়েছে।";
+			setFormError(msg);
+			showToast("ত্রুটি", msg);
+		} finally {
+			setBusy(false);
+		}
+	};
+	const resetActivityForm = () => {
+		setEditingActivity(null);
+		setActTitle("");
+		setActCat("BLOOD_DONATION_CAMPAIGN");
+		setActDate("");
+		setActDesc("");
+		setActFiles(null);
+		if (activityInputRef.current) activityInputRef.current.value = "";
+	};
+	const handleSaveActivity = async (e) => {
+		e.preventDefault();
+		setFormError("");
+		if (!actTitle.trim() || !actDate || !actDesc.trim()) {
+			setFormError("শিরোনাম, তারিখ এবং বিবরণ পূরণ করুন।");
+			return;
+		}
+		setBusy(true);
+		try {
+			const uploadedUrls = [];
+			if (actFiles && actFiles.length > 0) {
+				const selectedList = Array.from(actFiles).slice(0, 6);
+				const existingCount = editingActivity?.images?.length || 0;
+				const budgetCount = Math.max(1, existingCount + selectedList.length);
+				for (const file of selectedList) {
+					const up = await uploadImageToStorage("activities", file, budgetCount);
+					uploadedUrls.push(up.url);
+				}
+			}
+			const now = (/* @__PURE__ */ new Date()).toISOString();
+			if (editingActivity) {
+				const mergedImages = [...editingActivity.images || [], ...uploadedUrls];
+				await adminUpdateDoc("activities", editingActivity.id, {
+					title: actTitle.trim(),
+					category: actCat,
+					description: actDesc.trim(),
+					date: actDate,
+					images: mergedImages,
+					updatedAt: now
+				}, logMeta("ACTIVITY_EDIT", actTitle.trim()));
+				showToast("আপডেট হয়েছে", "কার্যক্রম আপডেট করা হয়েছে।");
+			} else {
+				await adminAddDoc("activities", {
+					title: actTitle.trim(),
+					category: actCat,
+					description: actDesc.trim(),
+					date: actDate,
+					images: uploadedUrls,
+					createdAt: now,
+					updatedAt: now
+				}, logMeta("ACTIVITY_ADD", `${actTitle.trim()} (${uploadedUrls.length} ছবি)`));
+				showToast("সফল", "কার্যক্রম ও গ্যালারি ছবি প্রকাশিত হয়েছে।");
+			}
+			resetActivityForm();
+		} catch (err) {
+			const msg = err instanceof Error ? err.message : "আপলোড ব্যর্থ হয়েছে।";
+			setFormError(msg);
+			showToast("ত্রুটি", msg);
+		} finally {
+			setBusy(false);
+		}
+	};
+	const resetEmergencyForm = () => {
+		setEditingEmergency(null);
+		setEmCat("HOSPITALS");
+		setEmName("");
+		setEmNumber("");
+		setEmAddress("");
+	};
+	const handleSaveEmergency = async (e) => {
+		e.preventDefault();
+		setFormError("");
+		if (!emName.trim() || !emNumber.trim() || !emAddress.trim()) {
+			setFormError("প্রতিষ্ঠানের নাম, নম্বর ও ঠিকানা অবশ্যই পূরণ করুন।");
+			return;
+		}
+		setBusy(true);
+		try {
+			const payload = {
+				category: emCat,
+				organizationName: emName.trim(),
+				contactNumber: emNumber.trim(),
+				address: emAddress.trim(),
+				verified: true,
+				updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+			};
+			if (editingEmergency) {
+				await adminUpdateDoc("emergency_contacts", editingEmergency.id, payload, logMeta("EMERGENCY_EDIT", `${payload.organizationName} (${payload.contactNumber})`));
+				showToast("আপডেট হয়েছে", "জরুরি যোগাযোগ আপডেট করা হয়েছে।");
+			} else {
+				await adminAddDoc("emergency_contacts", {
+					...payload,
+					order: emergencyContacts.length + 1
+				}, logMeta("EMERGENCY_ADD", `${payload.organizationName} (${payload.contactNumber})`));
+				showToast("সফল", "যাচাইকৃত জরুরি যোগাযোগ যুক্ত হয়েছে।");
+			}
+			resetEmergencyForm();
+		} catch (err) {
+			const msg = err instanceof Error ? err.message : "সংরক্ষণ ব্যর্থ হয়েছে।";
+			setFormError(msg);
+			showToast("ত্রুটি", msg);
+		} finally {
+			setBusy(false);
+		}
+	};
+	const resetFaqForm = () => {
+		setEditingFaq(null);
+		setFaqTopic("FAQ");
+		setFaqQuestion("");
+		setFaqAnswer("");
+		setFaqNote("চিকিৎসক ও স্বাস্থ্যকর্মী দ্বারা পর্যালোচিত");
+	};
+	const handleSaveFaq = async (e) => {
+		e.preventDefault();
+		setFormError("");
+		if (!faqQuestion.trim() || !faqAnswer.trim()) {
+			setFormError("প্রশ্ন ও উত্তর অবশ্যই পূরণ করুন।");
+			return;
+		}
+		setBusy(true);
+		try {
+			const payload = {
+				topic: faqTopic,
+				question: faqQuestion.trim(),
+				answer: faqAnswer.trim(),
+				reviewedNote: faqNote.trim()
+			};
+			if (editingFaq) {
+				await adminUpdateDoc("faqs", editingFaq.id, payload, logMeta("FAQ_EDIT", faqQuestion.trim()));
+				showToast("আপডেট হয়েছে", "প্রশ্নোত্তর/ব্লগ আপডেট করা হয়েছে।");
+			} else {
+				await adminAddDoc("faqs", {
+					...payload,
+					order: faqs.length + 1
+				}, logMeta("FAQ_ADD", faqQuestion.trim()));
+				showToast("সফল", "নতুন প্রশ্নোত্তর/ব্লগ যুক্ত হয়েছে।");
+			}
+			resetFaqForm();
+		} catch (err) {
+			const msg = err instanceof Error ? err.message : "সংরক্ষণ ব্যর্থ হয়েছে।";
+			setFormError(msg);
+			showToast("ত্রুটি", msg);
+		} finally {
+			setBusy(false);
+		}
+	};
+	const handleAddAnnouncement = async (e) => {
+		e.preventDefault();
+		setFormError("");
+		if (!annTitle.trim() || !annMessage.trim()) {
+			setFormError("ঘোষণার শিরোনাম ও বিবরণ লিখুন।");
+			return;
+		}
+		setBusy(true);
+		try {
+			await adminAddDoc("announcements", {
+				title: annTitle.trim(),
+				message: annMessage.trim(),
+				priority: "URGENT",
+				active: true,
+				createdAt: (/* @__PURE__ */ new Date()).toISOString()
+			}, logMeta("ANNOUNCEMENT_PUBLISH", annTitle.trim()));
+			setAnnTitle("");
+			setAnnMessage("");
+			showToast("সফল", "পাবলিক ঘোষণা প্রকাশিত হয়েছে।");
+		} catch (err) {
+			const msg = err instanceof Error ? err.message : "ঘোষণা প্রকাশ করা যায়নি।";
+			setFormError(msg);
+			showToast("ত্রুটি", msg);
+		} finally {
+			setBusy(false);
+		}
+	};
+	const handleSendNotification = async (e) => {
+		e.preventDefault();
+		setFormError("");
+		if (!notifTitle.trim() || !notifMessage.trim()) return;
+		setBusy(true);
+		try {
+			let imageUrl = "";
+			if (notifFile) imageUrl = (await uploadImageToStorage("notifications", notifFile, 1)).url;
+			await adminAddDoc("notifications", {
+				title: notifTitle.trim(),
+				message: notifMessage.trim(),
+				imageUrl,
+				audience: notifAudience,
+				category: notifCat,
+				sentBy: adminUser.uid,
+				sentByName: adminUser.displayName,
+				createdAt: (/* @__PURE__ */ new Date()).toISOString()
+			}, logMeta("NOTIFICATION_SENT", `${notifTitle.trim()} (${notifAudience})`));
+			const pushResult = await triggerBroadcastPushNotification({
+				title: notifTitle.trim(),
+				message: notifMessage.trim(),
+				imageUrl,
+				audience: notifAudience,
+				category: notifCat
+			});
+			setNotifTitle("");
+			setNotifMessage("");
+			setNotifFile(null);
+			if (notifInputRef.current) notifInputRef.current.value = "";
+			showToast("সফল", pushResult.ok ? `নোটিফিকেশন সংরক্ষিত ও ${pushResult.sentCount ?? 0}টি ডিভাইসে FCM পুশ পাঠানো হয়েছে।` : "নোটিফিকেশন সফলভাবে প্রকাশিত ও ইতিহাসে সংরক্ষিত হয়েছে।");
+		} catch (err) {
+			const msg = err instanceof Error ? err.message : "পাঠানো যায়নি";
+			setFormError(msg);
+			showToast("ত্রুটি", msg);
+		} finally {
+			setBusy(false);
+		}
+	};
+	if (tab === "sliders") return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "space-y-6",
+		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+			onSubmit: handleAddSlider,
+			className: "rounded-2xl border border-slate-200 bg-white p-6 space-y-4",
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsxs("h3", {
+					className: "text-base font-bold text-slate-900 flex items-center gap-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Image$1, { className: "h-5 w-5 text-red-700" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "নতুন হোম স্লাইডার ছবি আপলোড" })]
+				}),
+				formError && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-900",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleAlert, { className: "h-4 w-4 text-red-700 shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: formError })]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "grid grid-cols-1 sm:grid-cols-2 gap-4",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+							type: "text",
+							required: true,
+							value: sliderTitle,
+							onChange: (e) => setSliderTitle(e.target.value),
+							placeholder: "স্লাইড শিরোনাম",
+							className: "rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+							type: "text",
+							value: sliderCaption,
+							onChange: (e) => setSliderCaption(e.target.value),
+							placeholder: "সংক্ষিপ্ত বিবরণ (ঐচ্ছিক)",
+							className: "rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "sm:col-span-2 flex flex-wrap items-center gap-3",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+								className: "relative inline-flex items-center gap-2 rounded-xl border border-dashed border-slate-300 px-4 py-3 text-sm text-slate-700 cursor-pointer hover:bg-slate-50",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx(Upload, { className: "h-4 w-4 text-red-700" }),
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: sliderFile ? sliderFile.name : "ব্যানার ছবি নির্বাচন করুন (JPG/PNG/WebP)" }),
+									/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+										ref: sliderInputRef,
+										type: "file",
+										accept: "image/*",
+										className: "sr-only",
+										onChange: (e) => {
+											setFormError("");
+											setSliderFile(e.target.files?.[0] || null);
+										}
+									})
+								]
+							}), sliderPreview && /* @__PURE__ */ import_jsx_runtime.jsx("img", {
+								src: sliderPreview,
+								alt: "Preview",
+								className: "h-14 w-24 rounded-lg border border-slate-200 object-cover"
+							})]
+						})
+					]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+					type: "submit",
+					disabled: busy,
+					className: "inline-flex items-center gap-2 rounded-xl bg-red-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: busy ? "আপলোড হচ্ছে..." : "স্লাইডার যুক্ত করুন" })]
+				})
+			]
+		}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+			className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4",
+			children: sliders.map((s) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-2xl border border-slate-200 bg-white overflow-hidden",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("img", {
+					src: s.imageUrl,
+					alt: s.title,
+					className: "h-40 w-full object-cover"
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "p-4 flex items-center justify-between gap-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "min-w-0",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-sm font-bold text-slate-900 truncate",
+							children: s.title
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-xs text-slate-500 truncate",
+							children: s.caption
+						})]
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center gap-1",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: async () => {
+								try {
+									await adminUpdateDoc("sliders", s.id, { active: !s.active }, logMeta("SLIDER_TOGGLE", `${s.title} -> ${!s.active}`));
+								} catch (err) {
+									showToast("ত্রুটি", err instanceof Error ? err.message : "আপডেট করা যায়নি।");
+								}
+							},
+							className: "rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-700 cursor-pointer",
+							children: s.active ? "সক্রিয়" : "বন্ধ"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: async () => {
+								const key = `slider:${s.id}`;
+								if (confirmDeleteKey !== key) {
+									setConfirmDeleteKey(key);
+									return;
+								}
+								try {
+									await deleteStorageFile(s.storagePath);
+									await adminDeleteDoc("sliders", s.id, logMeta("SLIDER_DELETE", s.title));
+									setConfirmDeleteKey(null);
+									showToast("মুছে ফেলা হয়েছে", "স্লাইডার ছবি মুছে ফেলা হয়েছে।");
+								} catch (err) {
+									showToast("ত্রুটি", err instanceof Error ? err.message : "মুছে ফেলা যায়নি।");
+								}
+							},
+							className: `rounded-lg px-2 py-1.5 text-xs font-semibold cursor-pointer ${confirmDeleteKey === `slider:${s.id}` ? "bg-red-700 text-white" : "text-red-700 hover:bg-red-50"}`,
+							children: confirmDeleteKey === `slider:${s.id}` ? "নিশ্চিত?" : /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "h-4 w-4" })
+						})]
+					})]
+				})]
+			}, s.id))
+		})]
+	});
+	if (tab === "committee") {
+		const trimmedMemberBlood = memberBlood.trim();
+		const isCustomLegacyBlood = trimmedMemberBlood !== "" && !BLOOD_GROUPS.includes(trimmedMemberBlood);
+		return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "space-y-6",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+				ref: formRef,
+				onSubmit: handleSaveCommittee,
+				className: "rounded-2xl border border-slate-200 bg-white p-6 space-y-4 scroll-mt-24",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center justify-between gap-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h3", {
+							className: "text-base font-bold text-slate-900 flex items-center gap-2 min-w-0",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Users, { className: "h-5 w-5 text-red-700 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "truncate",
+								children: editingMember ? `কমিটি সদস্য সম্পাদনা — ${editingMember.name}` : "কমিটি সদস্য যুক্ত করুন"
+							})]
+						}), editingMember && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: resetCommitteeForm,
+							className: "inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-900 shrink-0 cursor-pointer",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "বাতিল" })]
+						})]
+					}),
+					formError && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-900",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleAlert, { className: "h-4 w-4 text-red-700 shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: formError })]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+								className: "block text-xs font-semibold text-slate-700 mb-1",
+								children: "সদস্যের নাম *"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "text",
+								required: true,
+								value: memberName,
+								onChange: (e) => setMemberName(e.target.value),
+								placeholder: "সদস্যের পূর্ণ নাম",
+								className: "w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-red-600 focus:outline-none"
+							})] }),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+								className: "block text-xs font-semibold text-slate-700 mb-1",
+								children: "পদবি *"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "text",
+								required: true,
+								value: memberPosition,
+								onChange: (e) => setMemberPosition(e.target.value),
+								placeholder: "যেমন: সভাপতি",
+								className: "w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-red-600 focus:outline-none"
+							})] }),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+								className: "block text-xs font-semibold text-slate-700 mb-1",
+								children: "কমিটি ক্যাটাগরি *"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("select", {
+								value: memberCat,
+								onChange: (e) => setMemberCat(e.target.value),
+								className: "w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-red-600 focus:outline-none",
+								children: Object.keys(COMMITTEE_CATEGORY_LABELS).map((cat) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+									value: cat,
+									children: COMMITTEE_CATEGORY_LABELS[cat]
+								}, cat))
+							})] }),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+								className: "block text-xs font-semibold text-slate-700 mb-1",
+								children: "রক্তের গ্রুপ (ঐচ্ছিক)"
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
+								value: memberBlood,
+								onChange: (e) => setMemberBlood(e.target.value),
+								className: "w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-red-600 focus:outline-none",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+										value: "",
+										children: "নির্বাচন করুন (ঐচ্ছিক)"
+									}),
+									isCustomLegacyBlood && /* @__PURE__ */ import_jsx_runtime.jsxs("option", {
+										value: memberBlood,
+										children: [memberBlood, " (আগের তথ্য)"]
+									}),
+									BLOOD_GROUPS.map((bg) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+										value: bg,
+										children: bg
+									}, bg))
+								]
+							})] }),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+								className: "block text-xs font-semibold text-slate-700 mb-1",
+								children: "যোগাযোগ নম্বর (ঐচ্ছিক)"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "tel",
+								inputMode: "tel",
+								value: memberContact,
+								onChange: (e) => setMemberContact(e.target.value),
+								placeholder: "01XXXXXXXXX",
+								className: "w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm tabular-nums focus:border-red-600 focus:outline-none"
+							})] }),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-col justify-end",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+									className: "block text-xs font-semibold text-slate-700 mb-1",
+									children: "প্রোফাইল ছবি (ঐচ্ছিক)"
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-center gap-2",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+										className: "relative flex-1 inline-flex items-center gap-2 rounded-xl border border-dashed border-slate-300 px-3.5 py-2.5 text-xs text-slate-700 cursor-pointer hover:bg-slate-50 min-w-0",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx(Upload, { className: "h-4 w-4 text-red-700 shrink-0" }),
+											/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "truncate",
+												children: memberFile ? memberFile.name : "ছবি নির্বাচন করুন"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+												ref: memberInputRef,
+												type: "file",
+												accept: "image/*",
+												className: "sr-only",
+												onChange: (e) => {
+													setFormError("");
+													setMemberFile(e.target.files?.[0] || null);
+												}
+											})
+										]
+									}), (memberPreview || editingMember?.photoUrl) && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "h-20 w-20 rounded-full bg-gradient-to-tr from-red-800 via-red-600 to-rose-500 p-1 shadow-sm ring-2 ring-red-50 shrink-0",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "h-full w-full rounded-full bg-white p-0.5",
+											children: /* @__PURE__ */ import_jsx_runtime.jsx("img", {
+												src: memberPreview || editingMember?.photoUrl,
+												alt: "Member Preview",
+												className: "h-full w-full rounded-full object-cover object-top"
+											})
+										})
+									})]
+								})]
+							})
+						]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "submit",
+						disabled: busy,
+						className: "inline-flex items-center gap-2 rounded-xl bg-red-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: busy ? "সংরক্ষণ হচ্ছে..." : editingMember ? "পরিবর্তন সেভ করুন" : "সদস্য যুক্ত করুন" })]
+					})
+				]
+			}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4",
+				children: committee.map((m) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "rounded-2xl border border-slate-200 bg-white p-4 flex items-center justify-between gap-3",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center gap-3 min-w-0",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "h-16 w-16 rounded-full bg-gradient-to-tr from-red-800 via-red-600 to-rose-500 p-0.5 shadow-sm ring-2 ring-red-50 shrink-0",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "h-full w-full rounded-full bg-white p-0.5",
+								children: m.photoUrl ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
+									src: m.photoUrl,
+									alt: m.name,
+									referrerPolicy: "no-referrer",
+									className: "h-full w-full rounded-full object-cover object-top"
+								}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "flex h-full w-full items-center justify-center rounded-full bg-slate-100 text-slate-400",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(Users, { className: "h-6 w-6" })
+								})
+							})
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "min-w-0",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs text-slate-500",
+									children: COMMITTEE_CATEGORY_LABELS[normalizeCommitteeCategory(m.category)]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-sm font-bold text-slate-900 truncate",
+									children: m.name
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+									className: "text-xs text-red-700 truncate",
+									children: [m.position, m.bloodGroup ? ` · ${m.bloodGroup}` : ""]
+								}),
+								m.contact && /* @__PURE__ */ import_jsx_runtime.jsx("a", {
+									href: formatTelHref(m.contact),
+									className: "mt-0.5 inline-block text-xs font-semibold text-emerald-700 hover:underline tabular-nums",
+									children: m.contact
+								})
+							]
+						})]
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center gap-1 shrink-0",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => {
+								setFormError("");
+								setMemberFile(null);
+								if (memberInputRef.current) memberInputRef.current.value = "";
+								setEditingMember(m);
+								setMemberName(m.name);
+								setMemberPosition(m.position);
+								setMemberCat(normalizeCommitteeCategory(m.category));
+								setMemberBlood(m.bloodGroup || "");
+								setMemberContact(m.contact || "");
+								scrollToForm();
+							},
+							className: "rounded-lg p-2 text-slate-700 hover:bg-slate-100 cursor-pointer",
+							title: "সম্পাদনা",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(PenLine, { className: "h-4 w-4" })
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: async () => {
+								const key = `member:${m.id}`;
+								if (confirmDeleteKey !== key) {
+									setConfirmDeleteKey(key);
+									return;
+								}
+								try {
+									await adminDeleteDoc("committee_members", m.id, logMeta("COMMITTEE_DELETE", m.name));
+									if (editingMember?.id === m.id) resetCommitteeForm();
+									setConfirmDeleteKey(null);
+									showToast("মুছে ফেলা হয়েছে", "কমিটি সদস্য তালিকা থেকে সরানো হয়েছে।");
+								} catch (err) {
+									showToast("ত্রুটি", err instanceof Error ? err.message : "মুছে ফেলা যায়নি।");
+								}
+							},
+							className: `rounded-lg px-2 py-1.5 text-xs font-semibold cursor-pointer ${confirmDeleteKey === `member:${m.id}` ? "bg-red-700 text-white" : "text-red-700 hover:bg-red-50"}`,
+							children: confirmDeleteKey === `member:${m.id}` ? "নিশ্চিত?" : /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "h-4 w-4" })
+						})]
+					})]
+				}, m.id))
+			})]
+		});
+	}
+	if (tab === "activities") return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "space-y-6",
+		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+			ref: formRef,
+			onSubmit: handleSaveActivity,
+			className: "rounded-2xl border border-slate-200 bg-white p-6 space-y-4 scroll-mt-24",
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center justify-between",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h3", {
+						className: "text-base font-bold text-slate-900 flex items-center gap-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(CalendarDays, { className: "h-5 w-5 text-red-700" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: editingActivity ? `কার্যক্রম সম্পাদনা — ${editingActivity.title}` : "নতুন কার্যক্রম ও গ্যালারি পোস্ট করুন" })]
+					}), editingActivity && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: resetActivityForm,
+						className: "inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "বাতিল" })]
+					})]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "grid grid-cols-1 sm:grid-cols-3 gap-4",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+							type: "text",
+							required: true,
+							value: actTitle,
+							onChange: (e) => setActTitle(e.target.value),
+							placeholder: "কার্যক্রমের শিরোনাম",
+							className: "rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("select", {
+							value: actCat,
+							onChange: (e) => setActCat(e.target.value),
+							className: "rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm",
+							children: Object.keys(ACTIVITY_CATEGORY_LABELS).map((cat) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+								value: cat,
+								children: ACTIVITY_CATEGORY_LABELS[cat]
+							}, cat))
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+							type: "date",
+							required: true,
+							value: actDate,
+							onChange: (e) => setActDate(e.target.value),
+							className: "rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
+							required: true,
+							rows: 3,
+							value: actDesc,
+							onChange: (e) => setActDesc(e.target.value),
+							placeholder: "কার্যক্রমের বিস্তারিত বিবরণ...",
+							className: "sm:col-span-3 rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+							className: "relative sm:col-span-3 inline-flex items-center gap-2 rounded-xl border border-dashed border-slate-300 px-4 py-3 text-sm text-slate-700 cursor-pointer hover:bg-slate-50",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx(Upload, { className: "h-4 w-4 text-red-700" }),
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: actFiles && actFiles.length > 0 ? `${actFiles.length}টি নতুন ছবি নির্বাচিত` : "একাধিক ছবি নির্বাচন করুন (সর্বোচ্চ ৬টি একসাথে)" }),
+								/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									ref: activityInputRef,
+									type: "file",
+									accept: "image/*",
+									multiple: true,
+									className: "sr-only",
+									onChange: (e) => {
+										setFormError("");
+										setActFiles(e.target.files);
+									}
+								})
+							]
+						})
+					]
+				}),
+				formError && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-900",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleAlert, { className: "h-4 w-4 text-red-700 shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: formError })]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+					type: "submit",
+					disabled: busy,
+					className: "inline-flex items-center gap-2 rounded-xl bg-red-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: busy ? "আপলোড হচ্ছে..." : editingActivity ? "পরিবর্তন সেভ করুন" : "কার্যক্রম প্রকাশ করুন" })]
+				})
+			]
+		}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+			className: "space-y-3",
+			children: activities.map((a) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-2xl border border-slate-200 bg-white p-4 flex items-center justify-between gap-3",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+					className: "text-xs text-slate-500",
+					children: [
+						ACTIVITY_CATEGORY_LABELS[a.category] || a.category,
+						" · ",
+						a.date,
+						" · ",
+						a.images?.length || 0,
+						" ছবি"
+					]
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+					className: "text-sm font-bold text-slate-900",
+					children: a.title
+				})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center gap-1 shrink-0",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => {
+							setFormError("");
+							setActFiles(null);
+							if (activityInputRef.current) activityInputRef.current.value = "";
+							setEditingActivity(a);
+							setActTitle(a.title);
+							setActCat(a.category);
+							setActDate(a.date);
+							setActDesc(a.description);
+							scrollToForm();
+						},
+						className: "rounded-lg p-2 text-slate-700 hover:bg-slate-100 cursor-pointer",
+						title: "সম্পাদনা",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(PenLine, { className: "h-4 w-4" })
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: async () => {
+							const key = `activity:${a.id}`;
+							if (confirmDeleteKey !== key) {
+								setConfirmDeleteKey(key);
+								return;
+							}
+							try {
+								await adminDeleteDoc("activities", a.id, logMeta("ACTIVITY_DELETE", a.title));
+								if (editingActivity?.id === a.id) resetActivityForm();
+								setConfirmDeleteKey(null);
+								showToast("মুছে ফেলা হয়েছে", "কার্যক্রমটি মুছে ফেলা হয়েছে।");
+							} catch (err) {
+								showToast("ত্রুটি", err instanceof Error ? err.message : "মুছে ফেলা যায়নি।");
+							}
+						},
+						className: `rounded-lg px-2 py-1.5 text-xs font-semibold cursor-pointer ${confirmDeleteKey === `activity:${a.id}` ? "bg-red-700 text-white" : "text-red-700 hover:bg-red-50"}`,
+						children: confirmDeleteKey === `activity:${a.id}` ? "নিশ্চিত?" : /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "h-4 w-4" })
+					})]
+				})]
+			}, a.id))
+		})]
+	});
+	if (tab === "emergency") return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "space-y-6",
+		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+			ref: formRef,
+			onSubmit: handleSaveEmergency,
+			className: "rounded-2xl border border-slate-200 bg-white p-6 space-y-4 scroll-mt-24",
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center justify-between",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h3", {
+						className: "text-base font-bold text-slate-900 flex items-center gap-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(PhoneCall, { className: "h-5 w-5 text-red-700" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: editingEmergency ? `জরুরি নম্বর সম্পাদনা — ${editingEmergency.organizationName}` : "যাচাইকৃত জরুরি যোগাযোগ যুক্ত করুন (নেছারাবাদ/স্বরূপকাঠি)" })]
+					}), editingEmergency && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: resetEmergencyForm,
+						className: "inline-flex items-center gap-1 text-xs font-semibold text-slate-600 cursor-pointer",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "বাতিল" })]
+					})]
+				}),
+				formError && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-900",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleAlert, { className: "h-4 w-4 text-red-700 shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: formError })]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "grid grid-cols-1 sm:grid-cols-2 gap-4",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx("select", {
+							value: emCat,
+							onChange: (e) => setEmCat(e.target.value),
+							className: "rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm",
+							children: Object.keys(EMERGENCY_CATEGORY_LABELS).map((cat) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+								value: cat,
+								children: EMERGENCY_CATEGORY_LABELS[cat]
+							}, cat))
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+							type: "text",
+							required: true,
+							value: emName,
+							onChange: (e) => setEmName(e.target.value),
+							placeholder: "প্রতিষ্ঠানের নাম",
+							className: "rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+							type: "tel",
+							inputMode: "tel",
+							required: true,
+							value: emNumber,
+							onChange: (e) => setEmNumber(e.target.value),
+							placeholder: "যাচাইকৃত ফোন নম্বর",
+							className: "rounded-xl border border-slate-300 px-3.5 py-2 text-sm tabular-nums"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+							type: "text",
+							required: true,
+							value: emAddress,
+							onChange: (e) => setEmAddress(e.target.value),
+							placeholder: "ঠিকানা",
+							className: "rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+						})
+					]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+					type: "submit",
+					disabled: busy,
+					className: "inline-flex items-center gap-2 rounded-xl bg-red-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-800 cursor-pointer",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: busy ? "যুক্ত হচ্ছে..." : editingEmergency ? "পরিবর্তন সেভ করুন" : "জরুরি নম্বর যুক্ত করুন" })]
+				})
+			]
+		}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+			className: "space-y-3",
+			children: emergencyContacts.map((c) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-2xl border border-slate-200 bg-white p-4 flex items-center justify-between gap-3",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+					className: "text-xs text-slate-500",
+					children: [
+						EMERGENCY_CATEGORY_LABELS[c.category] || c.category,
+						" · ",
+						c.address
+					]
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+					className: "text-sm font-bold text-slate-900",
+					children: [
+						c.organizationName,
+						" — ",
+						c.contactNumber
+					]
+				})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center gap-1 shrink-0",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => {
+							setFormError("");
+							setEditingEmergency(c);
+							setEmCat(c.category);
+							setEmName(c.organizationName);
+							setEmNumber(c.contactNumber);
+							setEmAddress(c.address);
+							scrollToForm();
+						},
+						className: "rounded-lg p-2 text-slate-700 hover:bg-slate-100 cursor-pointer",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(PenLine, { className: "h-4 w-4" })
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: async () => {
+							const key = `emergency:${c.id}`;
+							if (confirmDeleteKey !== key) {
+								setConfirmDeleteKey(key);
+								return;
+							}
+							try {
+								await adminDeleteDoc("emergency_contacts", c.id, logMeta("EMERGENCY_DELETE", c.organizationName));
+								if (editingEmergency?.id === c.id) resetEmergencyForm();
+								setConfirmDeleteKey(null);
+								showToast("মুছে ফেলা হয়েছে", "জরুরি নম্বর মুছে ফেলা হয়েছে।");
+							} catch (err) {
+								showToast("ত্রুটি", err instanceof Error ? err.message : "মুছে ফেলা যায়নি।");
+							}
+						},
+						className: `rounded-lg px-2 py-1.5 text-xs font-semibold cursor-pointer ${confirmDeleteKey === `emergency:${c.id}` ? "bg-red-700 text-white" : "text-red-700 hover:bg-red-50"}`,
+						children: confirmDeleteKey === `emergency:${c.id}` ? "নিশ্চিত?" : /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "h-4 w-4" })
+					})]
+				})]
+			}, c.id))
+		})]
+	});
+	if (tab === "faqs") return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "space-y-6",
+		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+			ref: formRef,
+			onSubmit: handleSaveFaq,
+			className: "rounded-2xl border border-slate-200 bg-white p-6 space-y-4 scroll-mt-24",
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center justify-between",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h3", {
+						className: "text-base font-bold text-slate-900 flex items-center gap-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(BookOpen, { className: "h-5 w-5 text-emerald-700" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: editingFaq ? "প্রশ্নোত্তর / ব্লগ সম্পাদনা" : "রক্তদান বিষয়ক প্রশ্নোত্তর ও ব্লগ যুক্ত করুন" })]
+					}), editingFaq && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: resetFaqForm,
+						className: "inline-flex items-center gap-1 text-xs font-semibold text-slate-600 cursor-pointer",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "বাতিল" })]
+					})]
+				}),
+				formError && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-900",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleAlert, { className: "h-4 w-4 text-red-700 shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: formError })]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "grid grid-cols-1 sm:grid-cols-2 gap-4",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx("select", {
+							value: faqTopic,
+							onChange: (e) => setFaqTopic(e.target.value),
+							className: "rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm",
+							children: Object.keys(FAQ_TOPIC_LABELS).map((t) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+								value: t,
+								children: FAQ_TOPIC_LABELS[t]
+							}, t))
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+							type: "text",
+							value: faqNote,
+							onChange: (e) => setFaqNote(e.target.value),
+							placeholder: "স্বাস্থ্য পর্যালোচনা নোট",
+							className: "rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+							type: "text",
+							required: true,
+							value: faqQuestion,
+							onChange: (e) => setFaqQuestion(e.target.value),
+							placeholder: "প্রশ্ন বা শিরোনাম",
+							className: "sm:col-span-2 rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
+							required: true,
+							rows: 4,
+							value: faqAnswer,
+							onChange: (e) => setFaqAnswer(e.target.value),
+							placeholder: "বিস্তারিত উত্তর বা শিক্ষামূলক তথ্য...",
+							className: "sm:col-span-2 rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+						})
+					]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+					type: "submit",
+					disabled: busy,
+					className: "inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 cursor-pointer",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: editingFaq ? "আপডেট সেভ করুন" : "প্রশ্নোত্তর যুক্ত করুন" })]
+				})
+			]
+		}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+			className: "space-y-3",
+			children: faqs.map((f) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-2xl border border-slate-200 bg-white p-4 flex items-center justify-between gap-3",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+					className: "text-xs text-slate-500",
+					children: FAQ_TOPIC_LABELS[f.topic] || f.topic
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+					className: "text-sm font-bold text-slate-900",
+					children: f.question
+				})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center gap-1 shrink-0",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => {
+							setFormError("");
+							setEditingFaq(f);
+							setFaqTopic(f.topic);
+							setFaqQuestion(f.question);
+							setFaqAnswer(f.answer);
+							setFaqNote(f.reviewedNote || "");
+							scrollToForm();
+						},
+						className: "rounded-lg p-2 text-slate-700 hover:bg-slate-100 cursor-pointer",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(PenLine, { className: "h-4 w-4" })
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: async () => {
+							const key = `faq:${f.id}`;
+							if (confirmDeleteKey !== key) {
+								setConfirmDeleteKey(key);
+								return;
+							}
+							try {
+								await adminDeleteDoc("faqs", f.id, logMeta("FAQ_DELETE", f.question));
+								if (editingFaq?.id === f.id) resetFaqForm();
+								setConfirmDeleteKey(null);
+								showToast("মুছে ফেলা হয়েছে", "প্রশ্নোত্তরটি মুছে ফেলা হয়েছে।");
+							} catch (err) {
+								showToast("ত্রুটি", err instanceof Error ? err.message : "মুছে ফেলা যায়নি।");
+							}
+						},
+						className: `rounded-lg px-2 py-1.5 text-xs font-semibold cursor-pointer ${confirmDeleteKey === `faq:${f.id}` ? "bg-red-700 text-white" : "text-red-700 hover:bg-red-50"}`,
+						children: confirmDeleteKey === `faq:${f.id}` ? "নিশ্চিত?" : /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "h-4 w-4" })
+					})]
+				})]
+			}, f.id))
+		})]
+	});
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "space-y-6",
+		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+			onSubmit: handleAddAnnouncement,
+			className: "rounded-2xl border border-slate-200 bg-white p-6 space-y-4",
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsxs("h3", {
+					className: "text-base font-bold text-slate-900 flex items-center gap-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Megaphone, { className: "h-5 w-5 text-amber-600" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "হোমপেজ জরুরি ঘোষণা প্রকাশ করুন" })]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+					type: "text",
+					required: true,
+					value: annTitle,
+					onChange: (e) => setAnnTitle(e.target.value),
+					placeholder: "ঘোষণার শিরোনাম",
+					className: "w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
+					required: true,
+					rows: 2,
+					value: annMessage,
+					onChange: (e) => setAnnMessage(e.target.value),
+					placeholder: "ঘোষণার বিস্তারিত...",
+					className: "w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "submit",
+					disabled: busy,
+					className: "rounded-xl bg-amber-600 px-5 py-2 text-sm font-semibold text-white hover:bg-amber-700 cursor-pointer",
+					children: "ঘোষণা প্রকাশ করুন"
+				}),
+				announcements.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "pt-3 border-t border-slate-100 space-y-2",
+					children: announcements.map((a) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center justify-between text-sm",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "font-semibold text-slate-800",
+							children: a.title
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: async () => {
+								const key = `ann:${a.id}`;
+								if (confirmDeleteKey !== key) {
+									setConfirmDeleteKey(key);
+									return;
+								}
+								try {
+									await adminDeleteDoc("announcements", a.id, logMeta("ANNOUNCEMENT_DELETE", a.title));
+									setConfirmDeleteKey(null);
+									showToast("মুছে ফেলা হয়েছে", "ঘোষণাটি মুছে ফেলা হয়েছে।");
+								} catch (err) {
+									showToast("ত্রুটি", err instanceof Error ? err.message : "মুছে ফেলা যায়নি।");
+								}
+							},
+							className: `rounded-lg px-2 py-1 text-xs font-semibold cursor-pointer ${confirmDeleteKey === `ann:${a.id}` ? "bg-red-700 text-white" : "text-red-700 hover:underline"}`,
+							children: confirmDeleteKey === `ann:${a.id}` ? "নিশ্চিত?" : "মুছুন"
+						})]
+					}, a.id))
+				})
+			]
+		}), /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+			onSubmit: handleSendNotification,
+			className: "rounded-2xl border border-slate-200 bg-white p-6 space-y-4",
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsxs("h3", {
+					className: "text-base font-bold text-slate-900 flex items-center gap-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Bell, { className: "h-5 w-5 text-red-700" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "কাস্টম নোটিফিকেশন পাঠান (FCM & History)" })]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "grid grid-cols-1 sm:grid-cols-2 gap-4",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+							type: "text",
+							required: true,
+							value: notifTitle,
+							onChange: (e) => setNotifTitle(e.target.value),
+							placeholder: "নোটিফিকেশন শিরোনাম",
+							className: "rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("select", {
+							value: notifAudience,
+							onChange: (e) => setNotifAudience(e.target.value),
+							className: "rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+									value: "ALL",
+									children: "সকল ব্যবহারকারী"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+									value: "APPROVED_DONORS",
+									children: "শুধু অনুমোদিত রক্তদাতা"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+									value: "ADMINS",
+									children: "শুধু অ্যাডমিনবৃন্দ"
+								})
+							]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("select", {
+							value: notifCat,
+							onChange: (e) => setNotifCat(e.target.value),
+							className: "rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+									value: "ANNOUNCEMENT",
+									children: "গুরুত্বপূর্ণ ঘোষণা"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+									value: "BLOOD_REQUEST",
+									children: "নতুন রক্তের আবেদন"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+									value: "DONOR_APPROVAL",
+									children: "রক্তদাতা অনুমোদন"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+									value: "CAMPAIGN",
+									children: "রক্তদান ক্যাম্পেইন"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+									value: "EMERGENCY",
+									children: "জরুরি আপডেট"
+								})
+							]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center gap-2",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+								className: "relative flex-1 inline-flex items-center gap-2 rounded-xl border border-dashed border-slate-300 px-3.5 py-2 text-xs text-slate-700 cursor-pointer hover:bg-slate-50",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx(Upload, { className: "h-4 w-4 text-red-700 shrink-0" }),
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "truncate",
+										children: notifFile ? notifFile.name : "ঐচ্ছিক ছবি যুক্ত করুন"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+										ref: notifInputRef,
+										type: "file",
+										accept: "image/*",
+										className: "sr-only",
+										onChange: (e) => {
+											setFormError("");
+											setNotifFile(e.target.files?.[0] || null);
+										}
+									})
+								]
+							}), notifPreview && /* @__PURE__ */ import_jsx_runtime.jsx("img", {
+								src: notifPreview,
+								alt: "Notification Preview",
+								className: "h-10 w-10 rounded-lg border border-slate-200 object-cover shrink-0"
+							})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
+							required: true,
+							rows: 3,
+							value: notifMessage,
+							onChange: (e) => setNotifMessage(e.target.value),
+							placeholder: "নোটিফিকেশন বার্তা...",
+							className: "sm:col-span-2 rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+						})
+					]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "submit",
+					disabled: busy,
+					className: "rounded-xl bg-red-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-800 cursor-pointer",
+					children: busy ? "পাঠানো হচ্ছে..." : "এখনই পাঠান (Send Now)"
+				}),
+				notifications.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "pt-4 border-t border-slate-100 space-y-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("h4", {
+						className: "text-sm font-bold text-slate-800",
+						children: "প্রেরিত নোটিফিকেশন ইতিহাস"
+					}), notifications.map((n) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-xl border border-slate-100 bg-slate-50 p-3 text-sm",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center justify-between",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "font-bold text-slate-900",
+								children: n.title
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+								className: "text-xs text-slate-500",
+								children: [
+									n.sentByName,
+									" · ",
+									n.audience
+								]
+							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "mt-1 text-xs text-slate-600",
+							children: n.message
+						})]
+					}, n.id))]
+				})
+			]
+		})]
+	});
+};
+// src/pages/AdminPortal.tsx
+var AdminPortal = ({ onExitAdmin }) => {
+	const { user, adminUser, setAdminUser, adminOtpToken, setAdminOtpToken, isAuthorizedAdmin, appUpdateConfig, logout, showToast } = useNBDC();
+	const [tab, setTab] = import_react.useState("overview");
+	const [loginEmail, setLoginEmail] = import_react.useState(AUTHORIZED_OWNER_EMAIL);
+	const [loginPass, setLoginPass] = import_react.useState("");
+	const [authError, setAuthError] = import_react.useState("");
+	const [authLoading, setAuthLoading] = import_react.useState(false);
+	const [smtpConfigured, setSmtpConfigured] = import_react.useState(null);
+	const [otpRequested, setOtpRequested] = import_react.useState(false);
+	const [otpInput, setOtpInput] = import_react.useState("");
+	const [otpError, setOtpError] = import_react.useState("");
+	const [donors, setDonors] = import_react.useState([]);
+	const [donationUpdates, setDonationUpdates] = import_react.useState([]);
+	const [bloodRequests, setBloodRequests] = import_react.useState([]);
+	const [requestStatusFilter, setRequestStatusFilter] = import_react.useState("PENDING");
+	const [logs, setLogs] = import_react.useState([]);
+	const [visitorStats, setVisitorStats] = import_react.useState([]);
+	const [adminAlerts, setAdminAlerts] = import_react.useState([]);
+	const [devicesList, setDevicesList] = import_react.useState([]);
+	const [editingDeviceId, setEditingDeviceId] = import_react.useState(null);
+	const [deviceNameDraft, setDeviceNameDraft] = import_react.useState("");
+	const [savingDeviceId, setSavingDeviceId] = import_react.useState(null);
+	const [dataLoading, setDataLoading] = import_react.useState(false);
+	const [updVersionCode, setUpdVersionCode] = import_react.useState(String(4));
+	const [updVersionName, setUpdVersionName] = import_react.useState("1.2");
+	const [updApkUrl, setUpdApkUrl] = import_react.useState(DEFAULT_APK_DOWNLOAD_URL);
+	const [updForce, setUpdForce] = import_react.useState(true);
+	const [updTitle, setUpdTitle] = import_react.useState("অ্যাপ আপডেট করুন");
+	const [updMessage, setUpdMessage] = import_react.useState("নতুন ফিচার ও উন্নয়ন পেতে এখনই NBDC অ্যাপটি আপডেট করুন। আপডেট না করা পর্যন্ত অ্যাপ ব্যবহার করা যাবে না।");
+	const [updSaving, setUpdSaving] = import_react.useState(false);
+	const [searchText, setSearchText] = import_react.useState("");
+	const [filterGroup, setFilterGroup] = import_react.useState("ALL");
+	const [filterStatus, setFilterStatus] = import_react.useState("ALL");
+	const [filterEligibility, setFilterEligibility] = import_react.useState("ALL");
+	const [selectedDonor, setSelectedDonor] = import_react.useState(null);
+	const [editFullName, setEditFullName] = import_react.useState("");
+	const [editBloodGroup, setEditBloodGroup] = import_react.useState("O+");
+	const [editAddress, setEditAddress] = import_react.useState("");
+	const [editDob, setEditDob] = import_react.useState("");
+	const [editLastDate, setEditLastDate] = import_react.useState("");
+	const [editCount, setEditCount] = import_react.useState("");
+	const [savingDonor, setSavingDonor] = import_react.useState(false);
+	const [showManualDonorForm, setShowManualDonorForm] = import_react.useState(false);
+	const [mName, setMName] = import_react.useState("");
+	const [mGroup, setMGroup] = import_react.useState("O+");
+	const [mMobile, setMMobile] = import_react.useState("");
+	const [mAddress, setMAddress] = import_react.useState("");
+	const [mLastDate, setMLastDate] = import_react.useState("");
+	const [mCount, setMCount] = import_react.useState("0");
+	const [displayNameDraft, setDisplayNameDraft] = import_react.useState("");
+	const [passwordModalOpen, setPasswordModalOpen] = import_react.useState(false);
+	const [currentAdminPass, setCurrentAdminPass] = import_react.useState("");
+	const [newAdminPass, setNewAdminPass] = import_react.useState("");
+	const [confirmAdminPass, setConfirmAdminPass] = import_react.useState("");
+	const [passBusy, setPassBusy] = import_react.useState(false);
+	const [passMessage, setPassMessage] = import_react.useState("");
+	const [passError, setPassError] = import_react.useState("");
+	import_react.useEffect(() => {
+		fetch("/api/health").then((r) => r.json()).then((d) => {
+			setSmtpConfigured(Boolean(d.integrations?.smtpConfigured));
+		}).catch(() => setSmtpConfigured(false));
+	}, []);
+	import_react.useEffect(() => {
+		if (adminUser?.displayName) setDisplayNameDraft(adminUser.displayName);
+	}, [adminUser?.displayName]);
+	import_react.useEffect(() => {
+		if (adminUser?.devices) setDevicesList(adminUser.devices);
+		else if (adminUser?.lastDeviceInfo) setDevicesList([adminUser.lastDeviceInfo]);
+	}, [adminUser?.devices, adminUser?.lastDeviceInfo]);
+	const hasHydratedUpdateConfigRef = import_react.useRef(false);
+	import_react.useEffect(() => {
+		if (appUpdateConfig && !hasHydratedUpdateConfigRef.current) {
+			hasHydratedUpdateConfigRef.current = true;
+			setUpdVersionCode(String(appUpdateConfig.latestVersionCode));
+			setUpdVersionName(appUpdateConfig.latestVersionName);
+			setUpdApkUrl(appUpdateConfig.apkUrl);
+			setUpdForce(appUpdateConfig.forceUpdate);
+			setUpdTitle(appUpdateConfig.title || "অ্যাপ আপডেট করুন");
+			setUpdMessage(appUpdateConfig.message || "");
+		}
+	}, [appUpdateConfig]);
+	const loadAllAdminData = async () => {
+		setDataLoading(true);
+		try {
+			const [dList, uList, rList, vList, lList, alertsList, freshAdmin] = await Promise.all([
+				fetchAllDonorsAdmin().catch(() => []),
+				fetchPendingDonationUpdates().catch(() => []),
+				fetchAllBloodRequestsAdmin().catch(() => []),
+				fetchVisitorStats().catch(() => []),
+				fetchAdminLogs().catch(() => []),
+				fetchAdminNotifications().catch(() => []),
+				adminUser ? fetchAdminProfile(adminUser.uid).catch(() => null) : Promise.resolve(null)
+			]);
+			setDonors(dList);
+			setDonationUpdates(uList);
+			setBloodRequests(rList);
+			setVisitorStats(vList);
+			setLogs(lList);
+			setAdminAlerts(alertsList);
+			if (freshAdmin) {
+				setAdminUser(freshAdmin);
+				setDevicesList(freshAdmin.devices?.length ? freshAdmin.devices : freshAdmin.lastDeviceInfo ? [freshAdmin.lastDeviceInfo] : []);
+			}
+			if (adminUser) {
+				bootstrapOfficialNbdcContent({
+					adminUid: adminUser.uid,
+					adminName: adminUser.displayName
+				}).catch(() => void 0);
+				checkAndNotifyThreeMonthEligibleDonors({
+					donors: dList,
+					adminUid: adminUser.uid,
+					adminName: adminUser.displayName
+				}).then(async (newlyEligible) => {
+					if (newlyEligible.length > 0) {
+						const latestAlerts = await fetchAdminNotifications().catch(() => alertsList);
+						setAdminAlerts(latestAlerts);
+						showToast("৩ মাস পূর্ণ: রক্তদাতা প্রস্তুত!", `${newlyEligible.length} জন রক্তদাতার রক্তদানের ৩ মাস পূর্ণ হয়েছে। ডোনার ডিরেক্টরিতে সবার আগে দেখানো হচ্ছে।`);
+					}
+				}).catch(() => void 0);
+			}
+		} finally {
+			setDataLoading(false);
+		}
+	};
+	import_react.useEffect(() => {
+		if (isAuthorizedAdmin && (smtpConfigured === false || adminOtpToken)) loadAllAdminData();
+	}, [
+		isAuthorizedAdmin,
+		smtpConfigured,
+		adminOtpToken
+	]);
+	const handleGoogleAdminLogin = async () => {
+		setAuthError("");
+		setAuthLoading(true);
+		try {
+			const provider = new GoogleAuthProvider();
+			provider.setCustomParameters({ prompt: "select_account" });
+			const res = await signInWithPopup(auth, provider);
+			const deviceInfo = await collectClientDeviceInfoAsync();
+			if (res.user.email?.toLowerCase() === "nesarabadblooddonorclub2017@gmail.com") {
+				const admin = await upsertOwnerAdminOnLogin({
+					uid: res.user.uid,
+					email: res.user.email,
+					deviceInfo
+				});
+				setAdminUser(admin);
+				setDevicesList(admin.devices || [deviceInfo]);
+				await writeAdminLog({
+					adminId: admin.uid,
+					adminDisplayName: admin.displayName,
+					action: "ADMIN_LOGIN",
+					targetId: admin.uid,
+					details: "Google ভেরিফাইড সেশন লগইন",
+					deviceInfo: deviceInfo.approximateSummary
+				}).catch(() => void 0);
+			} else await recordAdminDeviceLogin(res.user.uid, deviceInfo);
+		} catch (err) {
+			setAuthError(err instanceof Error ? err.message : "Google লগইন সম্পন্ন হয়নি।");
+		} finally {
+			setAuthLoading(false);
+		}
+	};
+	const handleEmailPassAdminLogin = async (e) => {
+		e.preventDefault();
+		setAuthError("");
+		setAuthLoading(true);
+		try {
+			const res = await signInWithEmailAndPassword(auth, loginEmail.trim(), loginPass);
+			if (!res.user.emailVerified) {
+				await sendEmailVerification(res.user).catch(() => void 0);
+				setAuthError("নিরাপত্তার স্বার্থে আপনার ইমেইল একবার ভেরিফাই করা প্রয়োজন। আপনার Gmail ইনবক্সে ভেরিফিকেশন লিংক পাঠানো হয়েছে—লিংকে ক্লিক করে তারপর আবার লগইন করুন।");
+				setAuthLoading(false);
+				return;
+			}
+			const deviceInfo = await collectClientDeviceInfoAsync();
+			if (res.user.email?.toLowerCase() === "nesarabadblooddonorclub2017@gmail.com") {
+				const admin = await upsertOwnerAdminOnLogin({
+					uid: res.user.uid,
+					email: res.user.email,
+					deviceInfo
+				});
+				setAdminUser(admin);
+				setDevicesList(admin.devices || [deviceInfo]);
+				await writeAdminLog({
+					adminId: admin.uid,
+					adminDisplayName: admin.displayName,
+					action: "ADMIN_LOGIN",
+					targetId: admin.uid,
+					details: "Email/Password ভেরিফাইড লগইন",
+					deviceInfo: deviceInfo.approximateSummary
+				}).catch(() => void 0);
+			} else await recordAdminDeviceLogin(res.user.uid, deviceInfo);
+		} catch (err) {
+			setAuthError(err instanceof Error ? err.message : "ইমেইল বা পাসওয়ার্ড সঠিক নয়।");
+		} finally {
+			setAuthLoading(false);
+		}
+	};
+	const handleRequestEmailOtp = async () => {
+		if (!user) return;
+		setOtpError("");
+		try {
+			const idToken = await user.getIdToken();
+			const resp = await fetch("/api/admin/send-email-otp", {
+				method: "POST",
+				headers: { Authorization: `Bearer ${idToken}` }
+			});
+			const data = await resp.json();
+			if (!resp.ok || !data.ok) {
+				setOtpError(data.error || "OTP পাঠানো সম্ভব হয়নি।");
+				return;
+			}
+			setOtpRequested(true);
+			showToast("OTP পাঠানো হয়েছে", data.message || "আপনার ইমেইল ইনবক্স দেখুন।");
+		} catch {
+			setOtpError("OTP সার্ভারে সংযোগ করা যায়নি।");
+		}
+	};
+	const handleVerifyEmailOtp = async (e) => {
+		e.preventDefault();
+		if (!user) return;
+		setOtpError("");
+		try {
+			const idToken = await user.getIdToken();
+			const resp = await fetch("/api/admin/verify-email-otp", {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${idToken}`
+				},
+				body: JSON.stringify({ otp: otpInput.trim() })
+			});
+			const data = await resp.json();
+			if (!resp.ok || !data.ok || !data.otpSessionToken) {
+				setOtpError(data.error || "OTP যাচাই ব্যর্থ।");
+				return;
+			}
+			setAdminOtpToken(data.otpSessionToken);
+			showToast("যাচাই সম্পন্ন", "অ্যাডমিন ড্যাশবোর্ড আনলক হয়েছে।");
+		} catch {
+			setOtpError("OTP যাচাই করা যায়নি।");
+		}
+	};
+	if (!isAuthorizedAdmin || !adminUser) return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+		className: "min-h-screen bg-slate-50 flex items-center justify-center p-4 pt-safe pb-safe",
+		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 space-y-6",
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "text-center",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx("img", {
+							src: NBDC_LOGO_PATH,
+							alt: "NBDC",
+							className: "mx-auto h-14 w-14 rounded-full border border-slate-200 object-cover"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
+							className: "mt-3 text-xl font-bold text-slate-900",
+							children: "NBDC সুরক্ষিত অ্যাডমিন প্যানেল"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "mt-1 text-xs text-slate-600",
+							children: "শুধুমাত্র অনুমোদিত ও ভেরিফাইড অ্যাডমিনিস্ট্রেটরদের জন্য সংরক্ষিত।"
+						})
+					]
+				}),
+				user && !isAuthorizedAdmin && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-900",
+					children: [
+						"বর্তমান অ্যাকাউন্ট (",
+						user.email || user.uid,
+						") অ্যাডমিন হিসেবে অনুমোদিত নয়। অনুগ্রহ করে অনুমোদিত অ্যাডমিন ইমেইল (",
+						"nesarabadblooddonorclub2017@gmail.com",
+						") দিয়ে লগইন করুন।"
+					]
+				}),
+				authError && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-800",
+					children: authError
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+					type: "button",
+					disabled: authLoading,
+					onClick: handleGoogleAdminLogin,
+					className: "w-full min-h-[46px] inline-flex items-center justify-center gap-2 rounded-xl bg-red-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-red-800 cursor-pointer",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(ShieldCheck, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Google দিয়ে অ্যাডমিন লগইন করুন" })]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+					onSubmit: handleEmailPassAdminLogin,
+					className: "space-y-3 pt-3 border-t border-slate-100",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-xs font-semibold text-slate-600",
+							children: "অথবা ভেরিফাইড ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন:"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+							type: "email",
+							required: true,
+							value: loginEmail,
+							onChange: (e) => setLoginEmail(e.target.value),
+							placeholder: "Admin Email",
+							className: "w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx(PasswordInput, {
+							required: true,
+							value: loginPass,
+							onChange: (e) => setLoginPass(e.target.value),
+							placeholder: "Password",
+							className: "w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "submit",
+							disabled: authLoading,
+							className: "w-full min-h-[42px] rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer",
+							children: "ইমেইল দিয়ে লগইন"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							disabled: authLoading,
+							onClick: async () => {
+								setAuthError("");
+								const target = loginEmail.trim().toLowerCase();
+								if (!target) {
+									setAuthError("প্রথমে উপরের ঘরে আপনার অ্যাডমিন ইমেইল লিখুন।");
+									return;
+								}
+								setAuthLoading(true);
+								try {
+									await sendPasswordResetEmail(auth, target);
+									showToast("রিসেট লিংক পাঠানো হয়েছে", `${target} জিমেইলে পাসওয়ার্ড রিসেট লিংক/নির্দেশনা পাঠানো হয়েছে।`);
+								} catch (err) {
+									setAuthError(err instanceof Error ? err.message : "রিসেট ইমেইল পাঠানো যায়নি।");
+								} finally {
+									setAuthLoading(false);
+								}
+							},
+							className: "w-full text-center text-xs font-semibold text-red-700 hover:underline pt-1 cursor-pointer",
+							children: "পাসওয়ার্ড ভুলে গেছেন? জিমেইলে রিসেট লিংক পাঠান"
+						})
+					]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center justify-between pt-2 text-xs",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: onExitAdmin,
+						className: "font-semibold text-slate-600 hover:text-slate-900 cursor-pointer",
+						children: "← পাবলিক অ্যাপে ফিরুন"
+					}), user && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: logout,
+						className: "font-semibold text-red-700 hover:underline cursor-pointer",
+						children: "লগআউট"
+					})]
+				})
+			]
+		})
+	});
+	if (smtpConfigured && !adminOtpToken) return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+		className: "min-h-screen bg-slate-50 flex items-center justify-center p-4 pt-safe pb-safe",
+		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 space-y-5",
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center gap-3",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "flex h-11 w-11 items-center justify-center rounded-xl bg-red-50 text-red-700",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(KeyRound, { className: "h-6 w-6" })
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+						className: "text-lg font-bold text-slate-900",
+						children: "অ্যাডমিন ইমেইল OTP যাচাইকরণ"
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "text-xs text-slate-600",
+						children: adminUser.email
+					})] })]
+				}),
+				otpError && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800",
+					children: otpError
+				}),
+				!otpRequested ? /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					onClick: handleRequestEmailOtp,
+					className: "w-full min-h-[44px] rounded-xl bg-red-700 text-sm font-bold text-white hover:bg-red-800 cursor-pointer",
+					children: "ইমেইলে ৬ ডিজিটের OTP পাঠান"
+				}) : /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+					onSubmit: handleVerifyEmailOtp,
+					className: "space-y-3",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+						type: "text",
+						required: true,
+						maxLength: 6,
+						value: otpInput,
+						onChange: (e) => setOtpInput(e.target.value),
+						placeholder: "৬ ডিজিটের কোড লিখুন",
+						className: "w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm tracking-widest tabular-nums"
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "submit",
+						className: "w-full min-h-[44px] rounded-xl bg-emerald-700 text-sm font-bold text-white hover:bg-emerald-800 cursor-pointer",
+						children: "কোড যাচাই করে প্রবেশ করুন"
+					})]
+				})
+			]
+		})
+	});
+	const approvedDonors = donors.filter((d) => d.status === "APPROVED");
+	const pendingDonors = donors.filter((d) => d.status === "PENDING");
+	const rejectedDonors = donors.filter((d) => d.status === "REJECTED");
+	const pendingRequestsCount = bloodRequests.filter((r) => r.status === "PENDING").length;
+	const approvedRequestsCount = bloodRequests.filter((r) => r.status === "APPROVED").length;
+	const fulfilledRequestsCount = bloodRequests.filter((r) => r.status === "FULFILLED").length;
+	const rejectedRequestsCount = bloodRequests.filter((r) => r.status === "REJECTED").length;
+	const todayKey = getLocalTodayDateKey();
+	const monthPrefix = todayKey.slice(0, 7);
+	const totalVisitors = visitorStats.reduce((s, v) => s + (v.count || 0), 0);
+	const dailyVisitors = visitorStats.find((v) => v.date === todayKey)?.count || 0;
+	const monthlyVisitors = visitorStats.filter((v) => v.date.startsWith(monthPrefix)).reduce((s, v) => s + (v.count || 0), 0);
+	const visitorMap = new Map(visitorStats.map((v) => [v.date, v.count || 0]));
+	const last14Days = Array.from({ length: 14 }, (_, idx) => {
+		const d = /* @__PURE__ */ new Date();
+		d.setDate(d.getDate() - (13 - idx));
+		const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+		return {
+			date: key,
+			shortLabel: `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`,
+			count: visitorMap.get(key) ?? 0
+		};
+	});
+	const maxDailyVisitorCount = Math.max(1, ...last14Days.map((d) => d.count));
+	const requestStatusBreakdown = [
+		{
+			label: "অপেক্ষমাণ (Pending)",
+			count: pendingRequestsCount,
+			barClass: "bg-amber-500"
+		},
+		{
+			label: "অনুমোদিত (Approved)",
+			count: approvedRequestsCount,
+			barClass: "bg-emerald-600"
+		},
+		{
+			label: "সম্পন্ন (Fulfilled)",
+			count: fulfilledRequestsCount,
+			barClass: "bg-slate-800"
+		},
+		{
+			label: "বাতিল (Rejected)",
+			count: rejectedRequestsCount,
+			barClass: "bg-red-700"
+		}
+	];
+	const maxReqBreakdownCount = Math.max(1, ...requestStatusBreakdown.map((r) => r.count));
+	const bloodGroupCounts = BLOOD_GROUPS.map((bg) => ({
+		group: bg,
+		count: approvedDonors.filter((d) => d.bloodGroup === bg).length
+	}));
+	const maxBgCount = Math.max(1, ...bloodGroupCounts.map((b) => b.count));
+	const unreadAlerts = adminAlerts.filter((a) => !a.read);
+	const filteredDonors = donors.filter((d) => {
+		if (filterStatus !== "ALL" && d.status !== filterStatus) return false;
+		if (filterGroup !== "ALL" && d.bloodGroup !== filterGroup) return false;
+		const elig = getThreeMonthEligibility(d.lastDonationDate);
+		if (filterEligibility === "ELIGIBLE" && !elig.threeMonthsPassed) return false;
+		if (filterEligibility === "WAIT" && elig.threeMonthsPassed) return false;
+		if (searchText.trim()) {
+			const q = searchText.trim().toLowerCase();
+			return d.fullName.toLowerCase().includes(q) || d.address.toLowerCase().includes(q) || d.mobile.includes(q) || d.donorCode.toLowerCase().includes(q) || d.bloodGroup.toLowerCase().includes(q);
+		}
+		return true;
+	}).sort((a, b) => {
+		const eligA = getThreeMonthEligibility(a.lastDonationDate);
+		const eligB = getThreeMonthEligibility(b.lastDonationDate);
+		if (eligA.threeMonthsPassed !== eligB.threeMonthsPassed) return eligA.threeMonthsPassed ? -1 : 1;
+		const aApproved = a.status === "APPROVED" ? 1 : 0;
+		const bApproved = b.status === "APPROVED" ? 1 : 0;
+		if (aApproved !== bApproved) return bApproved - aApproved;
+		if (eligA.threeMonthsPassed && eligB.threeMonthsPassed) {
+			const aDays = eligA.daysSinceLast ?? 0;
+			const bDays = eligB.daysSinceLast ?? 0;
+			if (aDays !== bDays) return bDays - aDays;
+		}
+		return eligA.remainingDays - eligB.remainingDays;
+	});
+	const eligibleResultCount = filteredDonors.filter((d) => getThreeMonthEligibility(d.lastDonationDate).threeMonthsPassed).length;
+	const hasPerm = (perm) => adminUser.role === "OWNER" || adminUser.email.toLowerCase() === "nesarabadblooddonorclub2017@gmail.com" || adminUser.permissions.includes(perm);
+	const handlePublishFacebook = async (reqItem) => {
+		if (!user) return;
+		const shareText = formatBloodRequestShareText(reqItem);
+		try {
+			const idToken = await user.getIdToken();
+			const data = await (await fetch("/api/facebook/publish-request", {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${idToken}`,
+					...adminOtpToken ? { "x-admin-otp-token": adminOtpToken } : {}
+				},
+				body: JSON.stringify({ message: shareText })
+			})).json();
+			if (data.ok && data.postId) {
+				await adminUpdateBloodRequest({
+					requestId: reqItem.id,
+					requestCode: reqItem.requestCode,
+					updates: {
+						fbPublished: true,
+						fbPostId: data.postId,
+						status: "APPROVED"
+					},
+					adminUid: adminUser.uid,
+					adminName: adminUser.displayName,
+					action: "FACEBOOK_PUBLISH_SUCCESS"
+				});
+				await loadAllAdminData();
+				showToast("ফেসবুকে প্রকাশিত", `পোস্ট আইডি: ${data.postId}`);
+			} else {
+				await navigator.clipboard?.writeText(shareText);
+				showToast("কপি করা হয়েছে", data.message || data.error || "পোস্ট টেক্সট কপি করা হয়েছে — এখন অফিশিয়াল গ্রুপ বা পেজে পেস্ট করুন।");
+			}
+		} catch {
+			await navigator.clipboard?.writeText(shareText);
+			showToast("টেক্সট কপি হয়েছে", "অফিশিয়াল ফেসবুক গ্রুপ বা পেজে শেয়ার করুন।");
+		}
+	};
+	const handleManualCreateDonor = async (e) => {
+		e.preventDefault();
+		if (!isValidBdMobile(mMobile)) {
+			showToast("ত্রুটি", "সঠিক ১১ ডিজিটের মোবাইল নম্বর লিখুন (যেমন: 017XXXXXXXX)।");
+			return;
+		}
+		try {
+			await adminCreateDonor({
+				fullName: mName,
+				bloodGroup: mGroup,
+				mobile: mMobile,
+				address: mAddress,
+				dateOfBirth: "",
+				lastDonationDate: mLastDate,
+				previousDonationsCount: Number(mCount) || 0,
+				adminUid: adminUser.uid,
+				adminName: adminUser.displayName
+			});
+			setMName("");
+			setMMobile("");
+			setMAddress("");
+			setMLastDate("");
+			setMCount("0");
+			setShowManualDonorForm(false);
+			await loadAllAdminData();
+			showToast("সফল", "ম্যানুয়াল রক্তদাতা নিবন্ধিত ও অনুমোদিত হয়েছে।");
+		} catch (err) {
+			showToast("ত্রুটি", err instanceof Error ? err.message : "নিবন্ধন ব্যর্থ");
+		}
+	};
+	const handleRequestStatusUpdate = async (req, newStatus) => {
+		try {
+			await adminUpdateBloodRequest({
+				requestId: req.id,
+				requestCode: req.requestCode,
+				updates: { status: newStatus },
+				adminUid: adminUser.uid,
+				adminName: adminUser.displayName,
+				action: `BLOOD_REQUEST_${newStatus}`
+			});
+			setBloodRequests((prev) => prev.map((item) => item.id === req.id ? {
+				...item,
+				status: newStatus,
+				updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+			} : item));
+			if (newStatus === "APPROVED") {
+				await notifyBloodRequestApproved({
+					request: req,
+					adminUid: adminUser.uid,
+					adminName: adminUser.displayName
+				});
+				showToast("অনুমোদিত হয়েছে", `${req.requestCode} আবেদনটি এপ্রুভ হয়েছে এবং আবেদনকারীর কাছে নোটিফিকেশন পাঠানো হয়েছে।`);
+			} else if (newStatus === "FULFILLED") showToast("সম্পন্ন", `${req.requestCode} আবেদনটি সম্পন্ন হিসেবে চিহ্নিত হয়েছে।`);
+			else if (newStatus === "REJECTED") showToast("বাতিল", `${req.requestCode} আবেদনটি বাতিল করা হয়েছে।`);
+			loadAllAdminData();
+		} catch (err) {
+			showToast("ত্রুটি", err instanceof Error ? err.message : "আপডেট করা যায়নি");
+		}
+	};
+	const currentDeviceId = getOrCreateAdminDeviceId();
+	const filteredBloodRequests = requestStatusFilter === "ALL" ? bloodRequests : bloodRequests.filter((r) => r.status === requestStatusFilter);
+	const tabs = [
+		{
+			id: "overview",
+			label: "ওভারভিউ ও অ্যানালিটিক্স",
+			visible: true
+		},
+		{
+			id: "donors",
+			label: "রক্তদাতা ডিরেক্টরি",
+			visible: hasPerm("donors")
+		},
+		{
+			id: "requests",
+			label: pendingRequestsCount > 0 ? `রক্তের আবেদন (${pendingRequestsCount})` : "রক্তের আবেদন",
+			visible: hasPerm("requests")
+		},
+		{
+			id: "sliders",
+			label: "হোম স্লাইডার",
+			visible: hasPerm("gallery")
+		},
+		{
+			id: "committee",
+			label: "কমিটি",
+			visible: hasPerm("committee")
+		},
+		{
+			id: "activities",
+			label: "কার্যক্রম ও গ্যালারি",
+			visible: hasPerm("activities")
+		},
+		{
+			id: "emergency",
+			label: "জরুরি নম্বর",
+			visible: hasPerm("emergency")
+		},
+		{
+			id: "faqs",
+			label: "প্রশ্নোত্তর ও ব্লগ",
+			visible: hasPerm("activities")
+		},
+		{
+			id: "notifications",
+			label: "নোটিফিকেশন",
+			visible: hasPerm("notifications")
+		},
+		{
+			id: "logs",
+			label: "অ্যাক্টিভিটি লগ",
+			visible: hasPerm("logs")
+		},
+		{
+			id: "devices",
+			label: "বর্তমান ডিভাইস",
+			visible: true
+		},
+		{
+			id: "app-update",
+			label: "অ্যাপ আপডেট",
+			visible: true
+		}
+	];
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "min-h-screen bg-slate-50",
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsxs("header", {
+				className: "sticky top-0 z-30 border-b border-slate-200 bg-white px-4 sm:px-6 header-safe pb-3.5",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-4",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center gap-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("img", {
+							src: NBDC_LOGO_PATH,
+							alt: "NBDC",
+							className: "h-9 w-9 rounded-full border border-slate-200 object-cover"
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
+							className: "text-base font-bold text-slate-900",
+							children: "NBDC অ্যাডমিন ড্যাশবোর্ড"
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+							className: "text-xs text-slate-500",
+							children: [
+								adminUser.displayName,
+								" · ",
+								adminUser.role,
+								" · v",
+								"1.2"
+							]
+						})] })]
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex flex-wrap items-center gap-2",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => {
+									setPassError("");
+									setPassMessage("");
+									setPasswordModalOpen(true);
+								},
+								className: "inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(KeyRound, { className: "h-3.5 w-3.5 text-red-700" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "পাসওয়ার্ড / ফরগেট" })]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: loadAllAdminData,
+								className: "rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer",
+								children: dataLoading ? "রিফ্রেশ হচ্ছে..." : "তথ্য রিফ্রেশ"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: onExitAdmin,
+								className: "rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer",
+								children: "পাবলিক অ্যাপ"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: logout,
+								className: "inline-flex items-center gap-1 rounded-xl bg-red-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-800 cursor-pointer",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(LogOut, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "লগআউট" })]
+							})
+						]
+					})]
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "mx-auto max-w-7xl mt-3 flex gap-1.5 overflow-x-auto pb-1",
+					children: tabs.filter((t) => t.visible).map((t) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => setTab(t.id),
+						className: `rounded-lg px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition cursor-pointer ${tab === t.id ? "bg-red-700 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`,
+						children: t.label
+					}, t.id))
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("main", {
+				className: "mx-auto max-w-7xl p-4 sm:p-6 space-y-6",
+				children: [
+					unreadAlerts.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-2xl border-2 border-emerald-500 bg-emerald-50 p-4 sm:p-5 space-y-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex flex-wrap items-center justify-between gap-3",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center gap-2.5",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-700 text-white shrink-0",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(BellRing, { className: "h-5 w-5" })
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
+									className: "text-sm sm:text-base font-bold text-emerald-950",
+									children: [
+										"৩ মাস পূর্ণ হওয়া রক্তদাতা নোটিফিকেশন (",
+										unreadAlerts.length,
+										"টি নতুন)"
+									]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs text-emerald-800",
+									children: "নিচের রক্তদাতাদের সর্বশেষ রক্তদানের ৩ মাস পূর্ণ হয়েছে এবং ডোনার সার্চে তারা সবার উপরে অবস্থান করছেন।"
+								})] })]
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => {
+									setFilterEligibility("ELIGIBLE");
+									setTab("donors");
+								},
+								className: "rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer",
+								children: "সকল প্রস্তুত রক্তদাতা দেখুন"
+							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "space-y-2",
+							children: unreadAlerts.slice(0, 5).map((alert) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-xl border border-emerald-200 bg-white p-3 flex flex-wrap items-center justify-between gap-3 text-xs",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "font-bold text-slate-900",
+									children: alert.title
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-slate-600 mt-0.5",
+									children: alert.message
+								})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-center gap-2 shrink-0",
+									children: [
+										alert.mobile && /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+											href: formatTelHref(alert.mobile),
+											className: "inline-flex items-center gap-1 rounded-lg bg-emerald-700 px-2.5 py-1 font-semibold text-white hover:bg-emerald-800",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx(Phone, { className: "h-3 w-3" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "কল" })]
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => {
+												setSearchText(alert.mobile || alert.donorName);
+												setFilterEligibility("ALL");
+												setTab("donors");
+											},
+											className: "rounded-lg border border-emerald-300 px-2.5 py-1 font-semibold text-emerald-800 hover:bg-emerald-50 cursor-pointer",
+											children: "খুঁজুন"
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: async () => {
+												try {
+													await markAdminNotificationRead(alert.id);
+													setAdminAlerts((prev) => prev.map((a) => a.id === alert.id ? {
+														...a,
+														read: true
+													} : a));
+												} catch (err) {
+													showToast("ত্রুটি", err instanceof Error ? err.message : "আপডেট করা যায়নি");
+												}
+											},
+											className: "rounded-lg bg-slate-100 px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-200 cursor-pointer",
+											children: "পঠিত"
+										})
+									]
+								})]
+							}, alert.id))
+						})]
+					}),
+					tab === "overview" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "space-y-6",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "grid grid-cols-2 md:grid-cols-4 gap-4",
+								children: [
+									{
+										label: "মোট নিবন্ধিত রক্তদাতা",
+										val: donors.length
+									},
+									{
+										label: "অনুমোদিত রক্তদাতা",
+										val: approvedDonors.length
+									},
+									{
+										label: "অপেক্ষমাণ রক্তদাতা (Pending)",
+										val: pendingDonors.length
+									},
+									{
+										label: "প্রত্যাখ্যাত রক্তদাতা",
+										val: rejectedDonors.length
+									},
+									{
+										label: "মোট রক্তের আবেদন",
+										val: bloodRequests.length
+									},
+									{
+										label: "অনুমোদিত রক্তের আবেদন",
+										val: approvedRequestsCount
+									},
+									{
+										label: "অপেক্ষমাণ রক্তের আবেদন",
+										val: pendingRequestsCount
+									},
+									{
+										label: "আজকের / মাসিক / মোট ভিজিটর",
+										val: `${dailyVisitors} / ${monthlyVisitors} / ${totalVisitors}`
+									}
+								].map((kpi) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "rounded-2xl border border-slate-200 bg-white p-5",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-xs text-slate-500",
+										children: kpi.label
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "mt-2 text-2xl font-bold text-slate-900 tabular-nums",
+										children: kpi.val
+									})]
+								}, kpi.label))
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "grid grid-cols-1 lg:grid-cols-2 gap-6",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "rounded-2xl border border-slate-200 bg-white p-6",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "flex items-center justify-between gap-2",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
+												className: "text-base font-bold text-slate-900 flex items-center gap-2",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(ChartColumn, { className: "h-5 w-5 text-emerald-700" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "গত ১৪ দিনের ইউনিক ভিজিটর প্রবণতা" })]
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+												className: "text-xs text-slate-500 tabular-nums",
+												children: ["আজ: ", dailyVisitors]
+											})]
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "mt-6 flex items-end justify-between gap-1.5 h-44 pt-4 border-b border-slate-200",
+											children: last14Days.map((day) => {
+												const heightPct = Math.max(day.count > 0 ? 10 : 3, Math.round(day.count / maxDailyVisitorCount * 100));
+												return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+													className: "flex-1 flex flex-col items-center justify-end h-full group",
+													title: `${day.date}: ${day.count} জন`,
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: "text-[10px] font-semibold text-slate-600 tabular-nums mb-1",
+														children: day.count > 0 ? day.count : ""
+													}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+														className: "w-full max-w-[20px] rounded-t-md bg-emerald-700 transition-all group-hover:bg-emerald-800",
+														style: { height: `${heightPct}%` }
+													})]
+												}, day.date);
+											})
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "mt-2 flex items-center justify-between gap-1 text-[10px] text-slate-500 font-mono tabular-nums",
+											children: last14Days.map((day, i) => /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "flex-1 text-center truncate",
+												children: i % 2 === 0 || i === 13 ? day.shortLabel : ""
+											}, day.date))
+										})
+									]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "rounded-2xl border border-slate-200 bg-white p-6",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
+										className: "text-base font-bold text-slate-900 flex items-center gap-2",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Activity, { className: "h-5 w-5 text-red-700" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "রক্তের আবেদনের অবস্থাভিত্তিক বিশ্লেষণ" })]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "mt-5 space-y-4",
+										children: requestStatusBreakdown.map((item) => {
+											const pct = bloodRequests.length > 0 ? Math.round(item.count / bloodRequests.length * 100) : 0;
+											return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "space-y-1.5",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+													className: "flex items-center justify-between text-xs font-semibold text-slate-700",
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: item.label }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+														className: "font-mono tabular-nums",
+														children: [
+															item.count,
+															" (",
+															pct,
+															"%)"
+														]
+													})]
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+													className: "h-3 w-full rounded-full bg-slate-100 overflow-hidden",
+													children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+														className: `h-full rounded-full ${item.barClass}`,
+														style: { width: `${item.count / maxReqBreakdownCount * 100}%` }
+													})
+												})]
+											}, item.label);
+										})
+									})]
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "grid grid-cols-1 lg:grid-cols-2 gap-6",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "rounded-2xl border border-slate-200 bg-white p-6",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
+										className: "text-base font-bold text-slate-900 flex items-center gap-2",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(ChartColumn, { className: "h-5 w-5 text-red-700" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "অনুমোদিত রক্তদাতা গ্রুপভিত্তিক পরিসংখ্যান" })]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "mt-5 space-y-3",
+										children: bloodGroupCounts.map((b) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "flex items-center gap-3 text-sm",
+											children: [
+												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "w-10 font-bold text-slate-800",
+													children: b.group
+												}),
+												/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+													className: "flex-1 h-3 rounded-full bg-slate-100 overflow-hidden",
+													children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+														className: "h-full rounded-full bg-red-700",
+														style: { width: `${b.count / maxBgCount * 100}%` }
+													})
+												}),
+												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "w-10 text-right font-mono font-semibold text-slate-700 tabular-nums",
+													children: b.count
+												})
+											]
+										}, b.group))
+									})]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "rounded-2xl border border-slate-200 bg-white p-6 space-y-4",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "flex items-center justify-between",
+											children: /* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
+												className: "text-base font-bold text-slate-900 flex items-center gap-2",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Activity, { className: "h-5 w-5 text-emerald-700" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "অ্যাডমিন পরিচিতি ও সাম্প্রতিক কার্যক্রম" })]
+											})
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "flex flex-wrap items-center gap-2",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+												type: "text",
+												value: displayNameDraft,
+												onChange: (e) => setDisplayNameDraft(e.target.value),
+												placeholder: "অ্যাডমিনের প্রদর্শিত নাম",
+												className: "flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm"
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												onClick: async () => {
+													if (!displayNameDraft.trim()) return;
+													try {
+														await updateAdminDisplayName(adminUser.uid, displayNameDraft);
+														setAdminUser({
+															...adminUser,
+															displayName: displayNameDraft.trim()
+														});
+														showToast("আপডেট হয়েছে", "অ্যাডমিন নাম সংরক্ষিত হয়েছে।");
+													} catch (err) {
+														showToast("ত্রুটি", err instanceof Error ? err.message : "নাম সংরক্ষণ হয়নি");
+													}
+												},
+												className: "rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer",
+												children: "নাম সেভ করুন"
+											})]
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "divide-y divide-slate-100",
+											children: [logs.slice(0, 6).map((l) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "py-2.5 text-xs",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+													className: "font-bold text-slate-900",
+													children: [
+														l.adminDisplayName,
+														" · ",
+														l.action
+													]
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+													className: "text-slate-600",
+													children: l.details
+												})]
+											}, l.id)), logs.length === 0 && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+												className: "py-4 text-xs text-slate-500",
+												children: "এখনো কোনো কার্যক্রম লগ নেই।"
+											})]
+										})
+									]
+								})]
+							})
+						]
+					}),
+					tab === "donors" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "space-y-6",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-2xl border border-slate-200 bg-white p-6 space-y-4",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex flex-wrap items-center justify-between gap-3",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+											className: "text-lg font-bold text-slate-900",
+											children: "রক্তদাতা ডিরেক্টরি ও স্মার্ট অনুসন্ধান (শুধুমাত্র অ্যাডমিন)"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "text-xs text-slate-500",
+											children: "৩ মাসের বিরতি শুধুমাত্র প্রশাসনিক ট্র্যাকিং সূচক; চূড়ান্ত চিকিৎসাগত যোগ্যতা স্বাস্থ্যকর্মী দ্বারা যাচাইযোগ্য।"
+										})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											type: "button",
+											onClick: () => setShowManualDonorForm(!showManualDonorForm),
+											className: "inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx(UserPlus, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "ম্যানুয়াল রক্তদাতা যুক্ত করুন" })]
+										})]
+									}),
+									showManualDonorForm && /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+										onSubmit: handleManualCreateDonor,
+										className: "rounded-xl border border-slate-200 bg-slate-50 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+												className: "block text-xs font-semibold text-slate-700 mb-1",
+												children: "পূর্ণ নাম *"
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+												type: "text",
+												required: true,
+												value: mName,
+												onChange: (e) => setMName(e.target.value),
+												placeholder: "পূর্ণ নাম লিখুন",
+												className: "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+											})] }),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+												className: "block text-xs font-semibold text-slate-700 mb-1",
+												children: "রক্তের গ্রুপ *"
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("select", {
+												value: mGroup,
+												onChange: (e) => setMGroup(e.target.value),
+												className: "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm",
+												children: BLOOD_GROUPS.map((bg) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+													value: bg,
+													children: bg
+												}, bg))
+											})] }),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+												className: "block text-xs font-semibold text-slate-700 mb-1",
+												children: "মোবাইল নম্বর *"
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+												type: "tel",
+												inputMode: "tel",
+												required: true,
+												value: mMobile,
+												onChange: (e) => setMMobile(e.target.value),
+												placeholder: "01XXXXXXXXX",
+												className: "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm tabular-nums"
+											})] }),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+												className: "block text-xs font-semibold text-slate-700 mb-1",
+												children: "ঠিকানা / ইউনিয়ন *"
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+												type: "text",
+												required: true,
+												value: mAddress,
+												onChange: (e) => setMAddress(e.target.value),
+												placeholder: "গ্রাম / ইউনিয়ন / নেছারাবাদ",
+												className: "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+											})] }),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [
+												/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+													className: "block text-xs font-semibold text-slate-700 mb-1",
+													children: "সর্বশেষ রক্তদানের তারিখ"
+												}),
+												/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+													type: "date",
+													value: mLastDate,
+													onChange: (e) => setMLastDate(e.target.value),
+													placeholder: "সর্বশেষ রক্তদানের তারিখ",
+													"aria-label": "সর্বশেষ রক্তদানের তারিখ",
+													className: "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+												}),
+												/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+													className: "mt-1 text-[11px] text-slate-500",
+													children: "হিন্ট: সর্বশেষ রক্তদানের তারিখ (ঐচ্ছিক)"
+												})
+											] }),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+												className: "block text-xs font-semibold text-slate-700 mb-1",
+												children: "মোট রক্তদান সংখ্যা"
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+												type: "number",
+												min: 0,
+												value: mCount,
+												onChange: (e) => setMCount(e.target.value),
+												placeholder: "যেমন: 0 বা 3",
+												className: "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm tabular-nums"
+											})] }),
+											/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "submit",
+												className: "sm:col-span-2 lg:col-span-3 rounded-xl bg-red-700 py-2.5 text-sm font-bold text-white hover:bg-red-800 cursor-pointer",
+												children: "রক্তদাতা সংরক্ষণ ও অনুমোদন করুন"
+											})
+										]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "relative",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Search, { className: "h-4 w-4 text-slate-400 absolute left-3 top-3" }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+													type: "text",
+													value: searchText,
+													onChange: (e) => setSearchText(e.target.value),
+													placeholder: "নাম, ঠিকানা বা মোবাইল খুঁজুন...",
+													className: "w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2 text-sm"
+												})]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("select", {
+												value: filterGroup,
+												onChange: (e) => setFilterGroup(e.target.value),
+												className: "rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+													value: "ALL",
+													children: "সকল রক্তের গ্রুপ"
+												}), BLOOD_GROUPS.map((bg) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+													value: bg,
+													children: bg
+												}, bg))]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("select", {
+												value: filterStatus,
+												onChange: (e) => setFilterStatus(e.target.value),
+												className: "rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm",
+												children: [
+													/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+														value: "ALL",
+														children: "সকল স্ট্যাটাস"
+													}),
+													/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+														value: "APPROVED",
+														children: "APPROVED"
+													}),
+													/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+														value: "PENDING",
+														children: "PENDING"
+													}),
+													/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+														value: "REJECTED",
+														children: "REJECTED"
+													}),
+													/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+														value: "SUSPENDED",
+														children: "SUSPENDED"
+													})
+												]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("select", {
+												value: filterEligibility,
+												onChange: (e) => setFilterEligibility(e.target.value),
+												className: "rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm",
+												children: [
+													/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+														value: "ALL",
+														children: "সকল ট্র্যাকিং অবস্থা"
+													}),
+													/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+														value: "ELIGIBLE",
+														children: "৩+ মাস অতিক্রান্ত"
+													}),
+													/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+														value: "WAIT",
+														children: "৩ মাস পূর্ণ হয়নি"
+													})
+												]
+											})
+										]
+									})
+								]
+							}),
+							donationUpdates.some((u) => u.status === "PENDING") && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-2xl border border-amber-200 bg-amber-50 p-5 space-y-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+									className: "text-sm font-bold text-amber-950",
+									children: "অপেক্ষমাণ রক্তদানের ইতিহাস আপডেট অনুরোধসমূহ"
+								}), donationUpdates.filter((u) => u.status === "PENDING").map((u) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "rounded-xl bg-white border border-amber-200 p-3.5 flex flex-wrap items-center justify-between gap-3 text-sm",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+										className: "font-bold text-slate-900",
+										children: [
+											u.donorName,
+											" (",
+											u.bloodGroup,
+											") — ",
+											u.donationDate
+										]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-xs text-slate-600",
+										children: u.location
+									})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex gap-2",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: async () => {
+												try {
+													await adminModerateDonationUpdate({
+														request: u,
+														decision: "APPROVED",
+														adminUid: adminUser.uid,
+														adminName: adminUser.displayName
+													});
+													await loadAllAdminData();
+													showToast("অনুমোদিত", "রক্তদানের ইতিহাস আপডেট করা হয়েছে।");
+												} catch (err) {
+													showToast("ত্রুটি", err instanceof Error ? err.message : "অনুমোদন ব্যর্থ হয়েছে।");
+												}
+											},
+											className: "rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white cursor-pointer",
+											children: "অনুমোদন"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: async () => {
+												try {
+													await adminModerateDonationUpdate({
+														request: u,
+														decision: "REJECTED",
+														adminUid: adminUser.uid,
+														adminName: adminUser.displayName
+													});
+													await loadAllAdminData();
+													showToast("বাতিল", "রক্তদানের আপডেট অনুরোধ বাতিল করা হয়েছে।");
+												} catch (err) {
+													showToast("ত্রুটি", err instanceof Error ? err.message : "বাতিল করা যায়নি।");
+												}
+											},
+											className: "rounded-lg bg-red-700 px-3 py-1.5 text-xs font-semibold text-white cursor-pointer",
+											children: "বাতিল"
+										})]
+									})]
+								}, u.id))]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-900 flex flex-wrap items-center justify-between gap-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
+									"মোট পাওয়া গেছে: ",
+									/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+										className: "tabular-nums",
+										children: filteredDonors.length
+									}),
+									" জন · ৩+ মাস পূর্ণ / রক্তদানে প্রস্তুত:",
+									" ",
+									/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+										className: "tabular-nums text-emerald-700",
+										children: eligibleResultCount
+									}),
+									" জন"
+								] }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "font-semibold",
+									children: "স্বয়ংক্রিয়ভাবে ৩+ মাস পূর্ণ হওয়া রক্তদাতারা তালিকার সবার উপরে প্রদর্শিত হচ্ছে"
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "space-y-3",
+								children: [filteredDonors.map((d) => {
+									const elig = getThreeMonthEligibility(d.lastDonationDate);
+									return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: `rounded-2xl border bg-white p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 ${elig.threeMonthsPassed && d.status === "APPROVED" ? "border-emerald-300" : "border-slate-200"}`,
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "space-y-1",
+											children: [
+												/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+													className: "flex flex-wrap items-center gap-2 text-xs text-slate-500",
+													children: [
+														/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+															className: "font-bold text-red-700 text-sm",
+															children: d.bloodGroup
+														}),
+														/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+															"aria-hidden": "true",
+															children: "·"
+														}),
+														/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+															className: "font-mono",
+															children: d.donorCode
+														}),
+														/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+															"aria-hidden": "true",
+															children: "·"
+														}),
+														/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+															className: "font-semibold text-slate-700",
+															children: d.status
+														}),
+														/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+															"aria-hidden": "true",
+															children: "·"
+														}),
+														/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+															className: `rounded-md px-2 py-0.5 text-[11px] font-bold ${elig.threeMonthsPassed ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-amber-50 text-amber-800 border border-amber-200"}`,
+															children: elig.threeMonthsPassed ? elig.daysSinceLast !== null ? `৩ মাস পূর্ণ (${elig.daysSinceLast} দিন)` : "রক্তদানে প্রস্তুত" : `${elig.remainingDays} দিন বাকি`
+														})
+													]
+												}),
+												/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+													className: "text-base font-bold text-slate-900",
+													children: d.fullName
+												}),
+												/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+													className: "text-sm text-slate-600 flex flex-wrap items-center gap-x-2 gap-y-1",
+													children: [
+														/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "মোবাইল:" }),
+														/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+															href: formatTelHref(d.mobile),
+															className: "inline-flex items-center gap-1 font-mono font-bold text-emerald-700 hover:underline tabular-nums",
+															title: "কল করতে ক্লিক করুন",
+															children: [/* @__PURE__ */ import_jsx_runtime.jsx(Phone, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: d.mobile })]
+														}),
+														/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["· ঠিকানা: ", d.address] })
+													]
+												}),
+												/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+													className: "text-xs text-slate-500 tabular-nums",
+													children: [
+														"মোট দান: ",
+														d.previousDonationsCount,
+														" · সর্বশেষ: ",
+														d.lastDonationDate || "নেই",
+														" · ",
+														elig.labelBn
+													]
+												})
+											]
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "flex flex-wrap items-center gap-2",
+											children: [
+												/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+													type: "button",
+													onClick: () => {
+														setSelectedDonor(d);
+														setEditFullName(d.fullName);
+														setEditBloodGroup(d.bloodGroup);
+														setEditAddress(d.address);
+														setEditDob(d.dateOfBirth || "");
+														setEditLastDate(d.lastDonationDate || "");
+														setEditCount(String(d.previousDonationsCount));
+													},
+													className: "inline-flex items-center gap-1 rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer",
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx(PenLine, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "সম্পূর্ণ তথ্য ও এডিট" })]
+												}),
+												d.status !== "APPROVED" && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+													type: "button",
+													onClick: async () => {
+														try {
+															await adminUpdateDonorStatus({
+																donor: d,
+																status: "APPROVED",
+																adminUid: adminUser.uid,
+																adminName: adminUser.displayName
+															});
+															await loadAllAdminData();
+															showToast("অনুমোদিত", `${d.fullName}-এর অ্যাকাউন্ট অনুমোদিত হয়েছে।`);
+														} catch (err) {
+															showToast("ত্রুটি", err instanceof Error ? err.message : "আপডেট ব্যর্থ হয়েছে।");
+														}
+													},
+													className: "inline-flex items-center gap-1 rounded-xl bg-emerald-700 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer",
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: d.status === "SUSPENDED" || d.status === "REJECTED" ? "পুনরায় সক্রিয় করুন (Reactivate)" : "অনুমোদন (Approve)" })]
+												}),
+												d.status === "PENDING" && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+													type: "button",
+													onClick: async () => {
+														try {
+															await adminUpdateDonorStatus({
+																donor: d,
+																status: "REJECTED",
+																adminUid: adminUser.uid,
+																adminName: adminUser.displayName
+															});
+															await loadAllAdminData();
+															showToast("প্রত্যাখ্যাত", `${d.fullName}-এর আবেদন প্রত্যাখ্যান করা হয়েছে।`);
+														} catch (err) {
+															showToast("ত্রুটি", err instanceof Error ? err.message : "আপডেট ব্যর্থ হয়েছে।");
+														}
+													},
+													className: "rounded-xl bg-red-700 px-3 py-2 text-xs font-semibold text-white hover:bg-red-800 cursor-pointer",
+													children: "প্রত্যাখ্যান"
+												}),
+												d.status === "APPROVED" && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+													type: "button",
+													onClick: async () => {
+														try {
+															await adminUpdateDonorStatus({
+																donor: d,
+																status: "SUSPENDED",
+																adminUid: adminUser.uid,
+																adminName: adminUser.displayName
+															});
+															await loadAllAdminData();
+															showToast("স্থগিত", `${d.fullName}-এর অ্যাকাউন্ট স্থগিত করা হয়েছে।`);
+														} catch (err) {
+															showToast("ত্রুটি", err instanceof Error ? err.message : "আপডেট ব্যর্থ হয়েছে।");
+														}
+													},
+													className: "rounded-xl border border-red-300 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 cursor-pointer",
+													children: "স্থগিত (Suspend)"
+												})
+											]
+										})]
+									}, d.id);
+								}), filteredDonors.length === 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500",
+									children: "কোনো রক্তদাতা পাওয়া যায়নি।"
+								})]
+							})
+						]
+					}),
+					tab === "requests" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "space-y-4",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-white p-3",
+								children: [
+									{
+										key: "PENDING",
+										label: `পেন্ডিং (${pendingRequestsCount})`
+									},
+									{
+										key: "APPROVED",
+										label: `এপ্রুভড (${approvedRequestsCount})`
+									},
+									{
+										key: "FULFILLED",
+										label: `সম্পন্ন (${fulfilledRequestsCount})`
+									},
+									{
+										key: "REJECTED",
+										label: `বাতিল (${rejectedRequestsCount})`
+									},
+									{
+										key: "ALL",
+										label: `সকল (${bloodRequests.length})`
+									}
+								].map((st) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => setRequestStatusFilter(st.key),
+									className: `rounded-xl px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${requestStatusFilter === st.key ? "bg-red-700 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`,
+									children: st.label
+								}, st.key))
+							}),
+							filteredBloodRequests.map((req) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-2xl border border-slate-200 bg-white p-6 space-y-4",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex flex-wrap items-start justify-between gap-3",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [
+										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "flex flex-wrap items-center gap-2 text-xs text-slate-500 font-mono",
+											children: [
+												/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: req.requestCode }),
+												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: `rounded-md px-2 py-0.5 text-[11px] font-bold ${req.status === "APPROVED" ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : req.status === "PENDING" ? "bg-amber-50 text-amber-800 border border-amber-200" : req.status === "FULFILLED" ? "bg-slate-100 text-slate-800 border border-slate-300" : "bg-red-50 text-red-800 border border-red-200"}`,
+													children: req.status === "PENDING" ? "পেন্ডিং" : req.status === "APPROVED" ? "এপ্রুভড" : req.status === "FULFILLED" ? "সম্পন্ন" : "বাতিল"
+												}),
+												/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
+													"তারিখ: ",
+													req.donationDate,
+													" (",
+													req.donationTime,
+													")"
+												] })
+											]
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsxs("h3", {
+											className: "mt-1.5 text-lg font-bold text-slate-900",
+											children: [
+												"রক্তের গ্রুপ: ",
+												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "text-red-700",
+													children: req.bloodGroup
+												}),
+												" — ",
+												req.patientProblem
+											]
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+											className: "mt-1 text-sm text-slate-600",
+											children: [
+												"পরিমাণ: ",
+												req.bloodAmount,
+												" · হিমোগ্লোবিন: ",
+												req.hemoglobin || "নেই",
+												" · স্থান: ",
+												req.donationLocation
+											]
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+											className: "mt-1 text-sm font-semibold text-slate-900 tabular-nums flex items-center gap-1.5",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "যোগাযোগ:" }), /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+												href: formatTelHref(req.contactNumber),
+												className: "inline-flex items-center gap-1 font-mono font-bold text-emerald-700 hover:underline",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Phone, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: req.contactNumber })]
+											})]
+										})
+									] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex flex-wrap gap-2",
+										children: [
+											req.status !== "APPROVED" && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												onClick: () => handleRequestStatusUpdate(req, "APPROVED"),
+												className: "rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer",
+												children: "অনুমোদন (Approve)"
+											}),
+											req.status !== "FULFILLED" && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												onClick: () => handleRequestStatusUpdate(req, "FULFILLED"),
+												className: "rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer",
+												children: "সম্পন্ন"
+											}),
+											req.status !== "REJECTED" && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												onClick: () => handleRequestStatusUpdate(req, "REJECTED"),
+												className: "rounded-xl border border-red-300 px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 cursor-pointer",
+												children: "বাতিল"
+											})
+										]
+									})]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											type: "button",
+											onClick: () => handlePublishFacebook(req),
+											className: "inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx(Share2, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: req.fbPublished ? "ফেসবুকে প্রকাশিত হয়েছে" : "Facebook পেজে প্রকাশ / শেয়ার" })]
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											type: "button",
+											onClick: async () => {
+												try {
+													await navigator.clipboard.writeText(formatBloodRequestShareText(req));
+													showToast("কপি হয়েছে", "ফেসবুকে শেয়ারের বার্তা কপি করা হয়েছে।");
+												} catch {
+													showToast("ত্রুটি", "বার্তা কপি করা যায়নি, আবার চেষ্টা করুন।");
+												}
+											},
+											className: "inline-flex items-center gap-1.5 rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 cursor-pointer",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx(ClipboardCopy, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "বার্তা কপি করুন" })]
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+											href: "https://www.facebook.com/share/g/1FGAdmvQPX/",
+											target: "_blank",
+											rel: "noopener noreferrer",
+											className: "inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline ml-2",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "NBDC গ্রুপ" })]
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+											href: "https://www.facebook.com/share/1FnEY8yJ7Y/",
+											target: "_blank",
+											rel: "noopener noreferrer",
+											className: "inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline ml-2",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "NBDC পেজ" })]
+										})
+									]
+								})]
+							}, req.id)),
+							filteredBloodRequests.length === 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500",
+								children: requestStatusFilter === "PENDING" ? "এই মুহূর্তে কোনো অপেক্ষমাণ (পেন্ডিং) রক্তের আবেদন নেই।" : "এই তালিকায় কোনো রক্তের আবেদন নেই।"
+							})
+						]
+					}),
+					(tab === "sliders" || tab === "committee" || tab === "activities" || tab === "emergency" || tab === "faqs" || tab === "notifications") && /* @__PURE__ */ import_jsx_runtime.jsx(AdminContentManagers, { tab }),
+					tab === "logs" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-2xl border border-slate-200 bg-white p-6",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
+							className: "text-lg font-bold text-slate-900 flex items-center gap-2 mb-4",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(History, { className: "h-5 w-5 text-red-700" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "অ্যাডমিন অ্যাক্টিভিটি অডিট লগ (অপরিবর্তনীয়)" })]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "overflow-x-auto",
+							children: /* @__PURE__ */ import_jsx_runtime.jsxs("table", {
+								className: "w-full text-left text-xs",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("thead", { children: /* @__PURE__ */ import_jsx_runtime.jsxs("tr", {
+									className: "border-b border-slate-200 text-slate-500",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx("th", {
+											className: "py-2.5 pr-4",
+											children: "সময়"
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("th", {
+											className: "py-2.5 pr-4",
+											children: "অ্যাডমিন নাম"
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("th", {
+											className: "py-2.5 pr-4",
+											children: "কার্যক্রম"
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("th", {
+											className: "py-2.5 pr-4",
+											children: "রেকর্ড আইডি"
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("th", {
+											className: "py-2.5",
+											children: "বিস্তারিত"
+										})
+									]
+								}) }), /* @__PURE__ */ import_jsx_runtime.jsx("tbody", {
+									className: "divide-y divide-slate-100",
+									children: logs.map((l) => /* @__PURE__ */ import_jsx_runtime.jsxs("tr", { children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx("td", {
+											className: "py-2.5 pr-4 font-mono tabular-nums text-slate-600 whitespace-nowrap",
+											children: new Date(l.timestamp).toLocaleString("bn-BD")
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("td", {
+											className: "py-2.5 pr-4 font-semibold text-slate-900",
+											children: l.adminDisplayName
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("td", {
+											className: "py-2.5 pr-4 font-mono text-red-700",
+											children: l.action
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("td", {
+											className: "py-2.5 pr-4 font-mono text-slate-500",
+											children: l.targetId
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("td", {
+											className: "py-2.5 text-slate-700",
+											children: l.details
+										})
+									] }, l.id))
+								})]
+							})
+						})]
+					}),
+					tab === "devices" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "space-y-4",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "rounded-2xl border border-slate-200 bg-white p-6",
+							children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap items-center justify-between gap-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
+									className: "text-lg font-bold text-slate-900 flex items-center gap-2",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Smartphone, { className: "h-5 w-5 text-red-700" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "বর্তমান ডিভাইসসমূহ (Admin Devices)" })]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+									className: "mt-1 text-xs text-slate-600",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: adminUser.email }), " জিমেইল দিয়ে লগইন করা সকল ডিভাইস ও ফোনের মডেল এখানে দেখাবে। যেকোনো ডিভাইসের নাম আপনি কাস্টমাইজ করে সেভ করতে পারবেন।"]
+								})] }), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: loadAllAdminData,
+									className: "rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer",
+									children: "রিফ্রেশ করুন"
+								})]
+							})
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "space-y-3",
+							children: [devicesList.map((dev, idx) => {
+								const devKey = dev.deviceId || `dev_${idx}`;
+								const isCurrent = dev.deviceId === currentDeviceId;
+								const isEditing = editingDeviceId === devKey;
+								const displayLabel = dev.customName?.trim() || dev.model || dev.deviceType || "Unknown Device";
+								const isPending = dev.approved === false;
+								return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: `rounded-2xl border bg-white p-5 space-y-3 ${isPending ? "border-amber-400 bg-amber-50/40" : isCurrent ? "border-emerald-400" : "border-slate-200"}`,
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex flex-wrap items-start justify-between gap-3",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "flex items-start gap-3",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+												className: `flex h-10 w-10 items-center justify-center rounded-xl shrink-0 ${isPending ? "bg-amber-100 text-amber-800" : "bg-red-50 text-red-700"}`,
+												children: /* @__PURE__ */ import_jsx_runtime.jsx(Smartphone, { className: "h-5 w-5" })
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "space-y-1",
+												children: [
+													/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+														className: "flex flex-wrap items-center gap-2",
+														children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+															className: "text-base font-bold text-slate-900",
+															children: displayLabel
+														}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+															className: "rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-800",
+															children: isCurrent ? "এই ডিভাইস · সক্রিয়" : "সক্রিয়"
+														})]
+													}),
+													/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+														className: "text-xs text-slate-600",
+														children: [
+															"ফোনের মডেল: ",
+															/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: dev.model || "অজানা মডেল" }),
+															" · ",
+															dev.os,
+															" · ",
+															dev.browser,
+															dev.screenSize ? ` · ${dev.screenSize}` : ""
+														]
+													}),
+													/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+														className: "text-[11px] text-slate-500",
+														children: [
+															"লগইন সময়:",
+															" ",
+															new Date(dev.lastSeenTime || dev.loginTime).toLocaleString("bn-BD")
+														]
+													})
+												]
+											})]
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "flex flex-wrap items-center gap-2",
+											children: [!isEditing && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "button",
+												onClick: () => {
+													setEditingDeviceId(devKey);
+													setDeviceNameDraft(dev.customName || dev.model || "");
+												},
+												className: "inline-flex items-center gap-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(PenLine, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "নাম পরিবর্তন করুন" })]
+											}), !isCurrent && dev.deviceId && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "button",
+												onClick: async () => {
+													try {
+														const updated = await removeAdminDevice(adminUser.uid, dev.deviceId);
+														setDevicesList(updated);
+														setAdminUser({
+															...adminUser,
+															devices: updated
+														});
+														showToast("মুছে ফেলা হয়েছে", "ডিভাইসটি তালিকা থেকে সরানো হয়েছে।");
+													} catch (err) {
+														showToast("ত্রুটি", err instanceof Error ? err.message : "ব্যর্থ হয়েছে");
+													}
+												},
+												className: "inline-flex items-center gap-1 rounded-xl border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 cursor-pointer",
+												title: "তালিকা থেকে সরান",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: isPending ? "বাতিল" : "সরান" })]
+											})]
+										})]
+									}), isEditing && /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+										onSubmit: async (e) => {
+											e.preventDefault();
+											if (!dev.deviceId) return;
+											setSavingDeviceId(devKey);
+											try {
+												const updated = await renameAdminDevice(adminUser.uid, dev.deviceId, deviceNameDraft);
+												setDevicesList(updated);
+												setAdminUser({
+													...adminUser,
+													devices: updated
+												});
+												setEditingDeviceId(null);
+												showToast("সংরক্ষিত হয়েছে", "ডিভাইসের কাস্টম নাম আপডেট হয়েছে।");
+											} catch (err) {
+												showToast("ত্রুটি", err instanceof Error ? err.message : "নাম সেভ হয়নি");
+											} finally {
+												setSavingDeviceId(null);
+											}
+										},
+										className: "flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+												type: "text",
+												required: true,
+												value: deviceNameDraft,
+												onChange: (e) => setDeviceNameDraft(e.target.value),
+												placeholder: "যেমন: জিহাদ ভাইয়ের ফোন / সভাপতির মোবাইল",
+												className: "flex-1 min-w-[200px] rounded-xl border border-slate-300 px-3 py-2 text-sm"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "submit",
+												disabled: savingDeviceId === devKey,
+												className: "inline-flex items-center gap-1 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-60 cursor-pointer",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: savingDeviceId === devKey ? "সেভ হচ্ছে..." : "নাম সেভ করুন" })]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "button",
+												onClick: () => setEditingDeviceId(null),
+												className: "inline-flex items-center gap-1 rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "বাতিল" })]
+											})
+										]
+									})]
+								}, devKey);
+							}), devicesList.length === 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500",
+								children: "এখনো কোনো লগইন করা ডিভাইস তথ্য পাওয়া যায়নি।"
+							})]
+						})]
+					}),
+					tab === "app-update" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "space-y-5 max-w-2xl",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-5",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-start gap-3",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-700",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(CircleArrowUp, { className: "h-5 w-5" })
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+										className: "text-lg font-bold text-slate-900",
+										children: "অ্যাপ ফোর্স আপডেট কন্ট্রোল"
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+										className: "text-xs text-slate-600 mt-0.5 leading-relaxed",
+										children: [
+											"নতুন APK তৈরি করার পর এখান থেকে ভার্সন কোড বাড়িয়ে প্রকাশ করলেই সকল ইউজারের হোম স্ক্রিনে ",
+											/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "“অ্যাপ আপডেট করুন”" }),
+											" ভেসে উঠবে এবং আপডেট না করা পর্যন্ত তারা অন্য কিছু করতে পারবে না।"
+										]
+									})] })]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: `rounded-full px-3 py-1 text-xs font-bold border ${appUpdateConfig && appUpdateConfig.latestVersionCode > 3 ? "border-red-200 bg-red-50 text-red-700" : "border-emerald-200 bg-emerald-50 text-emerald-700"}`,
+									children: appUpdateConfig && appUpdateConfig.latestVersionCode > 3 ? `আপডেট চালু (v${appUpdateConfig.latestVersionName})` : `বর্তমান v1.2 (Code 3)`
+								})]
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+								onSubmit: async (e) => {
+									e.preventDefault();
+									const parsedCode = Number(updVersionCode);
+									if (!Number.isFinite(parsedCode) || parsedCode < 1) {
+										showToast("ত্রুটি", "সঠিক ভার্সন কোড সংখ্যা দিন।");
+										return;
+									}
+									setUpdSaving(true);
+									try {
+										await saveAppUpdateConfig({
+											latestVersionCode: parsedCode,
+											latestVersionName: updVersionName.trim() || String(parsedCode),
+											apkUrl: updApkUrl.trim() || "https://github.com/zihadbro33-maker/nbdc---blood---donor---club/releases/download/nbdc-latest/NBDC-Blood-Donor-Club.apk",
+											forceUpdate: updForce,
+											title: updTitle.trim() || "অ্যাপ আপডেট করুন",
+											message: updMessage.trim()
+										}, {
+											adminId: adminUser.uid,
+											adminName: adminUser.displayName
+										});
+										showToast("সংরক্ষিত হয়েছে", parsedCode > 3 ? `সকল ইউজারের জন্য v${updVersionName} আপডেট নোটিশ চালু হয়েছে।` : "আপডেট নোটিশ বন্ধ রাখা হয়েছে।");
+									} catch (err) {
+										showToast("ত্রুটি", err instanceof Error ? err.message : "আপডেট তথ্য সেভ করা যায়নি।");
+									} finally {
+										setUpdSaving(false);
+									}
+								},
+								className: "space-y-4",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "grid grid-cols-1 sm:grid-cols-2 gap-4",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "space-y-1",
+											children: [
+												/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+													className: "block text-xs font-semibold text-slate-700",
+													children: [
+														"নতুন ভার্সন কোড (বর্তমান: ",
+														3,
+														")"
+													]
+												}),
+												/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+													type: "number",
+													min: 1,
+													required: true,
+													value: updVersionCode,
+													onChange: (e) => setUpdVersionCode(e.target.value),
+													className: "w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+												}),
+												/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+													className: "text-[11px] text-slate-500",
+													children: [
+														"বর্তমানের (",
+														3,
+														") চেয়ে বড় সংখ্যা দিলেই ইউজারদের স্ক্রিন লক হয়ে আপডেট চাইবে।"
+													]
+												})
+											]
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "space-y-1",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+												className: "block text-xs font-semibold text-slate-700",
+												children: "নতুন ভার্সন নাম (যেমন: 1.2)"
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+												type: "text",
+												required: true,
+												value: updVersionName,
+												onChange: (e) => setUpdVersionName(e.target.value),
+												placeholder: "1.2",
+												className: "w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+											})]
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "space-y-1",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+												className: "block text-xs font-semibold text-slate-700",
+												children: "APK ডাউনলোড লিংক"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+												type: "url",
+												required: true,
+												value: updApkUrl,
+												onChange: (e) => setUpdApkUrl(e.target.value),
+												placeholder: "https://github.com/zihadbro33-maker/nbdc---blood---donor---club/releases/download/nbdc-latest/NBDC-Blood-Donor-Club.apk",
+												className: "w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+												className: "text-[11px] text-slate-500",
+												children: "ডিফল্টভাবে আপনার GitHub Releases-এর সরাসরি APK লিংক বসানো আছে।"
+											})
+										]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "space-y-1",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+											className: "block text-xs font-semibold text-slate-700",
+											children: "শিরোনাম"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+											type: "text",
+											required: true,
+											value: updTitle,
+											onChange: (e) => setUpdTitle(e.target.value),
+											className: "w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "space-y-1",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+											className: "block text-xs font-semibold text-slate-700",
+											children: "ইউজারদের জন্য আপডেট বার্তা"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
+											rows: 3,
+											value: updMessage,
+											onChange: (e) => setUpdMessage(e.target.value),
+											placeholder: "নতুন ভার্সনে কী কী পরিবর্তন এসেছে লিখুন...",
+											className: "w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+										className: "flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 cursor-pointer",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+											type: "checkbox",
+											checked: updForce,
+											onChange: (e) => setUpdForce(e.target.checked),
+											className: "mt-0.5 h-4 w-4 rounded accent-red-700"
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+											className: "text-xs text-amber-950 leading-relaxed",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "বাধ্যতামূলক আপডেট (Force Update):" }), " চালু রাখলে আপডেট না করা পর্যন্ত ইউজাররা অ্যাপের ভেতরে অন্য কোনো কাজ করতে পারবে না।"]
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex flex-wrap items-center gap-3 pt-1",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											type: "submit",
+											disabled: updSaving,
+											className: "inline-flex items-center gap-2 rounded-xl bg-red-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleArrowUp, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: updSaving ? "সেভ হচ্ছে..." : "আপডেট প্রকাশ করুন" })]
+										}), appUpdateConfig && appUpdateConfig.latestVersionCode > 3 && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											disabled: updSaving,
+											onClick: async () => {
+												setUpdSaving(true);
+												try {
+													await saveAppUpdateConfig({
+														latestVersionCode: 3,
+														latestVersionName: "1.2",
+														apkUrl: updApkUrl.trim() || "https://github.com/zihadbro33-maker/nbdc---blood---donor---club/releases/download/nbdc-latest/NBDC-Blood-Donor-Club.apk",
+														forceUpdate: false,
+														title: "অ্যাপ আপডেট করুন",
+														message: updMessage.trim()
+													}, {
+														adminId: adminUser.uid,
+														adminName: adminUser.displayName
+													});
+													showToast("বন্ধ করা হয়েছে", "ফোর্স আপডেট নোটিশ বন্ধ করা হয়েছে।");
+												} catch (err) {
+													showToast("ত্রুটি", err instanceof Error ? err.message : "বন্ধ করা যায়নি।");
+												} finally {
+													setUpdSaving(false);
+												}
+											},
+											className: "rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer",
+											children: "আপডেট নোটিশ বন্ধ করুন"
+										})]
+									})
+								]
+							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx(AppQrCard, { editable: true })]
+					})
+				]
+			}),
+			selectedDonor && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto",
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "w-full max-w-2xl rounded-2xl bg-white p-6 space-y-5 my-8",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-start justify-between gap-3 border-b border-slate-100 pb-3",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+								className: "text-lg font-bold text-slate-900",
+								children: "রক্তদাতার সম্পূর্ণ প্রোফাইল ও সম্পাদনা"
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+								className: "text-xs text-slate-500 font-mono",
+								children: [
+									"কোড: ",
+									selectedDonor.donorCode,
+									" · স্ট্যাটাস: ",
+									selectedDonor.status,
+									" · নিবন্ধন:",
+									" ",
+									new Date(selectedDonor.createdAt).toLocaleString("bn-BD")
+								]
+							})] }), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => setSelectedDonor(null),
+								className: "rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 cursor-pointer",
+								children: "বন্ধ করুন"
+							})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-slate-500",
+										children: "যাচাইকৃত মোবাইল নম্বর:"
+									}),
+									" ",
+									/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+										href: formatTelHref(selectedDonor.mobile),
+										className: "inline-flex items-center gap-1 font-mono font-bold text-emerald-700 hover:underline",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Phone, { className: "h-3 w-3" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: selectedDonor.mobile })]
+									})
+								] }),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-slate-500",
+										children: "নিবন্ধনের ধরন:"
+									}),
+									" ",
+									/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+										className: "text-slate-900",
+										children: selectedDonor.registeredBy
+									})
+								] }),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "sm:col-span-2",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "text-slate-500",
+											children: "সম্মতি অবস্থা:"
+										}),
+										" ",
+										/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+											className: "text-emerald-700",
+											children: selectedDonor.consentAccepted ? "গৃহীত (Verified Consent)" : "অগৃহীত"
+										})
+									]
+								})
+							]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "grid grid-cols-1 sm:grid-cols-2 gap-4",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+									className: "block text-xs font-semibold text-slate-700 mb-1",
+									children: "পূর্ণ নাম"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "text",
+									value: editFullName,
+									onChange: (e) => setEditFullName(e.target.value),
+									className: "w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+								})] }),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+									className: "block text-xs font-semibold text-slate-700 mb-1",
+									children: "রক্তের গ্রুপ"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("select", {
+									value: editBloodGroup,
+									onChange: (e) => setEditBloodGroup(e.target.value),
+									className: "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm",
+									children: BLOOD_GROUPS.map((bg) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+										value: bg,
+										children: bg
+									}, bg))
+								})] }),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "sm:col-span-2",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+										className: "block text-xs font-semibold text-slate-700 mb-1",
+										children: "বর্তমান ঠিকানা"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+										type: "text",
+										value: editAddress,
+										onChange: (e) => setEditAddress(e.target.value),
+										className: "w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+									className: "block text-xs font-semibold text-slate-700 mb-1",
+									children: "জন্ম তারিখ (ঐচ্ছিক)"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "date",
+									value: editDob,
+									onChange: (e) => setEditDob(e.target.value),
+									className: "w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+								})] }),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+									className: "block text-xs font-semibold text-slate-700 mb-1",
+									children: "মোট রক্তদানের সংখ্যা"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "number",
+									min: 0,
+									max: 200,
+									value: editCount,
+									onChange: (e) => setEditCount(e.target.value),
+									className: "w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+								})] }),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "sm:col-span-2",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+										className: "block text-xs font-semibold text-slate-700 mb-1",
+										children: "সর্বশেষ রক্তদানের তারিখ"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+										type: "date",
+										value: editLastDate,
+										onChange: (e) => setEditLastDate(e.target.value),
+										className: "w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+									})]
+								})
+							]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex justify-end gap-2 pt-2 border-t border-slate-100",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => setSelectedDonor(null),
+								className: "rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 cursor-pointer",
+								children: "বাতিল"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								disabled: savingDonor || !editFullName.trim() || !editAddress.trim(),
+								onClick: async () => {
+									setSavingDonor(true);
+									try {
+										await adminUpdateDonorDetails({
+											donor: selectedDonor,
+											updates: {
+												fullName: editFullName.trim(),
+												bloodGroup: editBloodGroup,
+												address: editAddress.trim(),
+												dateOfBirth: editDob,
+												lastDonationDate: editLastDate,
+												previousDonationsCount: Number(editCount) || 0
+											},
+											adminUid: adminUser.uid,
+											adminName: adminUser.displayName,
+											actionLabel: "DONOR_PROFILE_EDITED"
+										});
+										setSelectedDonor(null);
+										await loadAllAdminData();
+										showToast("আপডেট সম্পন্ন", "রক্তদাতার তথ্য ও অডিট লগ সংরক্ষিত হয়েছে।");
+									} catch (err) {
+										showToast("ত্রুটি", err instanceof Error ? err.message : "আপডেট ব্যর্থ");
+									} finally {
+										setSavingDonor(false);
+									}
+								},
+								className: "rounded-xl bg-red-700 px-4 py-2 text-xs font-semibold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer",
+								children: savingDonor ? "সংরক্ষণ হচ্ছে..." : "পরিবর্তন সংরক্ষণ করুন"
+							})]
+						})
+					]
+				})
+			}),
+			passwordModalOpen && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4",
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "w-full max-w-md rounded-2xl bg-white p-6 space-y-5 max-h-[90vh] overflow-y-auto",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center justify-between border-b border-slate-100 pb-3",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+								className: "text-base font-bold text-slate-900",
+								children: "অ্যাডমিন পাসওয়ার্ড ও ফরগেট সেটিংস"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-xs text-slate-500",
+								children: adminUser.email
+							})] }), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => setPasswordModalOpen(false),
+								className: "text-xs font-semibold text-slate-500 hover:text-slate-900 cursor-pointer",
+								children: "বন্ধ করুন"
+							})]
+						}),
+						passError && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800",
+							children: passError
+						}),
+						passMessage && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900",
+							children: passMessage
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2.5",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs font-bold text-slate-900",
+									children: "জিমেইলে ফরগেট পাসওয়ার্ড কোড/লিংক পাঠান"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+									className: "text-xs text-slate-600 leading-relaxed",
+									children: [
+										"বাটনে চাপ দিলে আপনার জিমেইল (",
+										/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: adminUser.email }),
+										")-এ Firebase থেকে রিসেট লিংক পাঠানো হবে। চাইলে সরাসরি Firebase Console থেকেও পাসওয়ার্ড পরিবর্তন করতে পারবেন।"
+									]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									disabled: passBusy,
+									onClick: async () => {
+										setPassError("");
+										setPassMessage("");
+										setPassBusy(true);
+										try {
+											await sendPasswordResetEmail(auth, adminUser.email);
+											setPassMessage(`পাসওয়ার্ড রিসেট লিংক সফলভাবে ${adminUser.email} ইনবক্সে পাঠানো হয়েছে।`);
+											await writeAdminLog({
+												adminId: adminUser.uid,
+												adminDisplayName: adminUser.displayName,
+												action: "ADMIN_PASSWORD_RESET_EMAIL",
+												targetId: adminUser.uid,
+												details: "অ্যাডমিন প্যানেল থেকে জিমেইলে পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে"
+											}).catch(() => void 0);
+										} catch (err) {
+											setPassError(err instanceof Error ? err.message : "রিসেট ইমেইল পাঠানো যায়নি।");
+										} finally {
+											setPassBusy(false);
+										}
+									},
+									className: "w-full min-h-[40px] rounded-xl bg-red-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer",
+									children: passBusy ? "পাঠানো হচ্ছে..." : "জিমেইলে রিসেট লিংক পাঠান"
+								})
+							]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+							onSubmit: async (e) => {
+								e.preventDefault();
+								setPassError("");
+								setPassMessage("");
+								if (newAdminPass.length < 6) {
+									setPassError("নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
+									return;
+								}
+								if (newAdminPass !== confirmAdminPass) {
+									setPassError("নতুন পাসওয়ার্ড দুটি মেলেনি।");
+									return;
+								}
+								if (!auth.currentUser) return;
+								setPassBusy(true);
+								try {
+									if (currentAdminPass && auth.currentUser.email) {
+										const cred = EmailAuthProvider.credential(auth.currentUser.email, currentAdminPass);
+										await reauthenticateWithCredential(auth.currentUser, cred);
+									}
+									await updatePassword(auth.currentUser, newAdminPass);
+									setCurrentAdminPass("");
+									setNewAdminPass("");
+									setConfirmAdminPass("");
+									setPassMessage("অ্যাডমিন পাসওয়ার্ড সফলভাবে পরিবর্তিত হয়েছে।");
+									await writeAdminLog({
+										adminId: adminUser.uid,
+										adminDisplayName: adminUser.displayName,
+										action: "ADMIN_PASSWORD_CHANGED",
+										targetId: adminUser.uid,
+										details: "অ্যাডমিন প্যানেল থেকে পাসওয়ার্ড পরিবর্তন করা হয়েছে"
+									}).catch(() => void 0);
+								} catch (err) {
+									const msg = err instanceof Error ? err.message : String(err);
+									if (msg.includes("auth/requires-recent-login")) setPassError("নিরাপত্তার স্বার্থে বর্তমান পাসওয়ার্ড দিন অথবা জিমেইলে রিসেট লিংক পাঠান।");
+									else setPassError(`পাসওয়ার্ড পরিবর্তন করা যায়নি: ${msg}`);
+								} finally {
+									setPassBusy(false);
+								}
+							},
+							className: "space-y-3 border-t border-slate-100 pt-4",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs font-bold text-slate-900",
+									children: "সরাসরি নতুন পাসওয়ার্ড সেট/পরিবর্তন করুন"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx(PasswordInput, {
+									value: currentAdminPass,
+									onChange: (e) => setCurrentAdminPass(e.target.value),
+									placeholder: "বর্তমান পাসওয়ার্ড (প্রযোজ্য ক্ষেত্রে)",
+									className: "w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx(PasswordInput, {
+									required: true,
+									minLength: 6,
+									value: newAdminPass,
+									onChange: (e) => setNewAdminPass(e.target.value),
+									placeholder: "নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)",
+									className: "w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx(PasswordInput, {
+									required: true,
+									minLength: 6,
+									value: confirmAdminPass,
+									onChange: (e) => setConfirmAdminPass(e.target.value),
+									placeholder: "নতুন পাসওয়ার্ড পুনরায় লিখুন",
+									className: "w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "submit",
+									disabled: passBusy,
+									className: "w-full min-h-[40px] rounded-xl border border-slate-300 bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-60 cursor-pointer",
+									children: passBusy ? "আপডেট হচ্ছে..." : "নতুন পাসওয়ার্ড সংরক্ষণ করুন"
+								})
+							]
+						})
+					]
+				})
+			})
+		]
+	});
+};
+// src/pages/CommitteePage.tsx
+var CATEGORIES$1 = [
+	"CURRENT",
+	"PERMANENT",
+	"ADVISORY",
+	"FOUNDER"
+];
+var CommitteePage = () => {
+	const { committee } = useNBDC();
+	const [selectedCat, setSelectedCat] = import_react.useState("CURRENT");
+	const filtered = committee.filter((m) => m.active !== false).filter((m) => normalizeCommitteeCategory(m.category) === selectedCat);
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "space-y-6",
+		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "rounded-2xl border border-slate-200 bg-white p-6 sm:p-8",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex items-center gap-3",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "flex h-11 w-11 items-center justify-center rounded-xl bg-red-50 text-red-700 shrink-0",
+					children: /* @__PURE__ */ import_jsx_runtime.jsx(Users, { className: "h-6 w-6" })
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
+					className: "text-xl sm:text-2xl font-bold text-slate-900",
+					children: "নেছারাবাদ ব্লাড ডোনার ক্লাব কমিটি"
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+					className: "text-sm text-slate-600",
+					children: "বর্তমান কমিটি, স্থায়ী কমিটি, উপদেষ্টা মন্ডলী ও প্রতিষ্ঠাতা।"
+				})] })]
+			}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "mt-5 flex flex-wrap gap-2",
+				children: CATEGORIES$1.map((cat) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					onClick: () => setSelectedCat(cat),
+					className: `rounded-xl px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${selectedCat === cat ? "bg-red-700 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`,
+					children: COMMITTEE_CATEGORY_LABELS[cat]
+				}, cat))
+			})]
+		}), filtered.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "rounded-2xl border border-slate-200 bg-white p-10 text-center",
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsx(Users, { className: "mx-auto h-10 w-10 text-slate-300" }),
+				/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+					className: "mt-3 text-base font-bold text-slate-900",
+					children: "কোনো কমিটির সদস্য তথ্য পাওয়া যায়নি"
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+					className: "mt-1 text-sm text-slate-600",
+					children: "অ্যাডমিন ড্যাশবোর্ড থেকে কমিটির সদস্যদের তথ্য যুক্ত করলে তা স্বয়ংক্রিয়ভাবে এখানে প্রদর্শিত হবে।"
+				})
+			]
+		}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+			className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6",
+			children: filtered.map((member) => /* @__PURE__ */ import_jsx_runtime.jsxs("article", {
+				className: "rounded-2xl border border-slate-200 bg-white p-6 flex flex-col items-center text-center transition hover:border-red-200",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "relative h-48 w-48 sm:h-52 sm:w-52 rounded-full bg-gradient-to-tr from-red-800 via-red-600 to-rose-500 p-1.5 shadow-lg shadow-red-900/15 ring-4 ring-red-50 shrink-0",
+					children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "h-full w-full rounded-full bg-white p-1",
+						children: member.photoUrl ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
+							src: member.photoUrl,
+							alt: member.name,
+							referrerPolicy: "no-referrer",
+							className: "h-full w-full rounded-full object-cover object-top"
+						}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "flex h-full w-full items-center justify-center rounded-full bg-slate-100 text-slate-400",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(User$1, { className: "h-20 w-20" })
+						})
+					})
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "mt-5 flex-1 flex flex-col items-center w-full",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-xs font-medium text-slate-500",
+							children: COMMITTEE_CATEGORY_LABELS[normalizeCommitteeCategory(member.category)]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+							className: "mt-1 text-lg font-bold text-slate-900",
+							children: member.name
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-sm font-semibold text-red-700",
+							children: member.position
+						}),
+						(member.bloodGroup || member.contact) && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "mt-3 pt-3 border-t border-slate-100 w-full flex flex-wrap items-center justify-center gap-3 text-xs text-slate-600",
+							children: [member.bloodGroup && /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["রক্তের গ্রুপ: ", member.bloodGroup] }), member.contact && /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+								href: formatTelHref(member.contact),
+								className: "inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline tabular-nums",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Phone, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: member.contact })]
+							})]
+						})
+					]
+				})]
+			}, member.id))
+		})]
+	});
+};
+// src/pages/AuthPage.tsx
 var AuthPage = () => {
 	const { user, donorProfile, refreshDonorProfile, setActiveSection, setAdminMode, setAdminUser, showToast } = useNBDC();
 	const [mode, setMode] = import_react.useState("login");
@@ -66364,8 +66475,7 @@ var AuthPage = () => {
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 						className: "block text-sm font-semibold text-slate-800 mb-1.5",
 						children: "পাসওয়ার্ড তৈরি করুন (Create Password — ন্যূনতম ৬ অক্ষর) *"
-					}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-						type: "password",
+					}), /* @__PURE__ */ import_jsx_runtime.jsx(PasswordInput, {
 						required: true,
 						minLength: 6,
 						value: password,
@@ -66415,8 +66525,7 @@ var AuthPage = () => {
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 						className: "block text-sm font-semibold text-slate-800 mb-1.5",
 						children: "পাসওয়ার্ড (Password)"
-					}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-						type: "password",
+					}), /* @__PURE__ */ import_jsx_runtime.jsx(PasswordInput, {
 						required: true,
 						value: loginPassword,
 						onChange: (e) => setLoginPassword(e.target.value),
@@ -66511,8 +66620,7 @@ var AuthPage = () => {
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 								className: "block text-sm font-semibold text-slate-800 mb-1.5",
 								children: "নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)"
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-								type: "password",
+							}), /* @__PURE__ */ import_jsx_runtime.jsx(PasswordInput, {
 								required: true,
 								minLength: 6,
 								value: newPassword,
@@ -66523,8 +66631,7 @@ var AuthPage = () => {
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 								className: "block text-sm font-semibold text-slate-800 mb-1.5",
 								children: "পাসওয়ার্ড নিশ্চিত করুন"
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-								type: "password",
+							}), /* @__PURE__ */ import_jsx_runtime.jsx(PasswordInput, {
 								required: true,
 								minLength: 6,
 								value: confirmNewPassword,
@@ -66621,23 +66728,73 @@ var DonorProfilePage = () => {
 	const handleDownloadIdCardPng = async () => {
 		if (donorProfile.status !== "APPROVED") return;
 		const canvas = document.createElement("canvas");
-		canvas.width = 960;
-		canvas.height = 560;
+		canvas.width = 1e3;
+		canvas.height = 600;
 		const ctx = canvas.getContext("2d");
 		if (!ctx) return;
-		ctx.fillStyle = "#ffffff";
-		ctx.fillRect(0, 0, 960, 560);
-		ctx.fillStyle = "#b91c1c";
-		ctx.fillRect(0, 0, 960, 128);
-		ctx.strokeStyle = "#cbd5e1";
-		ctx.lineWidth = 4;
-		ctx.strokeRect(2, 2, 956, 556);
-		ctx.fillStyle = "#ffffff";
-		ctx.font = "bold 30px sans-serif";
-		ctx.fillText("NESARABAD BLOOD DONOR CLUB (NBDC)", 135, 58);
-		ctx.font = "20px sans-serif";
-		ctx.fillStyle = "#fecaca";
-		ctx.fillText("OFFICIAL VERIFIED DONOR ID CARD", 135, 94);
+		const roundRect = (x, y, w, h, r) => {
+			ctx.beginPath();
+			ctx.moveTo(x + r, y);
+			ctx.lineTo(x + w - r, y);
+			ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+			ctx.lineTo(x + w, y + h - r);
+			ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+			ctx.lineTo(x + r, y + h);
+			ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+			ctx.lineTo(x, y + r);
+			ctx.quadraticCurveTo(x, y, x + r, y);
+			ctx.closePath();
+		};
+		ctx.save();
+		roundRect(8, 8, 984, 584, 34);
+		ctx.fillStyle = "#fffdfd";
+		ctx.fill();
+		ctx.clip();
+		const bodyGrad = ctx.createLinearGradient(0, 140, 1e3, 600);
+		bodyGrad.addColorStop(0, "#ffffff");
+		bodyGrad.addColorStop(1, "#fff5f5");
+		ctx.fillStyle = bodyGrad;
+		ctx.fillRect(0, 140, 1e3, 420);
+		ctx.save();
+		ctx.translate(545, 360);
+		ctx.scale(2.1, 2.1);
+		ctx.beginPath();
+		ctx.moveTo(0, -60);
+		ctx.bezierCurveTo(45, -5, 52, 26, 0, 60);
+		ctx.bezierCurveTo(-52, 26, -45, -5, 0, -60);
+		ctx.closePath();
+		ctx.fillStyle = "rgba(185, 28, 28, 0.045)";
+		ctx.fill();
+		ctx.restore();
+		const hdrGrad = ctx.createLinearGradient(0, 0, 1e3, 150);
+		hdrGrad.addColorStop(0, "#7f1d1d");
+		hdrGrad.addColorStop(.55, "#b91c1c");
+		hdrGrad.addColorStop(1, "#dc2626");
+		ctx.fillStyle = hdrGrad;
+		ctx.fillRect(0, 0, 1e3, 146);
+		ctx.save();
+		ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+		ctx.beginPath();
+		ctx.moveTo(690, 0);
+		ctx.lineTo(840, 0);
+		ctx.lineTo(750, 146);
+		ctx.lineTo(600, 146);
+		ctx.closePath();
+		ctx.fill();
+		ctx.beginPath();
+		ctx.moveTo(860, 0);
+		ctx.lineTo(940, 0);
+		ctx.lineTo(850, 146);
+		ctx.lineTo(770, 146);
+		ctx.closePath();
+		ctx.fill();
+		ctx.restore();
+		const goldGrad = ctx.createLinearGradient(0, 146, 1e3, 146);
+		goldGrad.addColorStop(0, "#d97706");
+		goldGrad.addColorStop(.5, "#fbbf24");
+		goldGrad.addColorStop(1, "#d97706");
+		ctx.fillStyle = goldGrad;
+		ctx.fillRect(0, 146, 1e3, 7);
 		const loadImg = (src) => new Promise((resolve, reject) => {
 			const img = new Image();
 			img.crossOrigin = "anonymous";
@@ -66645,41 +66802,146 @@ var DonorProfilePage = () => {
 			img.onerror = reject;
 			img.src = src;
 		});
+		ctx.beginPath();
+		ctx.arc(84, 73, 49, 0, Math.PI * 2);
+		ctx.fillStyle = "#fbbf24";
+		ctx.fill();
+		ctx.beginPath();
+		ctx.arc(84, 73, 45, 0, Math.PI * 2);
+		ctx.fillStyle = "#ffffff";
+		ctx.fill();
 		try {
 			const logoImg = await loadImg(NBDC_LOGO_PATH);
 			ctx.save();
 			ctx.beginPath();
-			ctx.arc(72, 64, 42, 0, Math.PI * 2);
+			ctx.arc(84, 73, 41, 0, Math.PI * 2);
 			ctx.closePath();
 			ctx.clip();
-			ctx.drawImage(logoImg, 30, 22, 84, 84);
+			ctx.drawImage(logoImg, 43, 32, 82, 82);
 			ctx.restore();
 		} catch {}
-		ctx.fillStyle = "#0f172a";
-		ctx.font = "bold 34px sans-serif";
-		ctx.fillText(donorProfile.fullName, 48, 200);
-		ctx.fillStyle = "#475569";
-		ctx.font = "22px sans-serif";
-		ctx.fillText(`Donor ID: ${donorProfile.donorCode}`, 48, 246);
-		ctx.fillText(`Mobile: ${donorProfile.mobile}`, 48, 286);
-		ctx.fillText(`Address: ${donorProfile.address.slice(0, 42)}`, 48, 326);
-		ctx.fillText(`Total Donations: ${donorProfile.previousDonationsCount}`, 48, 366);
-		ctx.fillText(`Status: APPROVED DONOR`, 48, 406);
-		ctx.fillStyle = "#fef2f2";
-		ctx.fillRect(48, 440, 170, 74);
-		ctx.strokeStyle = "#ef4444";
+		ctx.fillStyle = "#ffffff";
+		ctx.font = "bold 29px sans-serif";
+		ctx.fillText("NESARABAD BLOOD DONOR CLUB", 152, 66);
+		ctx.fillStyle = "#fef3c7";
+		ctx.font = "bold 17px sans-serif";
+		ctx.fillText("OFFICIAL VERIFIED DONOR IDENTITY CARD", 152, 96);
+		ctx.fillStyle = "#fecaca";
+		ctx.font = "15px sans-serif";
+		ctx.fillText("নেছারাবাদ ব্লাড ডোনার ক্লাব (NBDC)", 152, 122);
+		roundRect(822, 48, 134, 48, 24);
+		ctx.fillStyle = "rgba(255,255,255,0.16)";
+		ctx.fill();
+		ctx.lineWidth = 1.5;
+		ctx.strokeStyle = "rgba(254,243,199,0.7)";
+		ctx.stroke();
+		ctx.fillStyle = "#fef3c7";
+		ctx.font = "bold 17px sans-serif";
+		ctx.textAlign = "center";
+		ctx.fillText("EST. 2017", 889, 78);
+		ctx.textAlign = "left";
+		roundRect(46, 182, 232, 34, 17);
+		ctx.fillStyle = "#ecfdf5";
+		ctx.fill();
+		ctx.lineWidth = 1.5;
+		ctx.strokeStyle = "#6ee7b7";
+		ctx.stroke();
+		ctx.fillStyle = "#047857";
+		ctx.font = "bold 15px sans-serif";
+		ctx.fillText("✓  VERIFIED DONOR", 66, 204);
+		roundRect(46, 424, 166, 86, 20);
+		const bgGrad = ctx.createLinearGradient(46, 424, 212, 510);
+		bgGrad.addColorStop(0, "#991b1b");
+		bgGrad.addColorStop(1, "#dc2626");
+		ctx.fillStyle = bgGrad;
+		ctx.fill();
+		ctx.fillStyle = "#fecaca";
+		ctx.font = "bold 13px sans-serif";
+		ctx.textAlign = "center";
+		ctx.fillText("BLOOD GROUP", 129, 450);
+		ctx.fillStyle = "#ffffff";
+		ctx.font = "bold 42px sans-serif";
+		ctx.fillText(donorProfile.bloodGroup, 129, 495);
+		roundRect(228, 424, 180, 86, 20);
+		ctx.fillStyle = "#f8fafc";
+		ctx.fill();
 		ctx.lineWidth = 2;
-		ctx.strokeRect(48, 440, 170, 74);
-		ctx.fillStyle = "#b91c1c";
-		ctx.font = "bold 36px sans-serif";
-		ctx.fillText(donorProfile.bloodGroup, 102, 490);
+		ctx.strokeStyle = "#cbd5e1";
+		ctx.stroke();
+		ctx.fillStyle = "#64748b";
+		ctx.font = "bold 13px sans-serif";
+		ctx.fillText("TOTAL DONATIONS", 318, 450);
+		ctx.fillStyle = "#0f172a";
+		ctx.font = "bold 38px sans-serif";
+		ctx.fillText(`${donorProfile.previousDonationsCount}`, 318, 494);
+		ctx.textAlign = "left";
+		ctx.fillStyle = "#0f172a";
+		ctx.font = "bold 38px sans-serif";
+		ctx.fillText(donorProfile.fullName, 46, 266, 590);
+		ctx.fillStyle = "#e2e8f0";
+		ctx.fillRect(46, 282, 580, 2);
+		[
+			["DONOR ID", donorProfile.donorCode],
+			["MOBILE", donorProfile.mobile],
+			["ADDRESS", donorProfile.address.slice(0, 44)]
+		].forEach(([label, val], idx) => {
+			const y = 316 + idx * 34;
+			ctx.fillStyle = "#b91c1c";
+			ctx.font = "bold 14px sans-serif";
+			ctx.fillText(label, 46, y);
+			ctx.fillStyle = "#1e293b";
+			ctx.font = idx === 0 ? "bold 20px monospace" : "600 19px sans-serif";
+			ctx.fillText(val, 152, y, 475);
+		});
+		roundRect(682, 186, 264, 322, 24);
+		ctx.fillStyle = "#ffffff";
+		ctx.fill();
+		ctx.lineWidth = 2;
+		ctx.strokeStyle = "#fecaca";
+		ctx.stroke();
+		const bx = 702;
+		const by = 206;
+		const bl = 22;
+		ctx.strokeStyle = "#b91c1c";
+		ctx.lineWidth = 4;
+		const drawCorner = (x, y, dx, dy) => {
+			ctx.beginPath();
+			ctx.moveTo(x, y + dy * bl);
+			ctx.lineTo(x, y);
+			ctx.lineTo(x + dx * bl, y);
+			ctx.stroke();
+		};
+		drawCorner(bx, by, 1, 1);
+		drawCorner(926, by, -1, 1);
+		drawCorner(bx, 430, 1, -1);
+		drawCorner(926, 430, -1, -1);
 		if (qrDataUrl) try {
 			const qrImg = await loadImg(qrDataUrl);
-			ctx.drawImage(qrImg, 690, 180, 210, 210);
-			ctx.fillStyle = "#64748b";
-			ctx.font = "16px sans-serif";
-			ctx.fillText("Scan to Verify Donor ID", 705, 420);
+			ctx.drawImage(qrImg, 712, 216, 204, 204);
 		} catch {}
+		ctx.textAlign = "center";
+		ctx.fillStyle = "#334155";
+		ctx.font = "bold 15px sans-serif";
+		ctx.fillText("SCAN TO VERIFY ID", 814, 462);
+		ctx.fillStyle = "#94a3b8";
+		ctx.font = "13px sans-serif";
+		ctx.fillText("আইডি যাচাইয়ে স্ক্যান করুন", 814, 486);
+		ctx.fillStyle = "#7f1d1d";
+		ctx.fillRect(0, 536, 1e3, 64);
+		ctx.fillStyle = "#fef3c7";
+		ctx.textAlign = "left";
+		ctx.font = "bold 18px sans-serif";
+		ctx.fillText("স্বেচ্ছায় করি রক্তদান, গাই মানবতার জয়গান", 46, 572);
+		ctx.textAlign = "right";
+		ctx.fillStyle = "#fecaca";
+		ctx.font = "600 14px monospace";
+		ctx.fillText("OFFICIAL DIGITAL PASS · NBDC", 954, 572);
+		ctx.textAlign = "left";
+		ctx.restore();
+		roundRect(8, 8, 984, 584, 34);
+		ctx.strokeStyle = "#dc2626";
+		ctx.lineWidth = 4;
+		ctx.stroke();
 		const link = document.createElement("a");
 		link.download = `${donorProfile.donorCode}_ID_Card.png`;
 		link.href = canvas.toDataURL("image/png");
@@ -66885,83 +67147,161 @@ var DonorProfilePage = () => {
 					className: "rounded-xl border border-amber-200 bg-amber-50 p-5 flex items-start gap-3 text-sm text-amber-950",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Clock, { className: "h-5 w-5 text-amber-700 shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("p", { children: "আপনার নিবন্ধনটি অ্যাডমিন অনুমোদনের পরই ডিজিটাল রক্তদাতা আইডি কার্ড এবং কিউআর যাচাইকরণ সক্রিয় হবে।" })]
 				}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "print-only-card mx-auto max-w-xl overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-sm",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "bg-red-700 px-6 py-4 text-white flex items-center gap-4",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("img", {
-							src: NBDC_LOGO_PATH,
-							alt: "NBDC Logo",
-							className: "h-14 w-14 rounded-full border-2 border-white object-cover shrink-0"
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [
-							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "text-xs font-medium text-red-100",
-								children: "NESARABAD BLOOD DONOR CLUB (NBDC)"
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-								className: "text-lg font-bold",
-								children: "নেছারাবাদ ব্লাড ডোনার ক্লাব"
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "text-xs text-red-100",
-								children: "স্বেচ্ছায় করি রক্তদান, গাই মানবতার জয়গান"
-							})
-						] })]
-					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "space-y-2",
+					className: "print-only-card mx-auto max-w-2xl overflow-hidden rounded-3xl border-2 border-red-600/80 bg-gradient-to-br from-white via-white to-red-50/70 shadow-xl shadow-red-900/10",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "relative bg-gradient-to-r from-red-900 via-red-700 to-red-600 px-5 sm:px-6 py-4 text-white overflow-hidden",
 							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex items-center gap-2 text-emerald-700 text-xs font-bold",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(UserCheck, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "যাচাইকৃত রক্তদাতা · VERIFIED DONOR" })]
+								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									"aria-hidden": "true",
+									className: "pointer-events-none absolute right-14 -top-6 h-32 w-16 rotate-24 bg-white/10"
 								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("h4", {
-									className: "text-xl font-bold text-slate-900",
-									children: donorProfile.fullName
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-									className: "text-sm font-mono font-semibold text-slate-700",
-									children: ["ID: ", donorProfile.donorCode]
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-									className: "text-sm text-slate-600",
-									children: ["ঠিকানা: ", donorProfile.address]
+								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									"aria-hidden": "true",
+									className: "pointer-events-none absolute right-2 -top-6 h-32 w-8 rotate-24 bg-white/10"
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "pt-2 flex items-center gap-4",
+									className: "relative flex items-center justify-between gap-3",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-center",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-											className: "text-[11px] text-red-700 font-semibold",
-											children: "রক্তের গ্রুপ"
-										}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-											className: "text-xl font-bold text-red-800",
-											children: donorProfile.bloodGroup
+										className: "flex items-center gap-3.5 min-w-0",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "h-14 w-14 rounded-full bg-amber-400 p-0.5 shrink-0 shadow-md",
+											children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+												className: "h-full w-full rounded-full bg-white p-0.5",
+												children: /* @__PURE__ */ import_jsx_runtime.jsx("img", {
+													src: NBDC_LOGO_PATH,
+													alt: "NBDC Logo",
+													className: "h-full w-full rounded-full object-cover"
+												})
+											})
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "min-w-0",
+											children: [
+												/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+													className: "text-[11px] font-bold tracking-wider text-amber-200 truncate",
+													children: "OFFICIAL VERIFIED DONOR ID"
+												}),
+												/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+													className: "text-base sm:text-lg font-extrabold leading-tight truncate",
+													children: "নেছারাবাদ ব্লাড ডোনার ক্লাব"
+												}),
+												/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+													className: "text-[11px] text-red-100 truncate",
+													children: "NESARABAD BLOOD DONOR CLUB (NBDC)"
+												})
+											]
 										})]
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-center",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-											className: "text-[11px] text-slate-600 font-semibold",
-											children: "মোট রক্তদান"
-										}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-											className: "text-xl font-bold text-slate-900 tabular-nums",
-											children: donorProfile.previousDonationsCount
-										})]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "hidden sm:inline-flex rounded-full border border-amber-200/70 bg-white/15 px-3 py-1 text-[11px] font-bold text-amber-100 shrink-0",
+										children: "EST. 2017"
 									})]
 								})
 							]
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex flex-col items-center shrink-0",
-							children: [qrDataUrl && /* @__PURE__ */ import_jsx_runtime.jsx("img", {
-								src: qrDataUrl,
-								alt: "Donor QR Verification",
-								className: "h-32 w-32 rounded-xl border border-slate-200 p-1.5"
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "mt-1.5 text-[11px] text-slate-500",
-								children: "আইডি যাচাইয়ে স্ক্যান করুন"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "h-1.5 bg-gradient-to-r from-amber-600 via-amber-400 to-amber-600" }),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "space-y-3 min-w-0 flex-1",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-800",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(UserCheck, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "VERIFIED DONOR" })]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("h4", {
+										className: "text-2xl font-extrabold text-slate-900 leading-tight break-words",
+										children: donorProfile.fullName
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "space-y-1.5 text-sm border-t border-slate-200/80 pt-2.5",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "flex items-center gap-2",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "text-[11px] font-bold text-red-700 w-16 shrink-0",
+													children: "আইডি"
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "font-mono font-bold text-slate-900",
+													children: donorProfile.donorCode
+												})]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "flex items-center gap-2",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "text-[11px] font-bold text-red-700 w-16 shrink-0",
+													children: "মোবাইল"
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "font-semibold text-slate-800 tabular-nums",
+													children: donorProfile.mobile
+												})]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "flex items-start gap-2",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "text-[11px] font-bold text-red-700 w-16 shrink-0 mt-0.5",
+													children: "ঠিকানা"
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "text-slate-700 break-words",
+													children: donorProfile.address
+												})]
+											})
+										]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "pt-1 flex flex-wrap items-center gap-3",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "rounded-2xl bg-gradient-to-br from-red-800 to-red-600 px-5 py-2.5 text-center text-white shadow-md shadow-red-900/15",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+												className: "text-[10px] font-bold tracking-wider text-red-100",
+												children: "রক্তের গ্রুপ"
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+												className: "text-2xl font-extrabold leading-none mt-1",
+												children: donorProfile.bloodGroup
+											})]
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "rounded-2xl border border-slate-200 bg-white px-5 py-2.5 text-center shadow-xs",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+												className: "text-[10px] font-bold tracking-wider text-slate-500",
+												children: "মোট রক্তদান"
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+												className: "text-2xl font-extrabold text-slate-900 tabular-nums leading-none mt-1",
+												children: donorProfile.previousDonationsCount
+											})]
+										})]
+									})
+								]
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-col items-center shrink-0",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "relative rounded-2xl border-2 border-red-200 bg-white p-3 shadow-sm",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "pointer-events-none absolute top-1.5 left-1.5 h-3.5 w-3.5 border-t-2 border-l-2 border-red-700 rounded-tl-md" }),
+										/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "pointer-events-none absolute top-1.5 right-1.5 h-3.5 w-3.5 border-t-2 border-r-2 border-red-700 rounded-tr-md" }),
+										/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "pointer-events-none absolute bottom-1.5 left-1.5 h-3.5 w-3.5 border-b-2 border-l-2 border-red-700 rounded-bl-md" }),
+										/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "pointer-events-none absolute bottom-1.5 right-1.5 h-3.5 w-3.5 border-b-2 border-r-2 border-red-700 rounded-br-md" }),
+										qrDataUrl && /* @__PURE__ */ import_jsx_runtime.jsx("img", {
+											src: qrDataUrl,
+											alt: "Donor QR Verification",
+											className: "h-32 w-32 object-contain"
+										})
+									]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "mt-2 text-[11px] font-bold text-slate-600",
+									children: "আইডি যাচাইয়ে স্ক্যান করুন"
+								})]
 							})]
-						})]
-					})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "bg-red-900 px-5 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "font-semibold text-amber-200",
+								children: "স্বেচ্ছায় করি রক্তদান, গাই মানবতার জয়গান"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "font-mono text-[11px] text-red-200",
+								children: "OFFICIAL DIGITAL PASS · NBDC"
+							})]
+						})
+					]
 				})]
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {

@@ -15,6 +15,7 @@ import {
   FB_PAGE_URL,
   NBDC_LOGO_PATH,
 } from '../utils/nbdcHelpers';
+import { AppQrCard } from '../components/AppQrCard';
 
 export const AboutPage: React.FC = () => {
   return (
@@ -101,6 +102,9 @@ export const AboutPage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* App Homepage QR Code */}
+      <AppQrCard />
 
       {/* Developer Information */}
       <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
