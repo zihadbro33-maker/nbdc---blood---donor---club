@@ -2,7 +2,6 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import {
   auth,
-  testConnection,
   type ConnectionCheckResult,
 } from '../firebase/config';
 import {
@@ -85,7 +84,7 @@ export const NBDCProvider: React.FC<{ children: React.ReactNode }> = ({
   const [activeSection, setActiveSection] = useState<PublicNavSection>('home');
   const [adminMode, setAdminMode] = useState(false);
 
-  const [connectionStatus, setConnectionStatus] =
+  const [connectionStatus] =
     useState<ConnectionCheckResult | null>(null);
 
   const [sliders, setSliders] = useState<SliderItem[]>([]);
@@ -115,17 +114,26 @@ export const NBDCProvider: React.FC<{ children: React.ReactNode }> = ({
   }, [toastMessage]);
 
   useEffect(() => {
-    testConnection().then((res) => setConnectionStatus(res));
-    trackUniqueDailyVisitor();
-
     let unsubFcm = () => {};
-    listenForegroundMessages((title, body) => {
-      showToast(title, body);
-    }).then((unsub) => {
-      unsubFcm = unsub;
-    });
+    let cancelled = false;
+
+    const timer = window.setTimeout(() => {
+      if (cancelled) return;
+      trackUniqueDailyVisitor();
+      listenForegroundMessages((title, body) => {
+        showToast(title, body);
+      }).then((unsub) => {
+        if (cancelled) {
+          unsub();
+        } else {
+          unsubFcm = unsub;
+        }
+      });
+    }, 1500);
 
     return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
       unsubFcm();
     };
   }, []);
@@ -195,88 +203,87 @@ export const NBDCProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   };
 
-  const syncFirebaseUserSession = async (firebaseUser: User | null) => {
+  const syncFirebaseUserSession = (firebaseUser: User | null) => {
     setUser(firebaseUser);
-    if (firebaseUser) {
-      setDonorLoading(true);
-      try {
-        const donor = await getDonorByUid(firebaseUser.uid);
-        setDonorProfile(donor);
-      } catch {
-        setDonorProfile(null);
-      } finally {
-        setDonorLoading(false);
-      }
+    setAuthReady(true);
 
-      if (firebaseUser.email && firebaseUser.emailVerified) {
-        const isOwner =
-          firebaseUser.email.toLowerCase() === AUTHORIZED_OWNER_EMAIL;
-        try {
-          if (isOwner) {
-            const detectedDevice = await collectClientDeviceInfoAsync();
-            const ownerFallback: AdminUser = {
+    if (!firebaseUser) {
+      setDonorProfile(null);
+      setDonorLoading(false);
+      setAdminUser(null);
+      setAdminOtpToken(null);
+      setAdminMode(false);
+      return;
+    }
+
+    // Fetch donor profile in the background without blocking initial UI render
+    setDonorLoading(true);
+    getDonorByUid(firebaseUser.uid)
+      .then((donor) => setDonorProfile(donor))
+      .catch(() => setDonorProfile(null))
+      .finally(() => setDonorLoading(false));
+
+    if (firebaseUser.email && firebaseUser.emailVerified) {
+      const isOwner =
+        firebaseUser.email.toLowerCase() === AUTHORIZED_OWNER_EMAIL;
+      if (isOwner) {
+        const ownerFallback: AdminUser = {
+          uid: firebaseUser.uid,
+          email: firebaseUser.email,
+          displayName: 'মূল অ্যাডমিন (Owner)',
+          role: 'OWNER',
+          permissions: [
+            'donors',
+            'requests',
+            'committee',
+            'activities',
+            'gallery',
+            'emergency',
+            'notifications',
+            'analytics',
+            'logs',
+          ],
+          active: true,
+          devices: [],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+        setAdminUser((prev) => prev || ownerFallback);
+        setAdminMode(true);
+
+        collectClientDeviceInfoAsync()
+          .then((detectedDevice) =>
+            upsertOwnerAdminOnLogin({
               uid: firebaseUser.uid,
-              email: firebaseUser.email,
-              displayName: 'মূল অ্যাডমিন (Owner)',
-              role: 'OWNER',
-              permissions: [
-                'donors',
-                'requests',
-                'committee',
-                'activities',
-                'gallery',
-                'emergency',
-                'notifications',
-                'analytics',
-                'logs',
-              ],
-              active: true,
-              lastDeviceInfo: detectedDevice,
-              devices: [detectedDevice],
-              createdAt: new Date().toISOString(),
-              updatedAt: new Date().toISOString(),
-            };
-            try {
-              const savedOwner = await upsertOwnerAdminOnLogin({
-                uid: firebaseUser.uid,
-                email: firebaseUser.email,
-                deviceInfo: detectedDevice,
-              });
-              setAdminUser(savedOwner);
-            } catch {
-              setAdminUser(ownerFallback);
-            }
-            setAdminMode(true);
-          } else {
-            const admin = await fetchAdminProfile(firebaseUser.uid).catch(
-              () => null
-            );
+              email: firebaseUser.email!,
+              deviceInfo: detectedDevice,
+            })
+          )
+          .then((savedOwner) => setAdminUser(savedOwner))
+          .catch(() => {
+            // Keep ownerFallback active if network is slow/offline
+          });
+      } else {
+        fetchAdminProfile(firebaseUser.uid)
+          .then((admin) => {
             if (admin && admin.active) {
               setAdminUser(admin);
               setAdminMode(true);
             } else {
               setAdminUser(null);
             }
-          }
-        } catch {
-          setAdminUser(null);
-        }
-      } else {
-        setAdminUser(null);
+          })
+          .catch(() => setAdminUser(null));
       }
     } else {
-      setDonorProfile(null);
       setAdminUser(null);
-      setAdminOtpToken(null);
-      setAdminMode(false);
     }
-    setAuthReady(true);
   };
 
   const refreshCurrentUser = async () => {
     if (!auth.currentUser) return;
     await auth.currentUser.reload();
-    await syncFirebaseUserSession(auth.currentUser);
+    syncFirebaseUserSession(auth.currentUser);
   };
 
   useEffect(() => {

@@ -56,6 +56,11 @@ export default defineConfig(() => {
         workbox: {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+          globIgnores: [
+            '**/assets/aistudio/Screenshot_*.jpg',
+            '**/assets/aistudio/IMG*.jpg',
+            '**/assets/aistudio/file_0000*.png',
+          ],
           navigateFallbackDenylist: [/^\/api\//],
           runtimeCaching: [
             {
@@ -114,6 +119,23 @@ export default defineConfig(() => {
     ],
     optimizeDeps: {
       include: ['react', 'react-dom', 'react-dom/client', 'lucide-react'],
+    },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/')) {
+              return 'react-vendor';
+            }
+            if (id.includes('node_modules/@firebase/') || id.includes('node_modules/firebase/')) {
+              return 'firebase-vendor';
+            }
+            if (id.includes('node_modules/lucide-react/')) {
+              return 'icons-vendor';
+            }
+          },
+        },
+      },
     },
     resolve: {
       dedupe: ['react', 'react-dom'],

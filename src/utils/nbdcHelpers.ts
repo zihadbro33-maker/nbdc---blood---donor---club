@@ -9,7 +9,7 @@ import type {
 export const AUTHORIZED_OWNER_EMAIL = 'nesarabadblooddonorclub2017@gmail.com';
 export const NBDC_LOGO_PATH = '/assets/aistudio/FB_IMG_1792554958316_f5c1a41e.jpg';
 export const DEVELOPER_PHOTO_PATH =
-  '/assets/aistudio/file_00000000e7c88211a8451ffc629b29ab_05f6b65d.png';
+  '/assets/aistudio/1797780404783_83a4240b.jpg';
 
 export const MANDATORY_CONSENT_TEXT =
   'আমি নিশ্চিত করছি যে, উপরের দেওয়া তথ্য আমার জানামতে সঠিক। আমি স্বেচ্ছায় এই ফর্মটি পূরণ করেছি এবং জরুরি রক্তের প্রয়োজনে নেছারাবাদ ব্লাড ডোনার ক্লাবের পক্ষ থেকে আমার দেওয়া মোবাইল নম্বরে যোগাযোগ করতে পারে।';
@@ -19,8 +19,8 @@ export const FB_PAGE_URL = 'https://www.facebook.com/share/1FnEY8yJ7Y/';
 export const DEV_WHATSAPP_URL = 'https://wa.me/8801718287691';
 export const DEV_FACEBOOK_URL = 'https://www.facebook.com/share/1GqwHX7yzT/';
 
-export const APP_VERSION_CODE = 4;
-export const APP_VERSION_NAME = '1.3';
+export const APP_VERSION_CODE = 5;
+export const APP_VERSION_NAME = '1.4';
 export const APP_UPDATE_DOC_ID = 'app_update_config';
 export const DEFAULT_APK_DOWNLOAD_URL =
   'https://github.com/zihadbro33-maker/nbdc---blood---donor---club/releases/download/nbdc-latest/NBDC-Blood-Donor-Club.apk';

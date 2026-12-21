@@ -24,6 +24,8 @@ function getDefaultAppUrl(): string {
     const isLocalOrDev =
       origin.includes('localhost') ||
       origin.includes('127.0.0.1') ||
+      origin.includes('capacitor://') ||
+      origin.includes('ionic://') ||
       origin.includes('ais-dev-');
     if (/^https?:\/\//i.test(origin) && !isLocalOrDev) {
       return origin;
@@ -42,6 +44,7 @@ export const AppQrCard: React.FC<{ editable?: boolean }> = ({ editable = false }
   const cleanUrl = /^https?:\/\//i.test(appUrl.trim())
     ? appUrl.trim()
     : FALLBACK_PUBLIC_URL;
+  const isUnpublishedPreviewUrl = cleanUrl.includes('ais-pre-');
 
   useEffect(() => {
     QRCode.toDataURL(cleanUrl, {
@@ -209,7 +212,12 @@ export const AppQrCard: React.FC<{ editable?: boolean }> = ({ editable = false }
 
     const result = await saveCanvasAsPng(canvas, 'NBDC_App_QR_Code.png');
     if (result.ok) {
-      if (result.method === 'preview') {
+      if (result.method === 'gallery') {
+        showToast(
+          'ডাউনলোড সম্পন্ন!',
+          `QR পোস্টার গ্যালারিতে সেভ হয়েছে (${result.savedPath || 'Pictures/NBDC'})।`
+        );
+      } else if (result.method === 'preview') {
         setPosterPreviewUrl(result.dataUrl);
         showToast('QR পোস্টার তৈরি হয়েছে', 'ছবির ওপর চেপে ধরে গ্যালারিতে সেভ করুন।');
       } else if (result.method === 'download') {
@@ -251,6 +259,12 @@ export const AppQrCard: React.FC<{ editable?: boolean }> = ({ editable = false }
           <p className="text-[11px] text-slate-500">
             ভবিষ্যতে নিজস্ব ডোমেইন যুক্ত করলে এখানে সেই লিংক বসালেই নতুন QR কোড তৈরি হয়ে যাবে।
           </p>
+        </div>
+      )}
+
+      {isUnpublishedPreviewUrl && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 leading-relaxed">
+          <strong>গুরুত্বপূর্ণ:</strong> QR কোডটি স্ক্যান করে <strong>404</strong> দেখালে বুঝবেন এই লিংকটি এখনো পাবলিশ করা হয়নি। AI Studio থেকে অ্যাপটি <strong>Publish</strong> করুন—তাহলেই এই লিংক ও QR কোড সাথে সাথে চালু হয়ে যাবে (অথবা উপরে আপনার নিজস্ব লাইভ লিংক বসান)।
         </div>
       )}
 

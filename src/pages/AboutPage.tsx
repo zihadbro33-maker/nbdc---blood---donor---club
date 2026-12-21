@@ -112,11 +112,15 @@ export const AboutPage: React.FC = () => {
         <h2 className="mt-1 text-xl font-bold text-slate-900">Developer Information</h2>
 
         <div className="mt-5 flex flex-col sm:flex-row sm:items-center gap-6">
-          <img
-            src={DEVELOPER_PHOTO_PATH}
-            alt="Mohammed Jihad"
-            className="h-28 w-28 rounded-2xl border border-slate-200 object-cover object-top shrink-0"
-          />
+          <div className="w-52 sm:w-60 mx-auto sm:mx-0 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm shrink-0">
+            <img
+              src={DEVELOPER_PHOTO_PATH}
+              alt="Mohammed Jihad"
+              loading="lazy"
+              decoding="async"
+              className="w-full h-auto rounded-xl object-contain"
+            />
+          </div>
           <div className="space-y-3">
             <div>
               <div className="flex items-center gap-2">

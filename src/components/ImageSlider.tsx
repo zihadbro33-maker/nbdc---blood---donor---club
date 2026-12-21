@@ -76,11 +76,13 @@ export const ImageSlider: React.FC<ImageSliderProps> = ({ items }) => {
         className="flex h-full w-full transition-transform duration-500 ease-out"
         style={{ transform: `translateX(-${index * 100}%)` }}
       >
-        {activeItems.map((slide) => (
+        {activeItems.map((slide, idx) => (
           <div key={slide.id} className="relative h-full w-full shrink-0">
             <img
               src={slide.imageUrl}
               alt={slide.title}
+              loading={idx === 0 ? 'eager' : 'lazy'}
+              decoding="async"
               referrerPolicy="no-referrer"
               className="h-full w-full object-cover"
             />

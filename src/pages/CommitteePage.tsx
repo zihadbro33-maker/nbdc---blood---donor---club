@@ -83,6 +83,8 @@ export const CommitteePage: React.FC = () => {
                     <img
                       src={member.photoUrl}
                       alt={member.name}
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="h-full w-full rounded-full object-cover object-top"
                     />

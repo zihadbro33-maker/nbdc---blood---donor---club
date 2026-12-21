@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import {
   isSignInWithEmailLink,
   sendEmailVerification,
@@ -25,19 +25,10 @@ import {
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ForceUpdateModal } from './components/ForceUpdateModal';
 import { PWAInstallButton } from './components/PWAInstallButton';
-import { QrVerifyModal } from './components/QrVerifyModal';
 import { NBDCProvider, useNBDC } from './context/NBDCContext';
 import { auth } from './firebase/config';
 import { useOnlineStatus } from './hooks/usePWAInstall';
 import { approveAdminDevice } from './services/firebaseService';
-import { AboutPage } from './pages/AboutPage';
-import { ActivitiesAndGalleryPage } from './pages/ActivitiesAndGalleryPage';
-import { AdminPortal } from './pages/AdminPortal';
-import { CommitteePage } from './pages/CommitteePage';
-import { DonorProfilePage } from './pages/DonorProfilePage';
-import { EmergencyPage } from './pages/EmergencyPage';
-import { FaqPage } from './pages/FaqPage';
-import { FindBloodPage } from './pages/FindBloodPage';
 import { HomePage } from './pages/HomePage';
 import { AuthPage } from './pages/AuthPage';
 import type { PublicNavSection } from './types/nbdc';
@@ -46,6 +37,42 @@ import {
   AUTHORIZED_OWNER_EMAIL,
   NBDC_LOGO_PATH,
 } from './utils/nbdcHelpers';
+
+const AboutPage = lazy(() =>
+  import('./pages/AboutPage').then((m) => ({ default: m.AboutPage }))
+);
+const ActivitiesAndGalleryPage = lazy(() =>
+  import('./pages/ActivitiesAndGalleryPage').then((m) => ({
+    default: m.ActivitiesAndGalleryPage,
+  }))
+);
+const AdminPortal = lazy(() =>
+  import('./pages/AdminPortal').then((m) => ({ default: m.AdminPortal }))
+);
+const CommitteePage = lazy(() =>
+  import('./pages/CommitteePage').then((m) => ({ default: m.CommitteePage }))
+);
+const DonorProfilePage = lazy(() =>
+  import('./pages/DonorProfilePage').then((m) => ({ default: m.DonorProfilePage }))
+);
+const EmergencyPage = lazy(() =>
+  import('./pages/EmergencyPage').then((m) => ({ default: m.EmergencyPage }))
+);
+const FaqPage = lazy(() =>
+  import('./pages/FaqPage').then((m) => ({ default: m.FaqPage }))
+);
+const FindBloodPage = lazy(() =>
+  import('./pages/FindBloodPage').then((m) => ({ default: m.FindBloodPage }))
+);
+const QrVerifyModal = lazy(() =>
+  import('./components/QrVerifyModal').then((m) => ({ default: m.QrVerifyModal }))
+);
+
+const PageFallback: React.FC = () => (
+  <div className="flex min-h-[220px] items-center justify-center p-8 text-center">
+    <p className="text-sm font-semibold text-slate-500">পৃষ্ঠা লোড হচ্ছে...</p>
+  </div>
+);
 
 const PUBLIC_NAV_ITEMS: {
   id: PublicNavSection;
@@ -320,18 +347,20 @@ const NBDCAppShell: React.FC = () => {
 
   if (adminMode) {
     return (
-      <AdminPortal
-        onExitAdmin={() => {
-          setAdminMode(false);
-          navHistoryRef.current = ['home'];
-          setActiveSection('home');
-          if (window.location.hash === '#admin') {
-            window.history.replaceState({ nbdcGuard: true, section: 'home' }, '', '/');
-          } else {
-            window.history.pushState({ nbdcGuard: true, section: 'home' }, '');
-          }
-        }}
-      />
+      <Suspense fallback={<PageFallback />}>
+        <AdminPortal
+          onExitAdmin={() => {
+            setAdminMode(false);
+            navHistoryRef.current = ['home'];
+            setActiveSection('home');
+            if (window.location.hash === '#admin') {
+              window.history.replaceState({ nbdcGuard: true, section: 'home' }, '', '/');
+            } else {
+              window.history.pushState({ nbdcGuard: true, section: 'home' }, '');
+            }
+          }}
+        />
+      </Suspense>
     );
   }
 
@@ -408,13 +437,15 @@ const NBDCAppShell: React.FC = () => {
         )}
 
         {verifyDonorCode && (
-          <QrVerifyModal
-            donorCode={verifyDonorCode}
-            onClose={() => {
-              setVerifyDonorCode(null);
-              window.history.replaceState(null, '', '/');
-            }}
-          />
+          <Suspense fallback={null}>
+            <QrVerifyModal
+              donorCode={verifyDonorCode}
+              onClose={() => {
+                setVerifyDonorCode(null);
+                window.history.replaceState(null, '', '/');
+              }}
+            />
+          </Suspense>
         )}
 
         {isUpdateModalVisible && appUpdateConfig && (
@@ -625,18 +656,20 @@ const NBDCAppShell: React.FC = () => {
       {/* Main Content Area */}
       <main className="flex-1 lg:pl-64 pb-24 lg:pb-12">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-          {activeSection === 'home' && <HomePage />}
-          {activeSection === 'find-blood' && <FindBloodPage />}
-          {activeSection === 'become-donor' && <DonorProfilePage />}
-          {activeSection === 'committee' && <CommitteePage />}
-          {activeSection === 'activities' && (
-            <ActivitiesAndGalleryPage mode="activities" />
-          )}
-          {activeSection === 'gallery' && <ActivitiesAndGalleryPage mode="gallery" />}
-          {activeSection === 'emergency' && <EmergencyPage />}
-          {activeSection === 'faq' && <FaqPage />}
-          {activeSection === 'about' && <AboutPage />}
-          {activeSection === 'profile' && <DonorProfilePage />}
+          <Suspense fallback={<PageFallback />}>
+            {activeSection === 'home' && <HomePage />}
+            {activeSection === 'find-blood' && <FindBloodPage />}
+            {activeSection === 'become-donor' && <DonorProfilePage />}
+            {activeSection === 'committee' && <CommitteePage />}
+            {activeSection === 'activities' && (
+              <ActivitiesAndGalleryPage mode="activities" />
+            )}
+            {activeSection === 'gallery' && <ActivitiesAndGalleryPage mode="gallery" />}
+            {activeSection === 'emergency' && <EmergencyPage />}
+            {activeSection === 'faq' && <FaqPage />}
+            {activeSection === 'about' && <AboutPage />}
+            {activeSection === 'profile' && <DonorProfilePage />}
+          </Suspense>
         </div>
       </main>
 
@@ -773,13 +806,15 @@ const NBDCAppShell: React.FC = () => {
       )}
 
       {verifyDonorCode && (
-        <QrVerifyModal
-          donorCode={verifyDonorCode}
-          onClose={() => {
-            setVerifyDonorCode(null);
-            window.history.replaceState(null, '', '/');
-          }}
-        />
+        <Suspense fallback={null}>
+          <QrVerifyModal
+            donorCode={verifyDonorCode}
+            onClose={() => {
+              setVerifyDonorCode(null);
+              window.history.replaceState(null, '', '/');
+            }}
+          />
+        </Suspense>
       )}
 
       {isUpdateModalVisible && appUpdateConfig && (

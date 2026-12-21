@@ -384,7 +384,12 @@ export const DonorProfilePage: React.FC = () => {
 
       const result = await saveCanvasAsPng(canvas, `${donorProfile.donorCode}_ID_Card.png`);
       if (result.ok) {
-        if (result.method === 'preview') {
+        if (result.method === 'gallery') {
+          showToast(
+            'ডাউনলোড সম্পন্ন!',
+            `ডিজিটাল আইডি কার্ড গ্যালারিতে সেভ হয়েছে (${result.savedPath || 'Pictures/NBDC'})।`
+          );
+        } else if (result.method === 'preview') {
           setCardPreviewUrl(result.dataUrl);
           showToast('কার্ড তৈরি হয়েছে', 'ছবির ওপর চেপে ধরে (Long Press) গ্যালারিতে সেভ করুন।');
         } else if (result.method === 'download') {
