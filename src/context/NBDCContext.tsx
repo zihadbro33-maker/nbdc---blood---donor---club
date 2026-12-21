@@ -6,12 +6,14 @@ import {
 } from '../firebase/config';
 import {
   fetchAdminProfile,
+  fetchAppUpdateConfigSmart,
+  fetchCollectionSmart,
   getDonorByUid,
   listenForegroundMessages,
+  readCachedList,
+  readCachedObject,
   removeAdminDevice,
   subscribeAdminProfile,
-  subscribeAppUpdateConfig,
-  subscribeCollection,
   trackUniqueDailyVisitor,
   upsertOwnerAdminOnLogin,
 } from '../services/firebaseService';
@@ -63,6 +65,8 @@ interface NBDCContextValue {
   announcements: AnnouncementItem[];
   appUpdateConfig: AppUpdateConfig | null;
   notifications: NotificationEntry[];
+  dataQuotaExceeded: boolean;
+  refreshPublicData: () => Promise<void>;
   toastMessage: { title: string; body: string } | null;
   dismissToast: () => void;
   showToast: (title: string, body: string) => void;
@@ -87,14 +91,33 @@ export const NBDCProvider: React.FC<{ children: React.ReactNode }> = ({
   const [connectionStatus] =
     useState<ConnectionCheckResult | null>(null);
 
-  const [sliders, setSliders] = useState<SliderItem[]>([]);
-  const [committee, setCommittee] = useState<CommitteeMember[]>([]);
-  const [activities, setActivities] = useState<ActivityItem[]>([]);
-  const [emergencyContacts, setEmergencyContacts] = useState<EmergencyContact[]>([]);
-  const [faqs, setFaqs] = useState<FaqItem[]>([]);
-  const [announcements, setAnnouncements] = useState<AnnouncementItem[]>([]);
-  const [appUpdateConfig, setAppUpdateConfig] = useState<AppUpdateConfig | null>(null);
-  const [notifications, setNotifications] = useState<NotificationEntry[]>([]);
+  const [sliders, setSliders] = useState<SliderItem[]>(() =>
+    readCachedList<SliderItem>('sliders')
+  );
+  const [committee, setCommittee] = useState<CommitteeMember[]>(() =>
+    readCachedList<CommitteeMember>('committee_members')
+  );
+  const [activities, setActivities] = useState<ActivityItem[]>(() =>
+    readCachedList<ActivityItem>('activities')
+  );
+  const [emergencyContacts, setEmergencyContacts] = useState<EmergencyContact[]>(
+    () => readCachedList<EmergencyContact>('emergency_contacts')
+  );
+  const [faqs, setFaqs] = useState<FaqItem[]>(() =>
+    readCachedList<FaqItem>('faqs')
+  );
+  const [announcements, setAnnouncements] = useState<AnnouncementItem[]>(() =>
+    readCachedList<AnnouncementItem>('announcements').filter(
+      (a) => a.id !== APP_UPDATE_DOC_ID
+    )
+  );
+  const [appUpdateConfig, setAppUpdateConfig] = useState<AppUpdateConfig | null>(
+    () => readCachedObject<AppUpdateConfig>(APP_UPDATE_DOC_ID)
+  );
+  const [notifications, setNotifications] = useState<NotificationEntry[]>(() =>
+    readCachedList<NotificationEntry>('notifications')
+  );
+  const [dataQuotaExceeded, setDataQuotaExceeded] = useState(false);
 
   const [toastMessage, setToastMessage] = useState<{
     title: string;
@@ -138,53 +161,123 @@ export const NBDCProvider: React.FC<{ children: React.ReactNode }> = ({
     };
   }, []);
 
-  // Real-time public content subscriptions
-  useEffect(() => {
-    const unsubs = [
-      subscribeCollection<SliderItem>('sliders', 'order', 'asc', 20, setSliders),
-      subscribeCollection<CommitteeMember>(
+  const HOME_TTL_MS = 15 * 60 * 1000;
+  const STATIC_TTL_MS = 2 * 60 * 60 * 1000;
+
+  const loadHomeData = async (force = false) => {
+    const [sliderRes, annRes, notifRes, updateRes] = await Promise.all([
+      fetchCollectionSmart<SliderItem>('sliders', 'order', 'asc', 20, HOME_TTL_MS, force),
+      fetchCollectionSmart<AnnouncementItem>('announcements', 'createdAt', 'desc', 20, HOME_TTL_MS, force),
+      fetchCollectionSmart<NotificationEntry>('notifications', 'createdAt', 'desc', 50, HOME_TTL_MS, force),
+      fetchAppUpdateConfigSmart(30 * 60 * 1000, force),
+    ]);
+
+    setSliders(sliderRes.items);
+    setAnnouncements(annRes.items.filter((a) => a.id !== APP_UPDATE_DOC_ID));
+    setNotifications(notifRes.items);
+    setAppUpdateConfig(updateRes.config);
+    setDataQuotaExceeded(
+      sliderRes.quotaExceeded ||
+        annRes.quotaExceeded ||
+        notifRes.quotaExceeded ||
+        updateRes.quotaExceeded
+    );
+  };
+
+  const loadSectionData = async (section: PublicNavSection | 'admin', force = false) => {
+    if (section === 'committee' || section === 'admin') {
+      const res = await fetchCollectionSmart<CommitteeMember>(
         'committee_members',
         'order',
         'asc',
         100,
-        setCommittee
-      ),
-      subscribeCollection<ActivityItem>(
+        STATIC_TTL_MS,
+        force
+      );
+      setCommittee(res.items);
+      if (res.quotaExceeded) setDataQuotaExceeded(true);
+    }
+    if (section === 'activities' || section === 'gallery' || section === 'admin') {
+      const res = await fetchCollectionSmart<ActivityItem>(
         'activities',
         'date',
         'desc',
         50,
-        setActivities
-      ),
-      subscribeCollection<EmergencyContact>(
+        STATIC_TTL_MS,
+        force
+      );
+      setActivities(res.items);
+      if (res.quotaExceeded) setDataQuotaExceeded(true);
+    }
+    if (section === 'emergency' || section === 'admin') {
+      const res = await fetchCollectionSmart<EmergencyContact>(
         'emergency_contacts',
         'order',
         'asc',
         100,
-        setEmergencyContacts
-      ),
-      subscribeCollection<FaqItem>('faqs', 'order', 'asc', 50, setFaqs),
-      subscribeCollection<AnnouncementItem>(
-        'announcements',
-        'createdAt',
-        'desc',
-        20,
-        (items) => setAnnouncements(items.filter((a) => a.id !== APP_UPDATE_DOC_ID))
-      ),
-      subscribeAppUpdateConfig(setAppUpdateConfig),
-      subscribeCollection<NotificationEntry>(
-        'notifications',
-        'createdAt',
-        'desc',
+        STATIC_TTL_MS,
+        force
+      );
+      setEmergencyContacts(res.items);
+      if (res.quotaExceeded) setDataQuotaExceeded(true);
+    }
+    if (section === 'faq' || section === 'admin') {
+      const res = await fetchCollectionSmart<FaqItem>(
+        'faqs',
+        'order',
+        'asc',
         50,
-        setNotifications
-      ),
-    ];
+        STATIC_TTL_MS,
+        force
+      );
+      setFaqs(res.items);
+      if (res.quotaExceeded) setDataQuotaExceeded(true);
+    }
+  };
 
-    return () => {
-      unsubs.forEach((u) => u());
-    };
+  const refreshPublicData = async () => {
+    await Promise.all([loadHomeData(true), loadSectionData('admin', true)]);
+  };
+
+  // Load only Home-visible public data on boot (TTL cached to protect free daily quota)
+  useEffect(() => {
+    void loadHomeData(false);
   }, []);
+
+  // Refresh only the single collection modified by an admin action
+  useEffect(() => {
+    const onChanged = (e: Event) => {
+      const col = (e as CustomEvent<string>).detail;
+      if (col === 'sliders' || col === 'announcements' || col === 'notifications') {
+        void loadHomeData(true);
+      } else if (col === 'committee_members') {
+        void loadSectionData('committee', true);
+      } else if (col === 'activities') {
+        void loadSectionData('activities', true);
+      } else if (col === 'emergency_contacts') {
+        void loadSectionData('emergency', true);
+      } else if (col === 'faqs') {
+        void loadSectionData('faq', true);
+      }
+    };
+    window.addEventListener('nbdc:collection-changed', onChanged);
+    return () => window.removeEventListener('nbdc:collection-changed', onChanged);
+  }, []);
+  useEffect(() => {
+    if (adminMode) {
+      void loadSectionData('admin', false);
+      return;
+    }
+    if (
+      activeSection === 'committee' ||
+      activeSection === 'activities' ||
+      activeSection === 'gallery' ||
+      activeSection === 'emergency' ||
+      activeSection === 'faq'
+    ) {
+      void loadSectionData(activeSection, false);
+    }
+  }, [activeSection, adminMode]);
 
   const refreshDonorProfile = async () => {
     const uid = auth.currentUser?.uid;
@@ -359,6 +452,8 @@ export const NBDCProvider: React.FC<{ children: React.ReactNode }> = ({
         announcements,
         appUpdateConfig,
         notifications,
+        dataQuotaExceeded,
+        refreshPublicData,
         toastMessage,
         dismissToast,
         showToast,

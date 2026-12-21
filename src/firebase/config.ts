@@ -1,7 +1,10 @@
 import { initializeApp, getApps, getApp, type FirebaseApp } from 'firebase/app';
 import { getAuth, type Auth } from 'firebase/auth';
 import {
+  initializeFirestore,
   getFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
   doc,
   getDocFromServer,
   type Firestore,
@@ -51,7 +54,25 @@ export const firestoreDatabaseId =
   'ai-studio-be3dff71-4452-44bf-a79e-2b5a814a10ee';
 
 export const auth: Auth = getAuth(app);
-export const db: Firestore = getFirestore(app, firestoreDatabaseId);
+function createDbInstance(): Firestore {
+  if (typeof window === 'undefined') {
+    return getFirestore(app, firestoreDatabaseId);
+  }
+  try {
+    return initializeFirestore(
+      app,
+      {
+        localCache: persistentLocalCache({
+          tabManager: persistentMultipleTabManager(),
+        }),
+      },
+      firestoreDatabaseId
+    );
+  } catch {
+    return getFirestore(app, firestoreDatabaseId);
+  }
+}
+export const db: Firestore = createDbInstance();
 export const storage: FirebaseStorage = getStorage(app);
 export const functions: Functions = getFunctions(app, 'asia-south1');
 

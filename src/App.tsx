@@ -113,6 +113,7 @@ const NBDCAppShell: React.FC = () => {
     adminMode,
     setAdminMode,
     appUpdateConfig,
+    dataQuotaExceeded,
     showToast,
     toastMessage,
     dismissToast,
@@ -655,7 +656,20 @@ const NBDCAppShell: React.FC = () => {
 
       {/* Main Content Area */}
       <main className="flex-1 lg:pl-64 pb-24 lg:pb-12">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-5">
+          {dataQuotaExceeded && (
+            <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs sm:text-sm text-amber-950 leading-relaxed">
+              {isAuthorizedAdmin ? (
+                <>
+                  <strong>আপনার কোনো তথ্য মুছে যায়নি।</strong> আজকের Firebase ফ্রি ডেইলি রিড কোটা সাময়িকভাবে শেষ হয়ে গেছে। কোটা রিসেট হলেই সব ছবি, কমিটি সদস্য ও জরুরি নম্বর নিজে থেকেই আবার দেখাবে।
+                </>
+              ) : (
+                <>
+                  <strong>সার্ভার সাময়িক ব্যস্ত</strong> — কিছুক্ষণ পর আবার চেষ্টা করুন।
+                </>
+              )}
+            </div>
+          )}
           <Suspense fallback={<PageFallback />}>
             {activeSection === 'home' && <HomePage />}
             {activeSection === 'find-blood' && <FindBloodPage />}

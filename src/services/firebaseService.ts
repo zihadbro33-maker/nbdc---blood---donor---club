@@ -66,7 +66,125 @@ import {
   safeExternalHttpUrl,
 } from '../utils/nbdcHelpers';
 
-// Subscribe to public real-time collections
+const CACHE_PREFIX = 'nbdc_cache_v1_';
+const CACHE_META_PREFIX = 'nbdc_cache_ts_v1_';
+
+export function isQuotaError(err: unknown): boolean {
+  const code =
+    typeof err === 'object' && err !== null && 'code' in err
+      ? String((err as { code?: unknown }).code)
+      : '';
+  const msg = err instanceof Error ? err.message : String(err || '');
+  return (
+    code === 'resource-exhausted' ||
+    /quota\s+limit\s+exceeded|resource[-_\s]?exhausted|429/i.test(msg)
+  );
+}
+
+export function readCachedList<T>(key: string): T[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(`${CACHE_PREFIX}${key}`);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as T[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function writeCachedList<T>(key: string, items: T[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(`${CACHE_PREFIX}${key}`, JSON.stringify(items));
+    localStorage.setItem(`${CACHE_META_PREFIX}${key}`, String(Date.now()));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function readCachedObject<T>(key: string): T | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(`${CACHE_PREFIX}${key}`);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeCachedObject<T>(key: string, value: T | null): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (value === null) {
+      localStorage.removeItem(`${CACHE_PREFIX}${key}`);
+    } else {
+      localStorage.setItem(`${CACHE_PREFIX}${key}`, JSON.stringify(value));
+    }
+    localStorage.setItem(`${CACHE_META_PREFIX}${key}`, String(Date.now()));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function isCacheFresh(key: string, ttlMs: number): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const ts = Number(localStorage.getItem(`${CACHE_META_PREFIX}${key}`) || 0);
+    return ts > 0 && Date.now() - ts < ttlMs;
+  } catch {
+    return false;
+  }
+}
+
+export function invalidateCollectionCache(key: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.removeItem(`${CACHE_META_PREFIX}${key}`);
+    window.dispatchEvent(new CustomEvent('nbdc:collection-changed', { detail: key }));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export async function fetchCollectionSmart<T>(
+  collectionName: string,
+  orderField: string,
+  orderDir: 'asc' | 'desc',
+  maxItems: number,
+  ttlMs: number,
+  forceRefresh = false
+): Promise<{ items: T[]; fromCache: boolean; quotaExceeded: boolean; permissionDenied: boolean }> {
+  const cached = readCachedList<T>(collectionName);
+  if (!forceRefresh && cached.length > 0 && isCacheFresh(collectionName, ttlMs)) {
+    return { items: cached, fromCache: true, quotaExceeded: false, permissionDenied: false };
+  }
+
+  try {
+    const q = query(
+      collection(db, collectionName),
+      orderBy(orderField, orderDir),
+      limit(maxItems)
+    );
+    const snap = await getDocs(q);
+    const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as T);
+    writeCachedList(collectionName, items);
+    return { items, fromCache: false, quotaExceeded: false, permissionDenied: false };
+  } catch (error) {
+    const quotaExceeded = isQuotaError(error);
+    const msg = error instanceof Error ? error.message : String(error || '');
+    const permissionDenied = /permission[-_\s]?denied|Missing or insufficient permissions/i.test(msg);
+    console.warn(`Firestore fetch (${collectionName}):`, msg);
+    return {
+      items: cached,
+      fromCache: true,
+      quotaExceeded,
+      permissionDenied,
+    };
+  }
+}
+
+// Subscribe to public real-time collections (kept for backwards compatibility)
 export function subscribeCollection<T>(
   collectionName: string,
   orderField: string,
@@ -84,6 +202,7 @@ export function subscribeCollection<T>(
     q,
     (snap) => {
       const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as T);
+      writeCachedList(collectionName, items);
       onData(items);
     },
     (error) => {
@@ -1185,6 +1304,7 @@ export async function adminAddDoc(
   logMeta: { adminId: string; adminDisplayName: string; action: string; details: string }
 ): Promise<string> {
   const refDoc = await addDoc(collection(db, colName), data);
+  invalidateCollectionCache(colName);
   await writeAdminLog({
     adminId: logMeta.adminId,
     adminDisplayName: logMeta.adminDisplayName,
@@ -1202,6 +1322,7 @@ export async function adminUpdateDoc(
   logMeta: { adminId: string; adminDisplayName: string; action: string; details: string }
 ): Promise<void> {
   await updateDoc(doc(db, colName, docId), data);
+  invalidateCollectionCache(colName);
   await writeAdminLog({
     adminId: logMeta.adminId,
     adminDisplayName: logMeta.adminDisplayName,
@@ -1217,6 +1338,7 @@ export async function adminDeleteDoc(
   logMeta: { adminId: string; adminDisplayName: string; action: string; details: string }
 ): Promise<void> {
   await deleteDoc(doc(db, colName, docId));
+  invalidateCollectionCache(colName);
   await writeAdminLog({
     adminId: logMeta.adminId,
     adminDisplayName: logMeta.adminDisplayName,
@@ -1412,6 +1534,44 @@ export async function bootstrapOfficialNbdcContent(params: {
   return { addedCommittee, addedFaqs };
 }
 
+export async function fetchAppUpdateConfigSmart(
+  ttlMs = 30 * 60 * 1000,
+  forceRefresh = false
+): Promise<{ config: AppUpdateConfig | null; quotaExceeded: boolean }> {
+  const cached = readCachedObject<AppUpdateConfig>(APP_UPDATE_DOC_ID);
+  if (!forceRefresh && isCacheFresh(APP_UPDATE_DOC_ID, ttlMs)) {
+    return { config: cached, quotaExceeded: false };
+  }
+  try {
+    const snap = await getDoc(doc(db, 'announcements', APP_UPDATE_DOC_ID));
+    if (!snap.exists()) {
+      writeCachedObject(APP_UPDATE_DOC_ID, null);
+      return { config: null, quotaExceeded: false };
+    }
+    const data = snap.data() as Partial<AppUpdateConfig>;
+    const latestVersionCode = Number(data.latestVersionCode ?? APP_VERSION_CODE);
+    const parsed: AppUpdateConfig = {
+      latestVersionCode: Number.isFinite(latestVersionCode)
+        ? latestVersionCode
+        : APP_VERSION_CODE,
+      latestVersionName: String(data.latestVersionName || APP_VERSION_NAME),
+      apkUrl: safeExternalHttpUrl(data.apkUrl || DEFAULT_APK_DOWNLOAD_URL),
+      forceUpdate: Boolean(data.forceUpdate),
+      title: String(data.title || 'অ্যাপ আপডেট করুন'),
+      message: String(
+        data.message ||
+          'নতুন ফিচার ও উন্নয়ন পেতে এখনই অ্যাপটি আপডেট করুন। আপডেট না করা পর্যন্ত অ্যাপ ব্যবহার করা যাবে না।'
+      ),
+      updatedAt: String(data.updatedAt || ''),
+    };
+    writeCachedObject(APP_UPDATE_DOC_ID, parsed);
+    return { config: parsed, quotaExceeded: false };
+  } catch (error) {
+    console.warn('App update config fetch:', error instanceof Error ? error.message : String(error));
+    return { config: cached, quotaExceeded: isQuotaError(error) };
+  }
+}
+
 // Real-time App Force Update Config (stored in announcements/app_update_config with active: false)
 export function subscribeAppUpdateConfig(
   onData: (config: AppUpdateConfig | null) => void
@@ -1420,12 +1580,13 @@ export function subscribeAppUpdateConfig(
     doc(db, 'announcements', APP_UPDATE_DOC_ID),
     (snap) => {
       if (!snap.exists()) {
+        writeCachedObject(APP_UPDATE_DOC_ID, null);
         onData(null);
         return;
       }
       const data = snap.data() as Partial<AppUpdateConfig>;
       const latestVersionCode = Number(data.latestVersionCode ?? APP_VERSION_CODE);
-      onData({
+      const parsed: AppUpdateConfig = {
         latestVersionCode: Number.isFinite(latestVersionCode)
           ? latestVersionCode
           : APP_VERSION_CODE,
@@ -1438,11 +1599,13 @@ export function subscribeAppUpdateConfig(
             'নতুন ফিচার ও উন্নয়ন পেতে এখনই অ্যাপটি আপডেট করুন। আপডেট না করা পর্যন্ত অ্যাপ ব্যবহার করা যাবে না।'
         ),
         updatedAt: String(data.updatedAt || ''),
-      });
+      };
+      writeCachedObject(APP_UPDATE_DOC_ID, parsed);
+      onData(parsed);
     },
     (error) => {
       console.warn('App update config listener:', error.message);
-      onData(null);
+      onData(readCachedObject<AppUpdateConfig>(APP_UPDATE_DOC_ID));
     }
   );
 }
@@ -1470,6 +1633,8 @@ export async function saveAppUpdateConfig(
       kind: 'APP_UPDATE_CONFIG',
       createdAt: now,
     });
+    writeCachedObject(APP_UPDATE_DOC_ID, payload);
+    invalidateCollectionCache('announcements');
     if (logMeta) {
       await writeAdminLog({
         adminId: logMeta.adminId,

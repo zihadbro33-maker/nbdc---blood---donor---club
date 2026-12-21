@@ -1,7 +1,7 @@
 import { n as __toESM } from "./rolldown-runtime-C78Zp_UF.js";
 import { B as Download, D as LogOut, G as CircleCheck, H as Clock, P as HeartPulse, S as PenLine, _ as QrCode, f as ShieldAlert, nt as require_react, o as UserCheck, t as X, v as Printer } from "./icons-vendor-cMAB620P.js";
 import { n as require_browser, t as saveCanvasAsPng } from "./saveImage-O0ojvRjk.js";
-import { C as getMyDonationUpdateRequests, P as updateOwnDonorBasicProfile, Z as NBDC_LOGO_PATH, at as getPublicAppBaseUrl, i as useNBDC, j as submitDonationUpdateRequest, ot as getThreeMonthEligibility, rt as getLocalTodayDateKey, t as AuthPage, tt as formatTelHref } from "./index-oHASZZ9e.js";
+import { C as getMyDonationUpdateRequests, P as updateOwnDonorBasicProfile, Z as NBDC_LOGO_PATH, at as getPublicAppBaseUrl, i as useNBDC, j as submitDonationUpdateRequest, ot as getThreeMonthEligibility, rt as getLocalTodayDateKey, t as AuthPage, tt as formatTelHref } from "./index-DYL1nYZP.js";
 import { t as require_jsx_runtime } from "./react-vendor-BaJ8LumJ.js";
 // src/pages/DonorProfilePage.tsx
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);

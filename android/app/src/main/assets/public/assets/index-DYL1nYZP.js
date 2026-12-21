@@ -1,8 +1,8 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/AboutPage-Bh9Umwli.js","assets/rolldown-runtime-C78Zp_UF.js","assets/icons-vendor-cMAB620P.js","assets/AppQrCard-DDcgC5Xt.js","assets/saveImage-O0ojvRjk.js","assets/react-vendor-BaJ8LumJ.js","assets/ActivitiesAndGalleryPage-DRif3cgW.js","assets/AdminPortal-D8eHxcDl.js","assets/firebase-vendor-Du3wqAiW.js","assets/CommitteePage-CEXzIOdT.js","assets/DonorProfilePage-xgEUIoZf.js","assets/EmergencyPage-CtFyGSks.js","assets/FaqPage-BVzG3m0a.js","assets/FindBloodPage-BnH0PVYA.js","assets/QrVerifyModal-BWUzV8zK.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/AboutPage-j8C5Efm2.js","assets/rolldown-runtime-C78Zp_UF.js","assets/icons-vendor-cMAB620P.js","assets/AppQrCard-h0u7j51m.js","assets/saveImage-O0ojvRjk.js","assets/react-vendor-BaJ8LumJ.js","assets/ActivitiesAndGalleryPage-DOECRWiR.js","assets/AdminPortal-Ba4ZUfFF.js","assets/firebase-vendor-dm6sVqQ0.js","assets/CommitteePage-BnCxS0bl.js","assets/DonorProfilePage-BhFLvSgv.js","assets/EmergencyPage-SaAxI_hp.js","assets/FaqPage-u7opWZsv.js","assets/FindBloodPage-DxD5HkGs.js","assets/QrVerifyModal-IWpLqkX3.js"])))=>i.map(i=>d[i]);
 import { n as __toESM } from "./rolldown-runtime-C78Zp_UF.js";
 import { n as require_client, t as require_jsx_runtime } from "./react-vendor-BaJ8LumJ.js";
 import { $ as Bell, A as Info, B as Download, D as LogOut, F as HeartHandshake, G as CircleCheck, I as Eye, K as CircleArrowUp, L as EyeOff, M as House, O as LogIn, Q as BookOpen, W as CircleQuestionMark, Z as CalendarDays, a as UserPlus, c as TriangleAlert, d as ShieldCheck, f as ShieldAlert, g as RefreshCw, i as User, j as Image$1, k as KeyRound, n as WifiOff, nt as require_react, q as CircleAlert, r as Users, t as X, u as Smartphone, w as Menu, x as PhoneCall, z as Droplets } from "./icons-vendor-cMAB620P.js";
-import { A as isSignInWithEmailLink, B as getApp, C as collection, F as signInWithEmailAndPassword, H as initializeApp, I as signInWithEmailLink, N as sendEmailVerification, O as createUserWithEmailAndPassword, R as signOut, S as Ye, T as increment, V as getApps, _ as orderBy, a as httpsCallable, b as updateDoc, c as getStorage, d as addDoc, f as deleteDoc, g as onSnapshot, h as limit, i as getFunctions, j as onAuthStateChanged, k as getAuth, l as ref, m as getDocs, n as isWindowSupported, o as deleteObject, p as getDoc, r as onMessage, s as getDownloadURL, t as getMessagingInWindow, u as uploadBytes, v as query, w as getFirestore, x as where, y as setDoc } from "./firebase-vendor-Du3wqAiW.js";
+import { C as where, D as increment, E as getFirestore, G as initializeApp, I as sendEmailVerification, M as getAuth, N as isSignInWithEmailLink, O as initializeFirestore, P as onAuthStateChanged, R as signInWithEmailAndPassword, S as updateDoc, T as collection, U as getApp, V as signOut, W as getApps, _ as orderBy, a as httpsCallable, b as query, c as getStorage, d as addDoc, f as deleteDoc, g as onSnapshot, h as limit, i as getFunctions, j as createUserWithEmailAndPassword, l as ref, m as getDocs, n as isWindowSupported, o as deleteObject, p as getDoc, r as onMessage, s as getDownloadURL, t as getMessagingInWindow, u as uploadBytes, v as persistentLocalCache, w as Ye, x as setDoc, y as persistentMultipleTabManager, z as signInWithEmailLink } from "./firebase-vendor-dm6sVqQ0.js";
 // \0vite/modulepreload-polyfill.js
 (function polyfill() {
 	const relList = document.createElement("link").relList;
@@ -371,7 +371,7 @@ var ForceUpdateModal = ({ config, onDismissOptional, onOpenAdmin }) => {
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 						className: "mt-1.5 inline-flex items-center gap-2 rounded-full bg-red-50 px-3 py-1 text-xs font-bold text-red-800 border border-red-200",
 						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["বর্তমান: v", "1.4"] }),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["বর্তমান: v", "1.5"] }),
 							/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "→" }),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["নতুন: v", config.latestVersionName] })
 						]
@@ -539,7 +539,15 @@ var firebaseConfig = {
 var app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 var firestoreDatabaseId = "ai-studio-be3dff71-4452-44bf-a79e-2b5a814a10ee";
 var auth = getAuth(app);
-var db = getFirestore(app, firestoreDatabaseId);
+function createDbInstance() {
+	if (typeof window === "undefined") return getFirestore(app, firestoreDatabaseId);
+	try {
+		return initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }, firestoreDatabaseId);
+	} catch {
+		return getFirestore(app, firestoreDatabaseId);
+	}
+}
+var db = createDbInstance();
 var storage = getStorage(app);
 var functions = getFunctions(app, "asia-south1");
 async function getMessagingInstance() {
@@ -581,17 +589,97 @@ function handleFirestoreError(error, operationType, path) {
 	throw new Error(JSON.stringify(errInfo));
 }
 // src/services/firebaseService.ts
-function subscribeCollection(collectionName, orderField, orderDir, maxItems, onData, onError) {
-	const q = query(collection(db, collectionName), orderBy(orderField, orderDir), limit(maxItems));
-	return onSnapshot(q, (snap) => {
-		onData(snap.docs.map((d) => ({
+var CACHE_PREFIX = "nbdc_cache_v1_";
+var CACHE_META_PREFIX = "nbdc_cache_ts_v1_";
+function isQuotaError(err) {
+	const code = typeof err === "object" && err !== null && "code" in err ? String(err.code) : "";
+	const msg = err instanceof Error ? err.message : String(err || "");
+	return code === "resource-exhausted" || /quota\s+limit\s+exceeded|resource[-_\s]?exhausted|429/i.test(msg);
+}
+function readCachedList(key) {
+	if (typeof window === "undefined") return [];
+	try {
+		const raw = localStorage.getItem(`${CACHE_PREFIX}${key}`);
+		if (!raw) return [];
+		const parsed = JSON.parse(raw);
+		return Array.isArray(parsed) ? parsed : [];
+	} catch {
+		return [];
+	}
+}
+function writeCachedList(key, items) {
+	if (typeof window === "undefined") return;
+	try {
+		localStorage.setItem(`${CACHE_PREFIX}${key}`, JSON.stringify(items));
+		localStorage.setItem(`${CACHE_META_PREFIX}${key}`, String(Date.now()));
+	} catch {}
+}
+function readCachedObject(key) {
+	if (typeof window === "undefined") return null;
+	try {
+		const raw = localStorage.getItem(`${CACHE_PREFIX}${key}`);
+		return raw ? JSON.parse(raw) : null;
+	} catch {
+		return null;
+	}
+}
+function writeCachedObject(key, value) {
+	if (typeof window === "undefined") return;
+	try {
+		if (value === null) localStorage.removeItem(`${CACHE_PREFIX}${key}`);
+		else localStorage.setItem(`${CACHE_PREFIX}${key}`, JSON.stringify(value));
+		localStorage.setItem(`${CACHE_META_PREFIX}${key}`, String(Date.now()));
+	} catch {}
+}
+function isCacheFresh(key, ttlMs) {
+	if (typeof window === "undefined") return false;
+	try {
+		const ts = Number(localStorage.getItem(`${CACHE_META_PREFIX}${key}`) || 0);
+		return ts > 0 && Date.now() - ts < ttlMs;
+	} catch {
+		return false;
+	}
+}
+function invalidateCollectionCache(key) {
+	if (typeof window === "undefined") return;
+	try {
+		localStorage.removeItem(`${CACHE_META_PREFIX}${key}`);
+		window.dispatchEvent(new CustomEvent("nbdc:collection-changed", { detail: key }));
+	} catch {}
+}
+async function fetchCollectionSmart(collectionName, orderField, orderDir, maxItems, ttlMs, forceRefresh = false) {
+	const cached = readCachedList(collectionName);
+	if (!forceRefresh && cached.length > 0 && isCacheFresh(collectionName, ttlMs)) return {
+		items: cached,
+		fromCache: true,
+		quotaExceeded: false,
+		permissionDenied: false
+	};
+	try {
+		const q = query(collection(db, collectionName), orderBy(orderField, orderDir), limit(maxItems));
+		const items = (await getDocs(q)).docs.map((d) => ({
 			id: d.id,
 			...d.data()
-		})));
-	}, (error) => {
-		console.warn(`Firestore listener (${collectionName}):`, error.message);
-		if (onError) onError(error);
-	});
+		}));
+		writeCachedList(collectionName, items);
+		return {
+			items,
+			fromCache: false,
+			quotaExceeded: false,
+			permissionDenied: false
+		};
+	} catch (error) {
+		const quotaExceeded = isQuotaError(error);
+		const msg = error instanceof Error ? error.message : String(error || "");
+		const permissionDenied = /permission[-_\s]?denied|Missing or insufficient permissions/i.test(msg);
+		console.warn(`Firestore fetch (${collectionName}):`, msg);
+		return {
+			items: cached,
+			fromCache: true,
+			quotaExceeded,
+			permissionDenied
+		};
+	}
 }
 async function trackUniqueDailyVisitor() {
 	if (typeof window === "undefined") return;
@@ -1321,6 +1409,7 @@ async function fetchVisitorStats() {
 }
 async function adminAddDoc(colName, data, logMeta) {
 	const refDoc = await addDoc(collection(db, colName), data);
+	invalidateCollectionCache(colName);
 	await writeAdminLog({
 		adminId: logMeta.adminId,
 		adminDisplayName: logMeta.adminDisplayName,
@@ -1332,6 +1421,7 @@ async function adminAddDoc(colName, data, logMeta) {
 }
 async function adminUpdateDoc(colName, docId, data, logMeta) {
 	await updateDoc(Ye(db, colName, docId), data);
+	invalidateCollectionCache(colName);
 	await writeAdminLog({
 		adminId: logMeta.adminId,
 		adminDisplayName: logMeta.adminDisplayName,
@@ -1342,6 +1432,7 @@ async function adminUpdateDoc(colName, docId, data, logMeta) {
 }
 async function adminDeleteDoc(colName, docId, logMeta) {
 	await deleteDoc(Ye(db, colName, docId));
+	invalidateCollectionCache(colName);
 	await writeAdminLog({
 		adminId: logMeta.adminId,
 		adminDisplayName: logMeta.adminDisplayName,
@@ -1482,33 +1573,50 @@ async function bootstrapOfficialNbdcContent(params) {
 		addedFaqs
 	};
 }
-function subscribeAppUpdateConfig(onData) {
-	return onSnapshot(Ye(db, "announcements", APP_UPDATE_DOC_ID), (snap) => {
+async function fetchAppUpdateConfigSmart(ttlMs = 18e5, forceRefresh = false) {
+	const cached = readCachedObject(APP_UPDATE_DOC_ID);
+	if (!forceRefresh && isCacheFresh("app_update_config", ttlMs)) return {
+		config: cached,
+		quotaExceeded: false
+	};
+	try {
+		const snap = await getDoc(Ye(db, "announcements", APP_UPDATE_DOC_ID));
 		if (!snap.exists()) {
-			onData(null);
-			return;
+			writeCachedObject(APP_UPDATE_DOC_ID, null);
+			return {
+				config: null,
+				quotaExceeded: false
+			};
 		}
 		const data = snap.data();
-		const latestVersionCode = Number(data.latestVersionCode ?? 5);
-		onData({
-			latestVersionCode: Number.isFinite(latestVersionCode) ? latestVersionCode : 5,
-			latestVersionName: String(data.latestVersionName || "1.4"),
+		const latestVersionCode = Number(data.latestVersionCode ?? 6);
+		const parsed = {
+			latestVersionCode: Number.isFinite(latestVersionCode) ? latestVersionCode : 6,
+			latestVersionName: String(data.latestVersionName || "1.5"),
 			apkUrl: safeExternalHttpUrl(data.apkUrl || "https://github.com/zihadbro33-maker/nbdc---blood---donor---club/releases/download/nbdc-latest/NBDC-Blood-Donor-Club.apk"),
 			forceUpdate: Boolean(data.forceUpdate),
 			title: String(data.title || "অ্যাপ আপডেট করুন"),
 			message: String(data.message || "নতুন ফিচার ও উন্নয়ন পেতে এখনই অ্যাপটি আপডেট করুন। আপডেট না করা পর্যন্ত অ্যাপ ব্যবহার করা যাবে না।"),
 			updatedAt: String(data.updatedAt || "")
-		});
-	}, (error) => {
-		console.warn("App update config listener:", error.message);
-		onData(null);
-	});
+		};
+		writeCachedObject(APP_UPDATE_DOC_ID, parsed);
+		return {
+			config: parsed,
+			quotaExceeded: false
+		};
+	} catch (error) {
+		console.warn("App update config fetch:", error instanceof Error ? error.message : String(error));
+		return {
+			config: cached,
+			quotaExceeded: isQuotaError(error)
+		};
+	}
 }
 async function saveAppUpdateConfig(config, logMeta) {
 	const now = (/* @__PURE__ */ new Date()).toISOString();
 	const payload = {
-		latestVersionCode: Math.max(1, Math.round(Number(config.latestVersionCode) || 5)),
-		latestVersionName: (config.latestVersionName || "1.4").trim(),
+		latestVersionCode: Math.max(1, Math.round(Number(config.latestVersionCode) || 6)),
+		latestVersionName: (config.latestVersionName || "1.5").trim(),
 		apkUrl: safeExternalHttpUrl(config.apkUrl),
 		forceUpdate: Boolean(config.forceUpdate),
 		title: (config.title || "অ্যাপ আপডেট করুন").trim(),
@@ -1523,6 +1631,8 @@ async function saveAppUpdateConfig(config, logMeta) {
 			kind: "APP_UPDATE_CONFIG",
 			createdAt: now
 		});
+		writeCachedObject(APP_UPDATE_DOC_ID, payload);
+		invalidateCollectionCache("announcements");
 		if (logMeta) await writeAdminLog({
 			adminId: logMeta.adminId,
 			adminDisplayName: logMeta.adminName,
@@ -1547,14 +1657,15 @@ var NBDCProvider = ({ children }) => {
 	const [activeSection, setActiveSection] = import_react.useState("home");
 	const [adminMode, setAdminMode] = import_react.useState(false);
 	const [connectionStatus] = import_react.useState(null);
-	const [sliders, setSliders] = import_react.useState([]);
-	const [committee, setCommittee] = import_react.useState([]);
-	const [activities, setActivities] = import_react.useState([]);
-	const [emergencyContacts, setEmergencyContacts] = import_react.useState([]);
-	const [faqs, setFaqs] = import_react.useState([]);
-	const [announcements, setAnnouncements] = import_react.useState([]);
-	const [appUpdateConfig, setAppUpdateConfig] = import_react.useState(null);
-	const [notifications, setNotifications] = import_react.useState([]);
+	const [sliders, setSliders] = import_react.useState(() => readCachedList("sliders"));
+	const [committee, setCommittee] = import_react.useState(() => readCachedList("committee_members"));
+	const [activities, setActivities] = import_react.useState(() => readCachedList("activities"));
+	const [emergencyContacts, setEmergencyContacts] = import_react.useState(() => readCachedList("emergency_contacts"));
+	const [faqs, setFaqs] = import_react.useState(() => readCachedList("faqs"));
+	const [announcements, setAnnouncements] = import_react.useState(() => readCachedList("announcements").filter((a) => a.id !== APP_UPDATE_DOC_ID));
+	const [appUpdateConfig, setAppUpdateConfig] = import_react.useState(() => readCachedObject(APP_UPDATE_DOC_ID));
+	const [notifications, setNotifications] = import_react.useState(() => readCachedList("notifications"));
+	const [dataQuotaExceeded, setDataQuotaExceeded] = import_react.useState(false);
 	const [toastMessage, setToastMessage] = import_react.useState(null);
 	const showToast = (title, body) => {
 		setToastMessage({
@@ -1587,21 +1698,68 @@ var NBDCProvider = ({ children }) => {
 			unsubFcm();
 		};
 	}, []);
+	const HOME_TTL_MS = 9e5;
+	const STATIC_TTL_MS = 72e5;
+	const loadHomeData = async (force = false) => {
+		const [sliderRes, annRes, notifRes, updateRes] = await Promise.all([
+			fetchCollectionSmart("sliders", "order", "asc", 20, HOME_TTL_MS, force),
+			fetchCollectionSmart("announcements", "createdAt", "desc", 20, HOME_TTL_MS, force),
+			fetchCollectionSmart("notifications", "createdAt", "desc", 50, HOME_TTL_MS, force),
+			fetchAppUpdateConfigSmart(18e5, force)
+		]);
+		setSliders(sliderRes.items);
+		setAnnouncements(annRes.items.filter((a) => a.id !== APP_UPDATE_DOC_ID));
+		setNotifications(notifRes.items);
+		setAppUpdateConfig(updateRes.config);
+		setDataQuotaExceeded(sliderRes.quotaExceeded || annRes.quotaExceeded || notifRes.quotaExceeded || updateRes.quotaExceeded);
+	};
+	const loadSectionData = async (section, force = false) => {
+		if (section === "committee" || section === "admin") {
+			const res = await fetchCollectionSmart("committee_members", "order", "asc", 100, STATIC_TTL_MS, force);
+			setCommittee(res.items);
+			if (res.quotaExceeded) setDataQuotaExceeded(true);
+		}
+		if (section === "activities" || section === "gallery" || section === "admin") {
+			const res = await fetchCollectionSmart("activities", "date", "desc", 50, STATIC_TTL_MS, force);
+			setActivities(res.items);
+			if (res.quotaExceeded) setDataQuotaExceeded(true);
+		}
+		if (section === "emergency" || section === "admin") {
+			const res = await fetchCollectionSmart("emergency_contacts", "order", "asc", 100, STATIC_TTL_MS, force);
+			setEmergencyContacts(res.items);
+			if (res.quotaExceeded) setDataQuotaExceeded(true);
+		}
+		if (section === "faq" || section === "admin") {
+			const res = await fetchCollectionSmart("faqs", "order", "asc", 50, STATIC_TTL_MS, force);
+			setFaqs(res.items);
+			if (res.quotaExceeded) setDataQuotaExceeded(true);
+		}
+	};
+	const refreshPublicData = async () => {
+		await Promise.all([loadHomeData(true), loadSectionData("admin", true)]);
+	};
 	import_react.useEffect(() => {
-		const unsubs = [
-			subscribeCollection("sliders", "order", "asc", 20, setSliders),
-			subscribeCollection("committee_members", "order", "asc", 100, setCommittee),
-			subscribeCollection("activities", "date", "desc", 50, setActivities),
-			subscribeCollection("emergency_contacts", "order", "asc", 100, setEmergencyContacts),
-			subscribeCollection("faqs", "order", "asc", 50, setFaqs),
-			subscribeCollection("announcements", "createdAt", "desc", 20, (items) => setAnnouncements(items.filter((a) => a.id !== APP_UPDATE_DOC_ID))),
-			subscribeAppUpdateConfig(setAppUpdateConfig),
-			subscribeCollection("notifications", "createdAt", "desc", 50, setNotifications)
-		];
-		return () => {
-			unsubs.forEach((u) => u());
-		};
+		loadHomeData(false);
 	}, []);
+	import_react.useEffect(() => {
+		const onChanged = (e) => {
+			const col = e.detail;
+			if (col === "sliders" || col === "announcements" || col === "notifications") loadHomeData(true);
+			else if (col === "committee_members") loadSectionData("committee", true);
+			else if (col === "activities") loadSectionData("activities", true);
+			else if (col === "emergency_contacts") loadSectionData("emergency", true);
+			else if (col === "faqs") loadSectionData("faq", true);
+		};
+		window.addEventListener("nbdc:collection-changed", onChanged);
+		return () => window.removeEventListener("nbdc:collection-changed", onChanged);
+	}, []);
+	import_react.useEffect(() => {
+		if (adminMode) {
+			loadSectionData("admin", false);
+			return;
+		}
+		if (activeSection === "committee" || activeSection === "activities" || activeSection === "gallery" || activeSection === "emergency" || activeSection === "faq") loadSectionData(activeSection, false);
+	}, [activeSection, adminMode]);
 	const refreshDonorProfile = async () => {
 		const uid = auth.currentUser?.uid;
 		if (!uid) {
@@ -1728,6 +1886,8 @@ var NBDCProvider = ({ children }) => {
 			announcements,
 			appUpdateConfig,
 			notifications,
+			dataQuotaExceeded,
+			refreshPublicData,
 			toastMessage,
 			dismissToast,
 			showToast
@@ -2851,15 +3011,15 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // src/App.tsx
-var AboutPage = import_react.lazy(() => __vitePreload(() => import("./AboutPage-Bh9Umwli.js").then((m) => ({ default: m.AboutPage })), __vite__mapDeps([0,1,2,3,4,5])));
-var ActivitiesAndGalleryPage = import_react.lazy(() => __vitePreload(() => import("./ActivitiesAndGalleryPage-DRif3cgW.js").then((m) => ({ default: m.ActivitiesAndGalleryPage })), __vite__mapDeps([6,1,2,5])));
-var AdminPortal = import_react.lazy(() => __vitePreload(() => import("./AdminPortal-D8eHxcDl.js").then((m) => ({ default: m.AdminPortal })), __vite__mapDeps([7,1,2,8,3,4,5])));
-var CommitteePage = import_react.lazy(() => __vitePreload(() => import("./CommitteePage-CEXzIOdT.js").then((m) => ({ default: m.CommitteePage })), __vite__mapDeps([9,1,2,5])));
-var DonorProfilePage = import_react.lazy(() => __vitePreload(() => import("./DonorProfilePage-xgEUIoZf.js").then((m) => ({ default: m.DonorProfilePage })), __vite__mapDeps([10,1,2,4,5])));
-var EmergencyPage = import_react.lazy(() => __vitePreload(() => import("./EmergencyPage-CtFyGSks.js").then((m) => ({ default: m.EmergencyPage })), __vite__mapDeps([11,1,2,5])));
-var FaqPage = import_react.lazy(() => __vitePreload(() => import("./FaqPage-BVzG3m0a.js").then((m) => ({ default: m.FaqPage })), __vite__mapDeps([12,1,2,5])));
-var FindBloodPage = import_react.lazy(() => __vitePreload(() => import("./FindBloodPage-BnH0PVYA.js").then((m) => ({ default: m.FindBloodPage })), __vite__mapDeps([13,1,2,5])));
-var QrVerifyModal = import_react.lazy(() => __vitePreload(() => import("./QrVerifyModal-BWUzV8zK.js").then((m) => ({ default: m.QrVerifyModal })), __vite__mapDeps([14,1,2,5])));
+var AboutPage = import_react.lazy(() => __vitePreload(() => import("./AboutPage-j8C5Efm2.js").then((m) => ({ default: m.AboutPage })), __vite__mapDeps([0,1,2,3,4,5])));
+var ActivitiesAndGalleryPage = import_react.lazy(() => __vitePreload(() => import("./ActivitiesAndGalleryPage-DOECRWiR.js").then((m) => ({ default: m.ActivitiesAndGalleryPage })), __vite__mapDeps([6,1,2,5])));
+var AdminPortal = import_react.lazy(() => __vitePreload(() => import("./AdminPortal-Ba4ZUfFF.js").then((m) => ({ default: m.AdminPortal })), __vite__mapDeps([7,1,2,8,3,4,5])));
+var CommitteePage = import_react.lazy(() => __vitePreload(() => import("./CommitteePage-BnCxS0bl.js").then((m) => ({ default: m.CommitteePage })), __vite__mapDeps([9,1,2,5])));
+var DonorProfilePage = import_react.lazy(() => __vitePreload(() => import("./DonorProfilePage-BhFLvSgv.js").then((m) => ({ default: m.DonorProfilePage })), __vite__mapDeps([10,1,2,4,5])));
+var EmergencyPage = import_react.lazy(() => __vitePreload(() => import("./EmergencyPage-SaAxI_hp.js").then((m) => ({ default: m.EmergencyPage })), __vite__mapDeps([11,1,2,5])));
+var FaqPage = import_react.lazy(() => __vitePreload(() => import("./FaqPage-u7opWZsv.js").then((m) => ({ default: m.FaqPage })), __vite__mapDeps([12,1,2,5])));
+var FindBloodPage = import_react.lazy(() => __vitePreload(() => import("./FindBloodPage-DxD5HkGs.js").then((m) => ({ default: m.FindBloodPage })), __vite__mapDeps([13,1,2,5])));
+var QrVerifyModal = import_react.lazy(() => __vitePreload(() => import("./QrVerifyModal-IWpLqkX3.js").then((m) => ({ default: m.QrVerifyModal })), __vite__mapDeps([14,1,2,5])));
 var PageFallback = () => /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 	className: "flex min-h-[220px] items-center justify-center p-8 text-center",
 	children: /* @__PURE__ */ import_jsx_runtime.jsx("p", {
@@ -2925,7 +3085,7 @@ function isAdminRouteActive() {
 	return window.location.hash === "#admin" || window.location.pathname === "/admin" || params.get("admin") === "1";
 }
 var NBDCAppShell = () => {
-	const { authReady, user, refreshCurrentUser, isAuthorizedAdmin, logout, activeSection, setActiveSection, adminMode, setAdminMode, appUpdateConfig, showToast, toastMessage, dismissToast } = useNBDC();
+	const { authReady, user, refreshCurrentUser, isAuthorizedAdmin, logout, activeSection, setActiveSection, adminMode, setAdminMode, appUpdateConfig, dataQuotaExceeded, showToast, toastMessage, dismissToast } = useNBDC();
 	const isOnline = useOnlineStatus();
 	const [mobileMenuOpen, setMobileMenuOpen] = import_react.useState(false);
 	const [verifyDonorCode, setVerifyDonorCode] = import_react.useState(null);
@@ -2933,7 +3093,7 @@ var NBDCAppShell = () => {
 	const [verifyMsg, setVerifyMsg] = import_react.useState("");
 	const [gmailLinkState, setGmailLinkState] = import_react.useState(null);
 	const [dismissedUpdateCode, setDismissedUpdateCode] = import_react.useState(null);
-	const hasNewerAppVersion = Boolean(appUpdateConfig && appUpdateConfig.latestVersionCode > 5);
+	const hasNewerAppVersion = Boolean(appUpdateConfig && appUpdateConfig.latestVersionCode > 6);
 	const isUpdateModalVisible = Boolean(!adminMode && hasNewerAppVersion && appUpdateConfig && (appUpdateConfig.forceUpdate || dismissedUpdateCode !== appUpdateConfig.latestVersionCode));
 	const isForceUpdateBlocked = Boolean(isUpdateModalVisible && appUpdateConfig?.forceUpdate);
 	const forceUpdateRef = import_react.useRef(isForceUpdateBlocked);
@@ -3377,9 +3537,12 @@ var NBDCAppShell = () => {
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsx("main", {
 				className: "flex-1 lg:pl-64 pb-24 lg:pb-12",
-				children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: "mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8",
-					children: /* @__PURE__ */ import_jsx_runtime.jsxs(import_react.Suspense, {
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-5",
+					children: [dataQuotaExceeded && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs sm:text-sm text-amber-950 leading-relaxed",
+						children: isAuthorizedAdmin ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "আপনার কোনো তথ্য মুছে যায়নি।" }), " আজকের Firebase ফ্রি ডেইলি রিড কোটা সাময়িকভাবে শেষ হয়ে গেছে। কোটা রিসেট হলেই সব ছবি, কমিটি সদস্য ও জরুরি নম্বর নিজে থেকেই আবার দেখাবে।"] }) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "সার্ভার সাময়িক ব্যস্ত" }), " — কিছুক্ষণ পর আবার চেষ্টা করুন।"] })
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs(import_react.Suspense, {
 						fallback: /* @__PURE__ */ import_jsx_runtime.jsx(PageFallback, {}),
 						children: [
 							activeSection === "home" && /* @__PURE__ */ import_jsx_runtime.jsx(HomePage, {}),
@@ -3393,7 +3556,7 @@ var NBDCAppShell = () => {
 							activeSection === "about" && /* @__PURE__ */ import_jsx_runtime.jsx(AboutPage, {}),
 							activeSection === "profile" && /* @__PURE__ */ import_jsx_runtime.jsx(DonorProfilePage, {})
 						]
-					})
+					})]
 				})
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsx("nav", {

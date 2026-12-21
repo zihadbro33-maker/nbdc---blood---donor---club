@@ -1,8 +1,8 @@
 import { n as __toESM } from "./rolldown-runtime-C78Zp_UF.js";
 import { $ as Bell, D as LogOut, G as CircleCheck, K as CircleArrowUp, N as History, Q as BookOpen, R as ExternalLink, S as PenLine, T as Megaphone, U as ClipboardCopy, X as ChartColumn, Y as Check, Z as CalendarDays, a as UserPlus, b as Phone, d as ShieldCheck, et as BellRing, h as Search, j as Image, k as KeyRound, l as Trash2, nt as require_react, p as Share2, q as CircleAlert, r as Users, s as Upload, t as X, tt as Activity, u as Smartphone, x as PhoneCall, y as Plus } from "./icons-vendor-cMAB620P.js";
-import { D as GoogleAuthProvider, E as EmailAuthProvider, F as signInWithEmailAndPassword, L as signInWithPopup, M as reauthenticateWithCredential, N as sendEmailVerification, P as sendPasswordResetEmail, z as updatePassword } from "./firebase-vendor-Du3wqAiW.js";
-import { $ as collectClientDeviceInfoAsync, B as ACTIVITY_CATEGORY_LABELS, D as removeAdminDevice, E as recordAdminDeviceLogin, F as uploadImageToStorage, H as COMMITTEE_CATEGORY_LABELS, I as upsertOwnerAdminOnLogin, J as FAQ_TOPIC_LABELS, M as triggerBroadcastPushNotification, N as updateAdminDisplayName, O as renameAdminDevice, R as writeAdminLog, S as fetchVisitorStats, T as notifyBloodRequestApproved, U as DEFAULT_APK_DOWNLOAD_URL, V as AUTHORIZED_OWNER_EMAIL, Z as NBDC_LOGO_PATH, _ as fetchAdminNotifications, a as adminAddDoc, b as fetchAllDonorsAdmin, c as adminModerateDonationUpdate, ct as normalizeCommitteeCategory, d as adminUpdateDonorDetails, et as formatBloodRequestShareText, f as adminUpdateDonorStatus, g as fetchAdminLogs, h as deleteStorageFile, i as useNBDC, it as getOrCreateAdminDeviceId, k as saveAppUpdateConfig, l as adminUpdateBloodRequest, m as checkAndNotifyThreeMonthEligibleDonors, n as BLOOD_GROUPS, o as adminCreateDonor, ot as getThreeMonthEligibility, p as bootstrapOfficialNbdcContent, q as EMERGENCY_CATEGORY_LABELS, r as PasswordInput, rt as getLocalTodayDateKey, s as adminDeleteDoc, st as isValidBdMobile, tt as formatTelHref, u as adminUpdateDoc, v as fetchAdminProfile, w as markAdminNotificationRead, x as fetchPendingDonationUpdates, y as fetchAllBloodRequestsAdmin, z as auth } from "./index-oHASZZ9e.js";
-import { t as AppQrCard } from "./AppQrCard-DDcgC5Xt.js";
+import { A as GoogleAuthProvider, B as signInWithPopup, F as reauthenticateWithCredential, H as updatePassword, I as sendEmailVerification, L as sendPasswordResetEmail, R as signInWithEmailAndPassword, k as EmailAuthProvider } from "./firebase-vendor-dm6sVqQ0.js";
+import { $ as collectClientDeviceInfoAsync, B as ACTIVITY_CATEGORY_LABELS, D as removeAdminDevice, E as recordAdminDeviceLogin, F as uploadImageToStorage, H as COMMITTEE_CATEGORY_LABELS, I as upsertOwnerAdminOnLogin, J as FAQ_TOPIC_LABELS, M as triggerBroadcastPushNotification, N as updateAdminDisplayName, O as renameAdminDevice, R as writeAdminLog, S as fetchVisitorStats, T as notifyBloodRequestApproved, U as DEFAULT_APK_DOWNLOAD_URL, V as AUTHORIZED_OWNER_EMAIL, Z as NBDC_LOGO_PATH, _ as fetchAdminNotifications, a as adminAddDoc, b as fetchAllDonorsAdmin, c as adminModerateDonationUpdate, ct as normalizeCommitteeCategory, d as adminUpdateDonorDetails, et as formatBloodRequestShareText, f as adminUpdateDonorStatus, g as fetchAdminLogs, h as deleteStorageFile, i as useNBDC, it as getOrCreateAdminDeviceId, k as saveAppUpdateConfig, l as adminUpdateBloodRequest, m as checkAndNotifyThreeMonthEligibleDonors, n as BLOOD_GROUPS, o as adminCreateDonor, ot as getThreeMonthEligibility, p as bootstrapOfficialNbdcContent, q as EMERGENCY_CATEGORY_LABELS, r as PasswordInput, rt as getLocalTodayDateKey, s as adminDeleteDoc, st as isValidBdMobile, tt as formatTelHref, u as adminUpdateDoc, v as fetchAdminProfile, w as markAdminNotificationRead, x as fetchPendingDonationUpdates, y as fetchAllBloodRequestsAdmin, z as auth } from "./index-DYL1nYZP.js";
+import { t as AppQrCard } from "./AppQrCard-h0u7j51m.js";
 import { t as require_jsx_runtime } from "./react-vendor-BaJ8LumJ.js";
 // src/components/admin/AdminContentManagers.tsx
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
@@ -1360,7 +1360,7 @@ var AdminPortal = ({ onExitAdmin }) => {
 	const [deviceNameDraft, setDeviceNameDraft] = import_react.useState("");
 	const [savingDeviceId, setSavingDeviceId] = import_react.useState(null);
 	const [dataLoading, setDataLoading] = import_react.useState(false);
-	const [updVersionCode, setUpdVersionCode] = import_react.useState(String(6));
+	const [updVersionCode, setUpdVersionCode] = import_react.useState(String(7));
 	const [updVersionName, setUpdVersionName] = import_react.useState("1.2");
 	const [updApkUrl, setUpdApkUrl] = import_react.useState(DEFAULT_APK_DOWNLOAD_URL);
 	const [updForce, setUpdForce] = import_react.useState(true);
@@ -2006,7 +2006,7 @@ var AdminPortal = ({ onExitAdmin }) => {
 								" · ",
 								adminUser.role,
 								" · v",
-								"1.4"
+								"1.5"
 							]
 						})] })]
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -3157,8 +3157,8 @@ var AdminPortal = ({ onExitAdmin }) => {
 										]
 									})] })]
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: `rounded-full px-3 py-1 text-xs font-bold border ${appUpdateConfig && appUpdateConfig.latestVersionCode > 5 ? "border-red-200 bg-red-50 text-red-700" : "border-emerald-200 bg-emerald-50 text-emerald-700"}`,
-									children: appUpdateConfig && appUpdateConfig.latestVersionCode > 5 ? `আপডেট চালু (v${appUpdateConfig.latestVersionName})` : `বর্তমান v1.4 (Code 5)`
+									className: `rounded-full px-3 py-1 text-xs font-bold border ${appUpdateConfig && appUpdateConfig.latestVersionCode > 6 ? "border-red-200 bg-red-50 text-red-700" : "border-emerald-200 bg-emerald-50 text-emerald-700"}`,
+									children: appUpdateConfig && appUpdateConfig.latestVersionCode > 6 ? `আপডেট চালু (v${appUpdateConfig.latestVersionName})` : `বর্তমান v1.5 (Code 6)`
 								})]
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
 								onSubmit: async (e) => {
@@ -3181,7 +3181,7 @@ var AdminPortal = ({ onExitAdmin }) => {
 											adminId: adminUser.uid,
 											adminName: adminUser.displayName
 										});
-										showToast("সংরক্ষিত হয়েছে", parsedCode > 5 ? `সকল ইউজারের জন্য v${updVersionName} আপডেট নোটিশ চালু হয়েছে।` : "আপডেট নোটিশ বন্ধ রাখা হয়েছে।");
+										showToast("সংরক্ষিত হয়েছে", parsedCode > 6 ? `সকল ইউজারের জন্য v${updVersionName} আপডেট নোটিশ চালু হয়েছে।` : "আপডেট নোটিশ বন্ধ রাখা হয়েছে।");
 									} catch (err) {
 										showToast("ত্রুটি", err instanceof Error ? err.message : "আপডেট তথ্য সেভ করা যায়নি।");
 									} finally {
@@ -3199,7 +3199,7 @@ var AdminPortal = ({ onExitAdmin }) => {
 													className: "block text-xs font-semibold text-slate-700",
 													children: [
 														"নতুন ভার্সন কোড (বর্তমান: ",
-														5,
+														6,
 														")"
 													]
 												}),
@@ -3215,7 +3215,7 @@ var AdminPortal = ({ onExitAdmin }) => {
 													className: "text-[11px] text-slate-500",
 													children: [
 														"বর্তমানের (",
-														5,
+														6,
 														") চেয়ে বড় সংখ্যা দিলেই ইউজারদের স্ক্রিন লক হয়ে আপডেট চাইবে।"
 													]
 												})
@@ -3301,15 +3301,15 @@ var AdminPortal = ({ onExitAdmin }) => {
 											disabled: updSaving,
 											className: "inline-flex items-center gap-2 rounded-xl bg-red-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-800 disabled:opacity-60 cursor-pointer",
 											children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleArrowUp, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: updSaving ? "সেভ হচ্ছে..." : "আপডেট প্রকাশ করুন" })]
-										}), appUpdateConfig && appUpdateConfig.latestVersionCode > 5 && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										}), appUpdateConfig && appUpdateConfig.latestVersionCode > 6 && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 											type: "button",
 											disabled: updSaving,
 											onClick: async () => {
 												setUpdSaving(true);
 												try {
 													await saveAppUpdateConfig({
-														latestVersionCode: 5,
-														latestVersionName: "1.4",
+														latestVersionCode: 6,
+														latestVersionName: "1.5",
 														apkUrl: updApkUrl.trim() || "https://github.com/zihadbro33-maker/nbdc---blood---donor---club/releases/download/nbdc-latest/NBDC-Blood-Donor-Club.apk",
 														forceUpdate: false,
 														title: "অ্যাপ আপডেট করুন",

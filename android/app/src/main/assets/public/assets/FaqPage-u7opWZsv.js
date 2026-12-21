@@ -1,6 +1,6 @@
 import { n as __toESM } from "./rolldown-runtime-C78Zp_UF.js";
 import { J as ChevronDown, Q as BookOpen, d as ShieldCheck, nt as require_react } from "./icons-vendor-cMAB620P.js";
-import { J as FAQ_TOPIC_LABELS, i as useNBDC } from "./index-oHASZZ9e.js";
+import { J as FAQ_TOPIC_LABELS, i as useNBDC } from "./index-DYL1nYZP.js";
 import { t as require_jsx_runtime } from "./react-vendor-BaJ8LumJ.js";
 // src/pages/FaqPage.tsx
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);

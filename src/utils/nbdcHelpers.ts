@@ -19,8 +19,8 @@ export const FB_PAGE_URL = 'https://www.facebook.com/share/1FnEY8yJ7Y/';
 export const DEV_WHATSAPP_URL = 'https://wa.me/8801718287691';
 export const DEV_FACEBOOK_URL = 'https://www.facebook.com/share/1GqwHX7yzT/';
 
-export const APP_VERSION_CODE = 5;
-export const APP_VERSION_NAME = '1.4';
+export const APP_VERSION_CODE = 6;
+export const APP_VERSION_NAME = '1.5';
 export const APP_UPDATE_DOC_ID = 'app_update_config';
 export const DEFAULT_APK_DOWNLOAD_URL =
   'https://github.com/zihadbro33-maker/nbdc---blood---donor---club/releases/download/nbdc-latest/NBDC-Blood-Donor-Club.apk';

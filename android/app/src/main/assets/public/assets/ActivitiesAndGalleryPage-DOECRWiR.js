@@ -1,6 +1,6 @@
 import { n as __toESM } from "./rolldown-runtime-C78Zp_UF.js";
 import { Z as CalendarDays, j as Image, nt as require_react, t as X } from "./icons-vendor-cMAB620P.js";
-import { B as ACTIVITY_CATEGORY_LABELS, i as useNBDC } from "./index-oHASZZ9e.js";
+import { B as ACTIVITY_CATEGORY_LABELS, i as useNBDC } from "./index-DYL1nYZP.js";
 import { t as require_jsx_runtime } from "./react-vendor-BaJ8LumJ.js";
 // src/pages/ActivitiesAndGalleryPage.tsx
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
