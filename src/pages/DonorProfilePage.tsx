@@ -23,6 +23,7 @@ import type { DonationUpdateRequest } from '../types/nbdc';
 import {
   formatTelHref,
   getLocalTodayDateKey,
+  getPublicAppBaseUrl,
   getThreeMonthEligibility,
   NBDC_LOGO_PATH,
 } from '../utils/nbdcHelpers';
@@ -47,7 +48,7 @@ export const DonorProfilePage: React.FC = () => {
 
   useEffect(() => {
     if (!donorProfile) return;
-    const verifyUrl = `${window.location.origin}/?verify=${encodeURIComponent(
+    const verifyUrl = `${getPublicAppBaseUrl()}/?verify=${encodeURIComponent(
       donorProfile.donorCode
     )}`;
     QRCode.toDataURL(verifyUrl, {
@@ -844,7 +845,7 @@ export const DonorProfilePage: React.FC = () => {
           <div className="w-full max-w-2xl rounded-2xl bg-white p-4 sm:p-5 space-y-3 shadow-2xl">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm sm:text-base font-bold text-slate-900">
-                ডিজিটাল আইডি কার্ড (সেভ করতে ছবির ওপর চেপে ধরুন)
+                ডিজিটাল আইডি কার্ড প্রিভিউ
               </h3>
               <button
                 type="button"
@@ -859,8 +860,8 @@ export const DonorProfilePage: React.FC = () => {
               alt="NBDC Digital Donor ID Card"
               className="w-full rounded-xl border border-slate-200"
             />
-            <p className="text-xs text-slate-600 text-center">
-              মোবাইলে ছবির ওপর আঙুল চেপে ধরে (Long Press) <strong>Save / Download image</strong> নির্বাচন করুন।
+            <p className="text-xs text-slate-600 text-center leading-relaxed">
+              সরাসরি ১ ক্লিকে গ্যালারিতে সেভ করতে অ্যাপের নতুন <strong>v1.4 APK</strong> ইনস্টল করুন (পুরোনো ভার্সনে চেপে ধরে সেভ কাজ করে না)। অথবা স্ক্রিনশট নিয়েও সংরক্ষণ করতে পারেন।
             </p>
           </div>
         </div>

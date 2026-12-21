@@ -1,32 +1,26 @@
 import { n as __toESM } from "./rolldown-runtime-C78Zp_UF.js";
 import { B as Download, V as Copy, _ as QrCode, nt as require_react, p as Share2, t as X } from "./icons-vendor-cMAB620P.js";
-import { n as require_browser, t as saveCanvasAsPng } from "./saveImage-CUCXP0VE.js";
-import { Z as NBDC_LOGO_PATH, i as useNBDC } from "./index-CjelwKed.js";
+import { n as require_browser, t as saveCanvasAsPng } from "./saveImage-O0ojvRjk.js";
+import { Q as PUBLIC_APP_URL, Z as NBDC_LOGO_PATH, at as getPublicAppBaseUrl, i as useNBDC } from "./index-oHASZZ9e.js";
 import { t as require_jsx_runtime } from "./react-vendor-BaJ8LumJ.js";
 // src/components/AppQrCard.tsx
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 var import_browser = /* @__PURE__ */ __toESM(require_browser(), 1);
 var import_jsx_runtime = require_jsx_runtime();
 var STORAGE_KEY = "nbdc_public_app_url";
-var FALLBACK_PUBLIC_URL = "https://ais-pre-4kvjo7vn7igxyojpeo2wdp-695481229896.asia-northeast1.run.app";
 function getDefaultAppUrl() {
 	try {
-		const saved = localStorage.getItem(STORAGE_KEY);
-		if (saved && /^https?:\/\//i.test(saved.trim())) return saved.trim();
+		const saved = localStorage.getItem(STORAGE_KEY)?.trim();
+		if (saved && /^https?:\/\//i.test(saved) && !saved.includes("ais-pre-") && !saved.includes("ais-dev-")) return saved;
 	} catch {}
-	if (typeof window !== "undefined") {
-		const origin = window.location.origin;
-		const isLocalOrDev = origin.includes("localhost") || origin.includes("127.0.0.1") || origin.includes("capacitor://") || origin.includes("ionic://") || origin.includes("ais-dev-");
-		if (/^https?:\/\//i.test(origin) && !isLocalOrDev) return origin;
-	}
-	return FALLBACK_PUBLIC_URL;
+	return getPublicAppBaseUrl();
 }
 var AppQrCard = ({ editable = false }) => {
 	const { showToast } = useNBDC();
 	const [appUrl, setAppUrl] = import_react.useState(getDefaultAppUrl);
 	const [qrDataUrl, setQrDataUrl] = import_react.useState("");
 	const [posterPreviewUrl, setPosterPreviewUrl] = import_react.useState("");
-	const cleanUrl = /^https?:\/\//i.test(appUrl.trim()) ? appUrl.trim() : FALLBACK_PUBLIC_URL;
+	const cleanUrl = /^https?:\/\//i.test(appUrl.trim()) ? appUrl.trim() : PUBLIC_APP_URL;
 	const isUnpublishedPreviewUrl = cleanUrl.includes("ais-pre-");
 	import_react.useEffect(() => {
 		import_browser.toDataURL(cleanUrl, {
@@ -274,7 +268,7 @@ var AppQrCard = ({ editable = false }) => {
 							className: "flex items-center justify-between gap-2",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h4", {
 								className: "text-sm font-bold text-slate-900",
-								children: "অ্যাপ QR পোস্টার (সেভ করতে চেপে ধরুন)"
+								children: "অ্যাপ QR পোস্টার প্রিভিউ"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
 								onClick: () => setPosterPreviewUrl(""),
@@ -288,11 +282,11 @@ var AppQrCard = ({ editable = false }) => {
 							className: "w-full rounded-xl border border-slate-200"
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-							className: "text-xs text-slate-600 text-center",
+							className: "text-xs text-slate-600 text-center leading-relaxed",
 							children: [
-								"ছবির ওপর আঙুল চেপে ধরে (Long Press) ",
-								/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "Save / Download image" }),
-								" করুন।"
+								"সরাসরি ১ ক্লিকে গ্যালারিতে সেভ করতে অ্যাপের নতুন ",
+								/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "v1.4 APK" }),
+								" ইনস্টল করুন (পুরোনো ভার্সনে চেপে ধরে সেভ কাজ করে না)। অথবা স্ক্রিনশট নিয়েও ব্যবহার করতে পারেন।"
 							]
 						})
 					]

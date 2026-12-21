@@ -2,37 +2,31 @@ import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { Copy, Download, QrCode, Share2, X } from 'lucide-react';
 import { useNBDC } from '../context/NBDCContext';
-import { NBDC_LOGO_PATH } from '../utils/nbdcHelpers';
+import {
+  getPublicAppBaseUrl,
+  NBDC_LOGO_PATH,
+  PUBLIC_APP_URL,
+} from '../utils/nbdcHelpers';
 import { saveCanvasAsPng } from '../utils/saveImage';
 
 const STORAGE_KEY = 'nbdc_public_app_url';
-const FALLBACK_PUBLIC_URL =
-  'https://ais-pre-4kvjo7vn7igxyojpeo2wdp-695481229896.asia-northeast1.run.app';
 
 function getDefaultAppUrl(): string {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved && /^https?:\/\//i.test(saved.trim())) {
-      return saved.trim();
+    const saved = localStorage.getItem(STORAGE_KEY)?.trim();
+    if (
+      saved &&
+      /^https?:\/\//i.test(saved) &&
+      !saved.includes('ais-pre-') &&
+      !saved.includes('ais-dev-')
+    ) {
+      return saved;
     }
   } catch {
     // Ignore storage access errors
   }
 
-  if (typeof window !== 'undefined') {
-    const origin = window.location.origin;
-    const isLocalOrDev =
-      origin.includes('localhost') ||
-      origin.includes('127.0.0.1') ||
-      origin.includes('capacitor://') ||
-      origin.includes('ionic://') ||
-      origin.includes('ais-dev-');
-    if (/^https?:\/\//i.test(origin) && !isLocalOrDev) {
-      return origin;
-    }
-  }
-
-  return FALLBACK_PUBLIC_URL;
+  return getPublicAppBaseUrl();
 }
 
 export const AppQrCard: React.FC<{ editable?: boolean }> = ({ editable = false }) => {
@@ -43,7 +37,7 @@ export const AppQrCard: React.FC<{ editable?: boolean }> = ({ editable = false }
 
   const cleanUrl = /^https?:\/\//i.test(appUrl.trim())
     ? appUrl.trim()
-    : FALLBACK_PUBLIC_URL;
+    : PUBLIC_APP_URL;
   const isUnpublishedPreviewUrl = cleanUrl.includes('ais-pre-');
 
   useEffect(() => {
@@ -330,7 +324,7 @@ export const AppQrCard: React.FC<{ editable?: boolean }> = ({ editable = false }
           <div className="w-full max-w-md rounded-2xl bg-white p-4 sm:p-5 space-y-3 shadow-2xl">
             <div className="flex items-center justify-between gap-2">
               <h4 className="text-sm font-bold text-slate-900">
-                অ্যাপ QR পোস্টার (সেভ করতে চেপে ধরুন)
+                অ্যাপ QR পোস্টার প্রিভিউ
               </h4>
               <button
                 type="button"
@@ -345,8 +339,8 @@ export const AppQrCard: React.FC<{ editable?: boolean }> = ({ editable = false }
               alt="NBDC App QR Poster"
               className="w-full rounded-xl border border-slate-200"
             />
-            <p className="text-xs text-slate-600 text-center">
-              ছবির ওপর আঙুল চেপে ধরে (Long Press) <strong>Save / Download image</strong> করুন।
+            <p className="text-xs text-slate-600 text-center leading-relaxed">
+              সরাসরি ১ ক্লিকে গ্যালারিতে সেভ করতে অ্যাপের নতুন <strong>v1.4 APK</strong> ইনস্টল করুন (পুরোনো ভার্সনে চেপে ধরে সেভ কাজ করে না)। অথবা স্ক্রিনশট নিয়েও ব্যবহার করতে পারেন।
             </p>
           </div>
         </div>

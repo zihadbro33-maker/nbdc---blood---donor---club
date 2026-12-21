@@ -26,6 +26,24 @@ export const DEFAULT_APK_DOWNLOAD_URL =
   'https://github.com/zihadbro33-maker/nbdc---blood---donor---club/releases/download/nbdc-latest/NBDC-Blood-Donor-Club.apk';
 export const ADMIN_APPROVAL_CALLBACK_URL =
   'https://zihadbro33-maker.github.io/nbdc---blood---donor---club/approve.html';
+export const PUBLIC_APP_URL = 'https://nesarabad-blood-donor-club.web.app';
+
+export function getPublicAppBaseUrl(): string {
+  if (typeof window !== 'undefined') {
+    const origin = window.location.origin;
+    const isLocalOrPreview =
+      origin.includes('localhost') ||
+      origin.includes('127.0.0.1') ||
+      origin.includes('capacitor://') ||
+      origin.includes('ionic://') ||
+      origin.includes('ais-dev-') ||
+      origin.includes('ais-pre-');
+    if (/^https?:\/\//i.test(origin) && !isLocalOrPreview) {
+      return origin;
+    }
+  }
+  return PUBLIC_APP_URL;
+}
 
 export function safeExternalHttpUrl(raw?: string): string {
   if (!raw) return DEFAULT_APK_DOWNLOAD_URL;

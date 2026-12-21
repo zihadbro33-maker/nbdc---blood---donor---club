@@ -2410,9 +2410,8 @@ async function saveCanvasAsPng(canvas, filename) {
 				savedPath: res.slice(3)
 			};
 			return {
-				ok: true,
-				method: "preview",
-				dataUrl
+				ok: false,
+				error: typeof res === "string" && res.startsWith("ERR:") ? res.slice(4) : "ফোনের গ্যালারিতে ছবি সেভ করা যায়নি।"
 			};
 		}
 		const blob = await canvasToPngBlob(canvas);

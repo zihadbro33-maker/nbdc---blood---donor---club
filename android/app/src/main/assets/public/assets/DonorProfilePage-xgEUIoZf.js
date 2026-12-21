@@ -1,7 +1,7 @@
 import { n as __toESM } from "./rolldown-runtime-C78Zp_UF.js";
 import { B as Download, D as LogOut, G as CircleCheck, H as Clock, P as HeartPulse, S as PenLine, _ as QrCode, f as ShieldAlert, nt as require_react, o as UserCheck, t as X, v as Printer } from "./icons-vendor-cMAB620P.js";
-import { n as require_browser, t as saveCanvasAsPng } from "./saveImage-CUCXP0VE.js";
-import { C as getMyDonationUpdateRequests, P as updateOwnDonorBasicProfile, Z as NBDC_LOGO_PATH, et as formatTelHref, i as useNBDC, it as getThreeMonthEligibility, j as submitDonationUpdateRequest, nt as getLocalTodayDateKey, t as AuthPage } from "./index-CjelwKed.js";
+import { n as require_browser, t as saveCanvasAsPng } from "./saveImage-O0ojvRjk.js";
+import { C as getMyDonationUpdateRequests, P as updateOwnDonorBasicProfile, Z as NBDC_LOGO_PATH, at as getPublicAppBaseUrl, i as useNBDC, j as submitDonationUpdateRequest, ot as getThreeMonthEligibility, rt as getLocalTodayDateKey, t as AuthPage, tt as formatTelHref } from "./index-oHASZZ9e.js";
 import { t as require_jsx_runtime } from "./react-vendor-BaJ8LumJ.js";
 // src/pages/DonorProfilePage.tsx
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
@@ -23,7 +23,7 @@ var DonorProfilePage = () => {
 	const [cardPreviewUrl, setCardPreviewUrl] = import_react.useState("");
 	import_react.useEffect(() => {
 		if (!donorProfile) return;
-		const verifyUrl = `${window.location.origin}/?verify=${encodeURIComponent(donorProfile.donorCode)}`;
+		const verifyUrl = `${getPublicAppBaseUrl()}/?verify=${encodeURIComponent(donorProfile.donorCode)}`;
 		import_browser.toDataURL(verifyUrl, {
 			width: 220,
 			margin: 1,
@@ -763,7 +763,7 @@ var DonorProfilePage = () => {
 							className: "flex items-center justify-between gap-2",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
 								className: "text-sm sm:text-base font-bold text-slate-900",
-								children: "ডিজিটাল আইডি কার্ড (সেভ করতে ছবির ওপর চেপে ধরুন)"
+								children: "ডিজিটাল আইডি কার্ড প্রিভিউ"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
 								onClick: () => setCardPreviewUrl(""),
@@ -777,11 +777,11 @@ var DonorProfilePage = () => {
 							className: "w-full rounded-xl border border-slate-200"
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-							className: "text-xs text-slate-600 text-center",
+							className: "text-xs text-slate-600 text-center leading-relaxed",
 							children: [
-								"মোবাইলে ছবির ওপর আঙুল চেপে ধরে (Long Press) ",
-								/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "Save / Download image" }),
-								" নির্বাচন করুন।"
+								"সরাসরি ১ ক্লিকে গ্যালারিতে সেভ করতে অ্যাপের নতুন ",
+								/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "v1.4 APK" }),
+								" ইনস্টল করুন (পুরোনো ভার্সনে চেপে ধরে সেভ কাজ করে না)। অথবা স্ক্রিনশট নিয়েও সংরক্ষণ করতে পারেন।"
 							]
 						})
 					]

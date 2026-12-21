@@ -1,6 +1,6 @@
 import { n as __toESM } from "./rolldown-runtime-C78Zp_UF.js";
 import { E as MapPin, b as Phone, d as ShieldCheck, nt as require_react, x as PhoneCall } from "./icons-vendor-cMAB620P.js";
-import { et as formatTelHref, i as useNBDC, q as EMERGENCY_CATEGORY_LABELS } from "./index-CjelwKed.js";
+import { i as useNBDC, q as EMERGENCY_CATEGORY_LABELS, tt as formatTelHref } from "./index-oHASZZ9e.js";
 import { t as require_jsx_runtime } from "./react-vendor-BaJ8LumJ.js";
 // src/pages/EmergencyPage.tsx
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);

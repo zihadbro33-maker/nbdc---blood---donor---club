@@ -1,7 +1,7 @@
 import "./rolldown-runtime-C78Zp_UF.js";
 import { C as MessageCircle, F as HeartHandshake, G as CircleCheck, R as ExternalLink, d as ShieldCheck, nt as require_react, o as UserCheck } from "./icons-vendor-cMAB620P.js";
-import { G as DEV_FACEBOOK_URL, K as DEV_WHATSAPP_URL, W as DEVELOPER_PHOTO_PATH, X as FB_PAGE_URL, Y as FB_GROUP_URL, Z as NBDC_LOGO_PATH } from "./index-CjelwKed.js";
-import { t as AppQrCard } from "./AppQrCard-B2PTey9_.js";
+import { G as DEV_FACEBOOK_URL, K as DEV_WHATSAPP_URL, W as DEVELOPER_PHOTO_PATH, X as FB_PAGE_URL, Y as FB_GROUP_URL, Z as NBDC_LOGO_PATH } from "./index-oHASZZ9e.js";
+import { t as AppQrCard } from "./AppQrCard-DDcgC5Xt.js";
 import { t as require_jsx_runtime } from "./react-vendor-BaJ8LumJ.js";
 require_react();
 var import_jsx_runtime = require_jsx_runtime();

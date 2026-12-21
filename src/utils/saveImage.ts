@@ -49,8 +49,11 @@ export async function saveCanvasAsPng(
       if (typeof res === 'string' && res.startsWith('OK:')) {
         return { ok: true, method: 'gallery', savedPath: res.slice(3) };
       }
-      // If native save failed on older Android without permission, try preview fallback
-      return { ok: true, method: 'preview', dataUrl };
+      const errMsg =
+        typeof res === 'string' && res.startsWith('ERR:')
+          ? res.slice(4)
+          : 'ফোনের গ্যালারিতে ছবি সেভ করা যায়নি।';
+      return { ok: false, error: errMsg };
     }
 
     // 2) Standard web/mobile browser direct 1-tap download

@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/AboutPage-kh4_FIMD.js","assets/rolldown-runtime-C78Zp_UF.js","assets/icons-vendor-cMAB620P.js","assets/AppQrCard-B2PTey9_.js","assets/saveImage-CUCXP0VE.js","assets/react-vendor-BaJ8LumJ.js","assets/ActivitiesAndGalleryPage-Bm2R3Oq7.js","assets/AdminPortal-oEtie8Qw.js","assets/firebase-vendor-Du3wqAiW.js","assets/CommitteePage-D33Ne9qo.js","assets/DonorProfilePage-CRUNQFXv.js","assets/EmergencyPage-CPldskZR.js","assets/FaqPage-Cf4O5rKP.js","assets/FindBloodPage-BNG5Bn_6.js","assets/QrVerifyModal-BlgUhmN-.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/AboutPage-Bh9Umwli.js","assets/rolldown-runtime-C78Zp_UF.js","assets/icons-vendor-cMAB620P.js","assets/AppQrCard-DDcgC5Xt.js","assets/saveImage-O0ojvRjk.js","assets/react-vendor-BaJ8LumJ.js","assets/ActivitiesAndGalleryPage-DRif3cgW.js","assets/AdminPortal-D8eHxcDl.js","assets/firebase-vendor-Du3wqAiW.js","assets/CommitteePage-CEXzIOdT.js","assets/DonorProfilePage-xgEUIoZf.js","assets/EmergencyPage-CtFyGSks.js","assets/FaqPage-BVzG3m0a.js","assets/FindBloodPage-BnH0PVYA.js","assets/QrVerifyModal-BWUzV8zK.js"])))=>i.map(i=>d[i]);
 import { n as __toESM } from "./rolldown-runtime-C78Zp_UF.js";
 import { n as require_client, t as require_jsx_runtime } from "./react-vendor-BaJ8LumJ.js";
 import { $ as Bell, A as Info, B as Download, D as LogOut, F as HeartHandshake, G as CircleCheck, I as Eye, K as CircleArrowUp, L as EyeOff, M as House, O as LogIn, Q as BookOpen, W as CircleQuestionMark, Z as CalendarDays, a as UserPlus, c as TriangleAlert, d as ShieldCheck, f as ShieldAlert, g as RefreshCw, i as User, j as Image$1, k as KeyRound, n as WifiOff, nt as require_react, q as CircleAlert, r as Users, t as X, u as Smartphone, w as Menu, x as PhoneCall, z as Droplets } from "./icons-vendor-cMAB620P.js";
@@ -92,6 +92,15 @@ var DEV_WHATSAPP_URL = "https://wa.me/8801718287691";
 var DEV_FACEBOOK_URL = "https://www.facebook.com/share/1GqwHX7yzT/";
 var APP_UPDATE_DOC_ID = "app_update_config";
 var DEFAULT_APK_DOWNLOAD_URL = "https://github.com/zihadbro33-maker/nbdc---blood---donor---club/releases/download/nbdc-latest/NBDC-Blood-Donor-Club.apk";
+var PUBLIC_APP_URL = "https://nesarabad-blood-donor-club.web.app";
+function getPublicAppBaseUrl() {
+	if (typeof window !== "undefined") {
+		const origin = window.location.origin;
+		const isLocalOrPreview = origin.includes("localhost") || origin.includes("127.0.0.1") || origin.includes("capacitor://") || origin.includes("ionic://") || origin.includes("ais-dev-") || origin.includes("ais-pre-");
+		if (/^https?:\/\//i.test(origin) && !isLocalOrPreview) return origin;
+	}
+	return PUBLIC_APP_URL;
+}
 function safeExternalHttpUrl(raw) {
 	if (!raw) return DEFAULT_APK_DOWNLOAD_URL;
 	const trimmed = raw.trim();
@@ -2842,15 +2851,15 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // src/App.tsx
-var AboutPage = import_react.lazy(() => __vitePreload(() => import("./AboutPage-kh4_FIMD.js").then((m) => ({ default: m.AboutPage })), __vite__mapDeps([0,1,2,3,4,5])));
-var ActivitiesAndGalleryPage = import_react.lazy(() => __vitePreload(() => import("./ActivitiesAndGalleryPage-Bm2R3Oq7.js").then((m) => ({ default: m.ActivitiesAndGalleryPage })), __vite__mapDeps([6,1,2,5])));
-var AdminPortal = import_react.lazy(() => __vitePreload(() => import("./AdminPortal-oEtie8Qw.js").then((m) => ({ default: m.AdminPortal })), __vite__mapDeps([7,1,2,8,3,4,5])));
-var CommitteePage = import_react.lazy(() => __vitePreload(() => import("./CommitteePage-D33Ne9qo.js").then((m) => ({ default: m.CommitteePage })), __vite__mapDeps([9,1,2,5])));
-var DonorProfilePage = import_react.lazy(() => __vitePreload(() => import("./DonorProfilePage-CRUNQFXv.js").then((m) => ({ default: m.DonorProfilePage })), __vite__mapDeps([10,1,2,4,5])));
-var EmergencyPage = import_react.lazy(() => __vitePreload(() => import("./EmergencyPage-CPldskZR.js").then((m) => ({ default: m.EmergencyPage })), __vite__mapDeps([11,1,2,5])));
-var FaqPage = import_react.lazy(() => __vitePreload(() => import("./FaqPage-Cf4O5rKP.js").then((m) => ({ default: m.FaqPage })), __vite__mapDeps([12,1,2,5])));
-var FindBloodPage = import_react.lazy(() => __vitePreload(() => import("./FindBloodPage-BNG5Bn_6.js").then((m) => ({ default: m.FindBloodPage })), __vite__mapDeps([13,1,2,5])));
-var QrVerifyModal = import_react.lazy(() => __vitePreload(() => import("./QrVerifyModal-BlgUhmN-.js").then((m) => ({ default: m.QrVerifyModal })), __vite__mapDeps([14,1,2,5])));
+var AboutPage = import_react.lazy(() => __vitePreload(() => import("./AboutPage-Bh9Umwli.js").then((m) => ({ default: m.AboutPage })), __vite__mapDeps([0,1,2,3,4,5])));
+var ActivitiesAndGalleryPage = import_react.lazy(() => __vitePreload(() => import("./ActivitiesAndGalleryPage-DRif3cgW.js").then((m) => ({ default: m.ActivitiesAndGalleryPage })), __vite__mapDeps([6,1,2,5])));
+var AdminPortal = import_react.lazy(() => __vitePreload(() => import("./AdminPortal-D8eHxcDl.js").then((m) => ({ default: m.AdminPortal })), __vite__mapDeps([7,1,2,8,3,4,5])));
+var CommitteePage = import_react.lazy(() => __vitePreload(() => import("./CommitteePage-CEXzIOdT.js").then((m) => ({ default: m.CommitteePage })), __vite__mapDeps([9,1,2,5])));
+var DonorProfilePage = import_react.lazy(() => __vitePreload(() => import("./DonorProfilePage-xgEUIoZf.js").then((m) => ({ default: m.DonorProfilePage })), __vite__mapDeps([10,1,2,4,5])));
+var EmergencyPage = import_react.lazy(() => __vitePreload(() => import("./EmergencyPage-CtFyGSks.js").then((m) => ({ default: m.EmergencyPage })), __vite__mapDeps([11,1,2,5])));
+var FaqPage = import_react.lazy(() => __vitePreload(() => import("./FaqPage-BVzG3m0a.js").then((m) => ({ default: m.FaqPage })), __vite__mapDeps([12,1,2,5])));
+var FindBloodPage = import_react.lazy(() => __vitePreload(() => import("./FindBloodPage-BnH0PVYA.js").then((m) => ({ default: m.FindBloodPage })), __vite__mapDeps([13,1,2,5])));
+var QrVerifyModal = import_react.lazy(() => __vitePreload(() => import("./QrVerifyModal-BWUzV8zK.js").then((m) => ({ default: m.QrVerifyModal })), __vite__mapDeps([14,1,2,5])));
 var PageFallback = () => /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 	className: "flex min-h-[220px] items-center justify-center p-8 text-center",
 	children: /* @__PURE__ */ import_jsx_runtime.jsx("p", {
@@ -3542,4 +3551,4 @@ if ("serviceWorker" in navigator && isNativeCapacitor) {
 	}).catch(() => {});
 }
 import_client.createRoot(document.getElementById("root")).render(/* @__PURE__ */ import_jsx_runtime.jsx(App, {}));
-export { formatBloodRequestShareText as $, submitBloodRequest as A, ACTIVITY_CATEGORY_LABELS as B, getMyDonationUpdateRequests as C, removeAdminDevice as D, recordAdminDeviceLogin as E, uploadImageToStorage as F, DEV_FACEBOOK_URL as G, COMMITTEE_CATEGORY_LABELS as H, upsertOwnerAdminOnLogin as I, FAQ_TOPIC_LABELS as J, DEV_WHATSAPP_URL as K, verifyDonorIdCard as L, triggerBroadcastPushNotification as M, updateAdminDisplayName as N, renameAdminDevice as O, updateOwnDonorBasicProfile as P, collectClientDeviceInfoAsync as Q, writeAdminLog as R, fetchVisitorStats as S, notifyBloodRequestApproved as T, DEFAULT_APK_DOWNLOAD_URL as U, AUTHORIZED_OWNER_EMAIL as V, DEVELOPER_PHOTO_PATH as W, FB_PAGE_URL as X, FB_GROUP_URL as Y, NBDC_LOGO_PATH as Z, fetchAdminNotifications as _, adminAddDoc as a, isValidBdMobile as at, fetchAllDonorsAdmin as b, adminModerateDonationUpdate as c, adminUpdateDonorDetails as d, formatTelHref as et, adminUpdateDonorStatus as f, fetchAdminLogs as g, deleteStorageFile as h, useNBDC as i, getThreeMonthEligibility as it, submitDonationUpdateRequest as j, saveAppUpdateConfig as k, adminUpdateBloodRequest as l, checkAndNotifyThreeMonthEligibleDonors as m, BLOOD_GROUPS as n, getLocalTodayDateKey as nt, adminCreateDonor as o, normalizeCommitteeCategory as ot, bootstrapOfficialNbdcContent as p, EMERGENCY_CATEGORY_LABELS as q, PasswordInput as r, getOrCreateAdminDeviceId as rt, adminDeleteDoc as s, AuthPage as t, generateRequestCode as tt, adminUpdateDoc as u, fetchAdminProfile as v, markAdminNotificationRead as w, fetchPendingDonationUpdates as x, fetchAllBloodRequestsAdmin as y, auth as z };
+export { collectClientDeviceInfoAsync as $, submitBloodRequest as A, ACTIVITY_CATEGORY_LABELS as B, getMyDonationUpdateRequests as C, removeAdminDevice as D, recordAdminDeviceLogin as E, uploadImageToStorage as F, DEV_FACEBOOK_URL as G, COMMITTEE_CATEGORY_LABELS as H, upsertOwnerAdminOnLogin as I, FAQ_TOPIC_LABELS as J, DEV_WHATSAPP_URL as K, verifyDonorIdCard as L, triggerBroadcastPushNotification as M, updateAdminDisplayName as N, renameAdminDevice as O, updateOwnDonorBasicProfile as P, PUBLIC_APP_URL as Q, writeAdminLog as R, fetchVisitorStats as S, notifyBloodRequestApproved as T, DEFAULT_APK_DOWNLOAD_URL as U, AUTHORIZED_OWNER_EMAIL as V, DEVELOPER_PHOTO_PATH as W, FB_PAGE_URL as X, FB_GROUP_URL as Y, NBDC_LOGO_PATH as Z, fetchAdminNotifications as _, adminAddDoc as a, getPublicAppBaseUrl as at, fetchAllDonorsAdmin as b, adminModerateDonationUpdate as c, normalizeCommitteeCategory as ct, adminUpdateDonorDetails as d, formatBloodRequestShareText as et, adminUpdateDonorStatus as f, fetchAdminLogs as g, deleteStorageFile as h, useNBDC as i, getOrCreateAdminDeviceId as it, submitDonationUpdateRequest as j, saveAppUpdateConfig as k, adminUpdateBloodRequest as l, checkAndNotifyThreeMonthEligibleDonors as m, BLOOD_GROUPS as n, generateRequestCode as nt, adminCreateDonor as o, getThreeMonthEligibility as ot, bootstrapOfficialNbdcContent as p, EMERGENCY_CATEGORY_LABELS as q, PasswordInput as r, getLocalTodayDateKey as rt, adminDeleteDoc as s, isValidBdMobile as st, AuthPage as t, formatTelHref as tt, adminUpdateDoc as u, fetchAdminProfile as v, markAdminNotificationRead as w, fetchPendingDonationUpdates as x, fetchAllBloodRequestsAdmin as y, auth as z };

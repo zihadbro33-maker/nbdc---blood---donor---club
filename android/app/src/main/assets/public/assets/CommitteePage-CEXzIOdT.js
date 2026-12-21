@@ -1,6 +1,6 @@
 import { n as __toESM } from "./rolldown-runtime-C78Zp_UF.js";
 import { b as Phone, i as User, nt as require_react, r as Users } from "./icons-vendor-cMAB620P.js";
-import { H as COMMITTEE_CATEGORY_LABELS, et as formatTelHref, i as useNBDC, ot as normalizeCommitteeCategory } from "./index-CjelwKed.js";
+import { H as COMMITTEE_CATEGORY_LABELS, ct as normalizeCommitteeCategory, i as useNBDC, tt as formatTelHref } from "./index-oHASZZ9e.js";
 import { t as require_jsx_runtime } from "./react-vendor-BaJ8LumJ.js";
 // src/pages/CommitteePage.tsx
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);

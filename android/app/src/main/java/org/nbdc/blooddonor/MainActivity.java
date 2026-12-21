@@ -49,7 +49,7 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
-    private class NativeDownloadBridge {
+    public class NativeDownloadBridge {
         @JavascriptInterface
         public String savePngToGallery(String base64OrDataUrl, String rawFileName) {
             try {

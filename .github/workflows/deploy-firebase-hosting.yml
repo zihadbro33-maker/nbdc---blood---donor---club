@@ -1,0 +1,50 @@
+name: Deploy NBDC Web App to Firebase Hosting
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-hosting:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Firebase Service Account Secret
+        id: check_secret
+        env:
+          HAS_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+        run: |
+          if [ "$HAS_SA" = "true" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Add repository secret FIREBASE_SERVICE_ACCOUNT to enable automatic Firebase Hosting deploys."
+          fi
+
+      - name: Checkout Repository
+        if: steps.check_secret.outputs.ready == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        if: steps.check_secret.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Dependencies & Build Web App
+        if: steps.check_secret.outputs.ready == 'true'
+        run: |
+          npm install --legacy-peer-deps
+          npm run build
+
+      - name: Deploy Live to Firebase Hosting
+        if: steps.check_secret.outputs.ready == 'true'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: nesarabad-blood-donor-club
+          channelId: live
