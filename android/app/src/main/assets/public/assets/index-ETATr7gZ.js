@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/AboutPage-j8C5Efm2.js","assets/rolldown-runtime-C78Zp_UF.js","assets/icons-vendor-cMAB620P.js","assets/AppQrCard-h0u7j51m.js","assets/saveImage-O0ojvRjk.js","assets/react-vendor-BaJ8LumJ.js","assets/ActivitiesAndGalleryPage-DOECRWiR.js","assets/AdminPortal-Ba4ZUfFF.js","assets/firebase-vendor-dm6sVqQ0.js","assets/CommitteePage-BnCxS0bl.js","assets/DonorProfilePage-BhFLvSgv.js","assets/EmergencyPage-SaAxI_hp.js","assets/FaqPage-u7opWZsv.js","assets/FindBloodPage-DxD5HkGs.js","assets/QrVerifyModal-IWpLqkX3.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/AboutPage-DcrzOFfW.js","assets/rolldown-runtime-C78Zp_UF.js","assets/icons-vendor-cMAB620P.js","assets/AppQrCard-wdFVFCn1.js","assets/saveImage-O0ojvRjk.js","assets/react-vendor-BaJ8LumJ.js","assets/ActivitiesAndGalleryPage-Br2jgCIA.js","assets/AdminPortal-DkeTjMM9.js","assets/firebase-vendor-dm6sVqQ0.js","assets/CommitteePage-BL8jkjPc.js","assets/DonorProfilePage-Bup2DlgJ.js","assets/EmergencyPage-PtZuj6CH.js","assets/FaqPage-BRg2fAM4.js","assets/FindBloodPage-Dxe-d_nv.js","assets/QrVerifyModal-xr7v_z7D.js"])))=>i.map(i=>d[i]);
 import { n as __toESM } from "./rolldown-runtime-C78Zp_UF.js";
 import { n as require_client, t as require_jsx_runtime } from "./react-vendor-BaJ8LumJ.js";
 import { $ as Bell, A as Info, B as Download, D as LogOut, F as HeartHandshake, G as CircleCheck, I as Eye, K as CircleArrowUp, L as EyeOff, M as House, O as LogIn, Q as BookOpen, W as CircleQuestionMark, Z as CalendarDays, a as UserPlus, c as TriangleAlert, d as ShieldCheck, f as ShieldAlert, g as RefreshCw, i as User, j as Image$1, k as KeyRound, n as WifiOff, nt as require_react, q as CircleAlert, r as Users, t as X, u as Smartphone, w as Menu, x as PhoneCall, z as Droplets } from "./icons-vendor-cMAB620P.js";
@@ -418,40 +418,70 @@ var ForceUpdateModal = ({ config, onDismissOptional, onOpenAdmin }) => {
 	});
 };
 // src/hooks/usePWAInstall.ts
+var globalDeferredPrompt = null;
+var globalInstalled = false;
+var globalListenerAttached = false;
+var subscribers = /* @__PURE__ */ new Set();
+function notifySubscribers() {
+	subscribers.forEach((cb) => cb());
+}
+function detectIsInstalled() {
+	if (typeof window === "undefined") return false;
+	if (Boolean(window.Capacitor?.isNativePlatform?.())) return true;
+	return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true || globalInstalled;
+}
+function ensureGlobalListeners() {
+	if (typeof window === "undefined" || globalListenerAttached) return;
+	globalListenerAttached = true;
+	window.addEventListener("beforeinstallprompt", (e) => {
+		e.preventDefault();
+		globalDeferredPrompt = e;
+		notifySubscribers();
+	});
+	window.addEventListener("appinstalled", () => {
+		globalInstalled = true;
+		globalDeferredPrompt = null;
+		notifySubscribers();
+	});
+}
+ensureGlobalListeners();
 function usePWAInstall() {
-	const [deferredPrompt, setDeferredPrompt] = import_react.useState(null);
-	const [isInstalled, setIsInstalled] = import_react.useState(false);
+	const [deferredPrompt, setDeferredPrompt] = import_react.useState(globalDeferredPrompt);
+	const [isInstalled, setIsInstalled] = import_react.useState(detectIsInstalled);
 	const [isIOS, setIsIOS] = import_react.useState(false);
 	import_react.useEffect(() => {
-		const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-		setIsInstalled(isStandalone);
+		ensureGlobalListeners();
+		const sync = () => {
+			setDeferredPrompt(globalDeferredPrompt);
+			setIsInstalled(detectIsInstalled());
+		};
+		subscribers.add(sync);
+		sync();
 		const ua = window.navigator.userAgent.toLowerCase();
 		setIsIOS(/iphone|ipad|ipod/.test(ua));
-		const handleBeforeInstallPrompt = (e) => {
-			e.preventDefault();
-			setDeferredPrompt(e);
-		};
-		const handleAppInstalled = () => {
-			setIsInstalled(true);
-			setDeferredPrompt(null);
-		};
-		window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
-		window.addEventListener("appinstalled", handleAppInstalled);
 		return () => {
-			window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
-			window.removeEventListener("appinstalled", handleAppInstalled);
+			subscribers.delete(sync);
 		};
 	}, []);
 	const install = async () => {
-		if (!deferredPrompt) return false;
-		await deferredPrompt.prompt();
-		const { outcome } = await deferredPrompt.userChoice;
-		if (outcome === "accepted") {
-			setIsInstalled(true);
-			setDeferredPrompt(null);
-			return true;
+		if (!globalDeferredPrompt) return false;
+		const promptEvent = globalDeferredPrompt;
+		try {
+			await promptEvent.prompt();
+			const { outcome } = await promptEvent.userChoice;
+			globalDeferredPrompt = null;
+			if (outcome === "accepted") {
+				globalInstalled = true;
+				notifySubscribers();
+				return true;
+			}
+			notifySubscribers();
+			return false;
+		} catch {
+			globalDeferredPrompt = null;
+			notifySubscribers();
+			return false;
 		}
-		return false;
 	};
 	return {
 		isInstallable: !!deferredPrompt,
@@ -477,54 +507,86 @@ function useOnlineStatus() {
 // src/components/PWAInstallButton.tsx
 var PWAInstallButton = ({ compact }) => {
 	const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
-	const [showIOSGuide, setShowIOSGuide] = import_react.useState(false);
+	const [showGuide, setShowGuide] = import_react.useState(false);
 	if (isInstalled) return null;
-	if (isInstallable) return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+	const handleClick = async () => {
+		if (isInstallable) {
+			await install();
+			return;
+		}
+		setShowGuide(true);
+	};
+	return /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 		type: "button",
-		onClick: install,
+		onClick: handleClick,
 		className: "inline-flex items-center justify-center gap-2 rounded-xl bg-red-700 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-red-800 whitespace-nowrap shrink-0 cursor-pointer",
-		children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: compact ? "ইনস্টল" : "অ্যাপ ইনস্টল করুন" })]
-	});
-	if (isIOS) return /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-		type: "button",
-		onClick: () => setShowIOSGuide(true),
-		className: "inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer",
-		children: [/* @__PURE__ */ import_jsx_runtime.jsx(Smartphone, { className: "h-3.5 w-3.5 text-red-700" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "আইফোনে ইনস্টল" })]
-	}), showIOSGuide && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+		children: [isIOS ? /* @__PURE__ */ import_jsx_runtime.jsx(Smartphone, { className: "h-3.5 w-3.5" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: compact ? "ইনস্টল" : "অ্যাপ ইনস্টল করুন" })]
+	}), showGuide && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 		className: "fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs",
 		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-			className: "w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl border border-slate-200",
+			className: "w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl border border-slate-200 space-y-4",
 			children: [
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex items-center justify-between",
+					className: "flex items-center justify-between gap-2",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
 						className: "text-base font-bold text-slate-900",
-						children: "আইফোন / আইপ্যাডে ইনস্টল করুন"
+						children: isIOS ? "আইফোন / আইপ্যাডে ইনস্টল করুন" : "NBDC অ্যাপ ইনস্টল করুন"
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
-						onClick: () => setShowIOSGuide(false),
-						className: "rounded-lg p-1.5 text-slate-500 hover:bg-slate-100",
+						onClick: () => setShowGuide(false),
+						className: "rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 cursor-pointer",
+						"aria-label": "বন্ধ করুন",
 						children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "h-4 w-4" })
 					})]
 				}),
-				/* @__PURE__ */ import_jsx_runtime.jsxs("ol", {
-					className: "mt-3 space-y-2 text-sm text-slate-600 list-decimal list-inside",
+				isIOS ? /* @__PURE__ */ import_jsx_runtime.jsxs("ol", {
+					className: "space-y-2 text-sm text-slate-600 list-decimal list-inside",
 					children: [
 						/* @__PURE__ */ import_jsx_runtime.jsx("li", { children: "Safari ব্রাউজারের নিচের Share বাটনে ট্যাপ করুন।" }),
 						/* @__PURE__ */ import_jsx_runtime.jsx("li", { children: "নিচে স্ক্রল করে Add to Home Screen নির্বাচন করুন।" }),
 						/* @__PURE__ */ import_jsx_runtime.jsx("li", { children: "Add বাটনে ট্যাপ করে অ্যাপটি হোম স্ক্রিনে যুক্ত করুন।" })
 					]
+				}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "space-y-3",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+						href: "https://github.com/zihadbro33-maker/nbdc---blood---donor---club/releases/download/nbdc-latest/NBDC-Blood-Donor-Club.apk",
+						target: "_blank",
+						rel: "noopener noreferrer",
+						className: "w-full inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-red-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-red-800",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Android APK ডাউনলোড করুন" })]
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1.5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-xs font-bold text-slate-800",
+							children: "অথবা ব্রাউজার থেকে সরাসরি ইনস্টল করুন:"
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("ol", {
+							className: "space-y-1 text-xs text-slate-600 list-decimal list-inside",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsxs("li", { children: [
+									"Chrome ব্রাউজারের উপরের ",
+									/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "⋮" }),
+									" মেনুতে ট্যাপ করুন।"
+								] }),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("li", { children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "Install app" }),
+									" অথবা ",
+									/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "Add to Home screen" }),
+									" সিলেক্ট করুন।"
+								] }),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("li", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "Install / Add" }), " ট্যাপ করলেই অ্যাপ চলে আসবে।"] })
+							]
+						})]
+					})]
 				}),
 				/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 					type: "button",
-					onClick: () => setShowIOSGuide(false),
-					className: "mt-5 w-full rounded-xl bg-red-700 py-2.5 text-sm font-semibold text-white hover:bg-red-800",
-					children: "বুঝেছি"
+					onClick: () => setShowGuide(false),
+					className: "w-full rounded-xl border border-slate-300 bg-white py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer",
+					children: "বন্ধ করুন"
 				})
 			]
 		})
 	})] });
-	return null;
 };
 // src/firebase/config.ts
 var firebaseConfig = {
@@ -3011,15 +3073,15 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // src/App.tsx
-var AboutPage = import_react.lazy(() => __vitePreload(() => import("./AboutPage-j8C5Efm2.js").then((m) => ({ default: m.AboutPage })), __vite__mapDeps([0,1,2,3,4,5])));
-var ActivitiesAndGalleryPage = import_react.lazy(() => __vitePreload(() => import("./ActivitiesAndGalleryPage-DOECRWiR.js").then((m) => ({ default: m.ActivitiesAndGalleryPage })), __vite__mapDeps([6,1,2,5])));
-var AdminPortal = import_react.lazy(() => __vitePreload(() => import("./AdminPortal-Ba4ZUfFF.js").then((m) => ({ default: m.AdminPortal })), __vite__mapDeps([7,1,2,8,3,4,5])));
-var CommitteePage = import_react.lazy(() => __vitePreload(() => import("./CommitteePage-BnCxS0bl.js").then((m) => ({ default: m.CommitteePage })), __vite__mapDeps([9,1,2,5])));
-var DonorProfilePage = import_react.lazy(() => __vitePreload(() => import("./DonorProfilePage-BhFLvSgv.js").then((m) => ({ default: m.DonorProfilePage })), __vite__mapDeps([10,1,2,4,5])));
-var EmergencyPage = import_react.lazy(() => __vitePreload(() => import("./EmergencyPage-SaAxI_hp.js").then((m) => ({ default: m.EmergencyPage })), __vite__mapDeps([11,1,2,5])));
-var FaqPage = import_react.lazy(() => __vitePreload(() => import("./FaqPage-u7opWZsv.js").then((m) => ({ default: m.FaqPage })), __vite__mapDeps([12,1,2,5])));
-var FindBloodPage = import_react.lazy(() => __vitePreload(() => import("./FindBloodPage-DxD5HkGs.js").then((m) => ({ default: m.FindBloodPage })), __vite__mapDeps([13,1,2,5])));
-var QrVerifyModal = import_react.lazy(() => __vitePreload(() => import("./QrVerifyModal-IWpLqkX3.js").then((m) => ({ default: m.QrVerifyModal })), __vite__mapDeps([14,1,2,5])));
+var AboutPage = import_react.lazy(() => __vitePreload(() => import("./AboutPage-DcrzOFfW.js").then((m) => ({ default: m.AboutPage })), __vite__mapDeps([0,1,2,3,4,5])));
+var ActivitiesAndGalleryPage = import_react.lazy(() => __vitePreload(() => import("./ActivitiesAndGalleryPage-Br2jgCIA.js").then((m) => ({ default: m.ActivitiesAndGalleryPage })), __vite__mapDeps([6,1,2,5])));
+var AdminPortal = import_react.lazy(() => __vitePreload(() => import("./AdminPortal-DkeTjMM9.js").then((m) => ({ default: m.AdminPortal })), __vite__mapDeps([7,1,2,8,3,4,5])));
+var CommitteePage = import_react.lazy(() => __vitePreload(() => import("./CommitteePage-BL8jkjPc.js").then((m) => ({ default: m.CommitteePage })), __vite__mapDeps([9,1,2,5])));
+var DonorProfilePage = import_react.lazy(() => __vitePreload(() => import("./DonorProfilePage-Bup2DlgJ.js").then((m) => ({ default: m.DonorProfilePage })), __vite__mapDeps([10,1,2,4,5])));
+var EmergencyPage = import_react.lazy(() => __vitePreload(() => import("./EmergencyPage-PtZuj6CH.js").then((m) => ({ default: m.EmergencyPage })), __vite__mapDeps([11,1,2,5])));
+var FaqPage = import_react.lazy(() => __vitePreload(() => import("./FaqPage-BRg2fAM4.js").then((m) => ({ default: m.FaqPage })), __vite__mapDeps([12,1,2,5])));
+var FindBloodPage = import_react.lazy(() => __vitePreload(() => import("./FindBloodPage-Dxe-d_nv.js").then((m) => ({ default: m.FindBloodPage })), __vite__mapDeps([13,1,2,5])));
+var QrVerifyModal = import_react.lazy(() => __vitePreload(() => import("./QrVerifyModal-xr7v_z7D.js").then((m) => ({ default: m.QrVerifyModal })), __vite__mapDeps([14,1,2,5])));
 var PageFallback = () => /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 	className: "flex min-h-[220px] items-center justify-center p-8 text-center",
 	children: /* @__PURE__ */ import_jsx_runtime.jsx("p", {
